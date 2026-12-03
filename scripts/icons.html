@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+<body>
+<script>
+const P = {
+  home: '<path d="M3.5 10.2 12 3.5l8.5 6.7V19.5a1.5 1.5 0 0 1-1.5 1.5h-4.2v-5.8H9.2V21H5a1.5 1.5 0 0 1-1.5-1.5z"/>',
+  service: '<rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 3h6v3H9z"/><path d="M8 13.5h2.2l1.4-2.8 2 5 1.4-2.2H16"/>',
+  mall: '<path d="M5.5 8h13l-1 12.5h-11z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/><path d="M9.5 12a2.5 2.5 0 0 0 5 0"/>',
+  message: '<path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.3-4.4A8.5 8.5 0 1 1 20.5 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" stroke-width="2.6"/>',
+  my: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+  pin: '<path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+  chevdown: '<path d="m7 10 5 5 5-5"/>',
+  chevright: '<path d="m9.5 6 6 6-6 6"/>',
+  relax: '<path d="M12 20.5c-4.4 0-8-3-8-7.2 3.2 0 6.2 1.6 8 4.2 1.8-2.6 4.8-4.2 8-4.2 0 4.2-3.6 7.2-8 7.2z"/><path d="M12 17.5c-2.3-2.4-2.3-7.3 0-11.5 2.3 4.2 2.3 9.1 0 11.5z"/>',
+  rehab: '<circle cx="14.5" cy="4.5" r="2"/><path d="m6.5 12 3.2-3.2 4.3.9 2.2 3.3 3.3 1"/><path d="m13.9 9.7-2.6 6 3.4 2.3V22"/><path d="m11.3 15.7-1.8 3.8H5"/>',
+  brain: '<path d="M11 4.2A3 3 0 0 0 6 6.5a3 3 0 0 0-2.2 4.8 3 3 0 0 0 .8 5A3 3 0 0 0 9 19.8a2.5 2.5 0 0 0 2-1.3z"/><path d="M13 4.2a3 3 0 0 1 5 2.3 3 3 0 0 1 2.2 4.8 3 3 0 0 1-.8 5 3 3 0 0 1-4.4 3.5 2.5 2.5 0 0 1-2-1.3z"/><path d="M8 10.5c1 0 2 .6 2.5 1.5M16 10.5c-1 0-2 .6-2.5 1.5"/>',
+  nutrition: '<path d="M12 7.5c-2.2-1.6-7.5-1.2-7.5 5 0 4.9 3.2 8.8 5.2 8.8 1 0 1.5-.5 2.3-.5s1.3.5 2.3.5c2 0 5.2-3.9 5.2-8.8 0-6.2-5.3-6.6-7.5-5z"/><path d="M12 7.5c0-2.2 1.2-3.8 3.2-4.3"/>',
+  notice: '<path d="M4 10v4h3.2l6.3 4.5V5.5L7.2 10z"/><path d="M17 9a4 4 0 0 1 0 6M19.3 6.8a7 7 0 0 1 0 10.4"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  star: '<path fill="C" stroke="none" d="m12 3.3 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.7l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>',
+  award: '<circle cx="12" cy="9" r="5.5"/><path d="m8.6 13.4-1.4 7.1L12 18l4.8 2.5-1.4-7.1"/>',
+}
+const C = { gray: '#7F807A', orange: '#FD8B27', blue: '#185EAF', white: '#FFFFFF' }
+const jobs = [
+  ...['home','service','mall','message','my'].flatMap(n => [[n,'gray'],[n,'orange']]),
+  ['pin','blue'],['search','gray'],['chevdown','blue'],['chevright','gray'],['chevright','orange'],
+  ['relax','white'],['rehab','white'],['brain','white'],['nutrition','white'],
+  ['notice','orange'],['clock','gray'],['star','orange'],['award','blue'],
+]
+window.__out = {}
+Promise.all(jobs.map(([n, c]) => new Promise(res => {
+  const col = C[c]
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="${col}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${P[n].replace('fill="C"', `fill="${col}"`)}</svg>`
+  const img = new Image()
+  img.onload = () => {
+    const cv = document.createElement('canvas'); cv.width = 96; cv.height = 96
+    cv.getContext('2d').drawImage(img, 0, 0, 96, 96)
+    window.__out[`icon-${n}-${c}.png`] = cv.toDataURL('image/png').split(',')[1]
+    res()
+  }
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+}))).then(() => { window.__done = true })
+</script>
+</body>
+</html>

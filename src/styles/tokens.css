@@ -1,0 +1,66 @@
+:root {
+  --c-primary: #fd8b27;
+  --c-primary-deep: #ea6f0b;
+  --c-primary-soft: #fff1e4;
+  --c-blue: #185eaf;
+  --c-blue-deep: #0f3f7a;
+  --c-blue-soft: #e8f0fa;
+  --c-gray: #7f807a;
+  --c-ink: #1b2230;
+  --c-line: #eceef1;
+  --c-bg: #f4f6f9;
+  --c-card: #ffffff;
+
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+
+  --shadow-card: 0 1px 2px rgba(27, 34, 48, 0.04), 0 6px 18px rgba(24, 94, 175, 0.06);
+  --shadow-lift: 0 10px 28px rgba(24, 94, 175, 0.14);
+  --shadow-orange: 0 8px 20px rgba(253, 139, 39, 0.32);
+
+  --font-sans: 'PingFang SC', 'HarmonyOS Sans SC', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-num: 'Barlow', var(--font-sans);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: #e9edf2;
+  color: var(--c-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+img {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
