@@ -235,8 +235,14 @@ function onCategory(v) {
               @click="emit('navigate', 'coach')"
             >
               <span class="avatar">
-                <img :src="c.img" :alt="`${c.name}头像`" />
-                <img src="/assets/icons/icon-award-blue.png" alt="" class="avatar-badge" />
+                <img :src="c.img" :alt="`${c.name}头像`" class="avatar-photo" />
+                <span class="avatar-badge">
+                  <img src="/assets/icons/icon-award-blue.png" alt="" />
+                </span>
+                <span class="go" aria-hidden="true">
+                  <img src="/assets/icons/icon-chevright-gray.png" alt="" class="ico-14 go-gray" />
+                  <img src="/assets/icons/icon-chevright-orange.png" alt="" class="ico-14 go-orange" />
+                </span>
               </span>
               <span class="coach-body">
                 <span class="coach-row">
@@ -245,12 +251,8 @@ function onCategory(v) {
                 </span>
                 <span class="coach-meta">
                   <img src="/assets/icons/icon-star-orange.png" alt="" class="ico-12" />
-                  {{ c.meta }}
+                  <span>{{ c.meta }}</span>
                 </span>
-              </span>
-              <span class="go" aria-hidden="true">
-                <img src="/assets/icons/icon-chevright-gray.png" alt="" class="ico-14 go-gray" />
-                <img src="/assets/icons/icon-chevright-orange.png" alt="" class="ico-14 go-orange" />
               </span>
             </button>
           </div>
@@ -792,59 +794,90 @@ function onCategory(v) {
 /* coaches */
 .coach-list {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+  margin: 0 -16px;
+  padding: 4px 16px 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 16px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
+.coach-list::-webkit-scrollbar { display: none; }
 .coach {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 12px;
+  flex-direction: column;
+  gap: 10px;
+  flex: none;
+  width: 150px;
+  padding: 8px 8px 12px;
   text-align: left;
   background: #fff;
-  border-radius: var(--r-md);
+  border-radius: var(--r-lg, 18px);
   box-shadow: var(--shadow-card);
+  scroll-snap-align: start;
   transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
 }
 .coach:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   box-shadow: var(--shadow-lift);
 }
-.coach:active { transform: scale(0.98); }
+.coach:active { transform: scale(0.97); }
 .avatar {
   position: relative;
-  flex: none;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(160deg, var(--c-primary-soft), #fff 70%);
 }
-.avatar img:first-child {
-  width: 52px;
-  height: 52px;
+.avatar::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 40%;
+  background: linear-gradient(to top, rgba(26, 28, 32, 0.35), transparent);
+  pointer-events: none;
+}
+.avatar-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--c-primary-soft);
+  object-position: center 20%;
+  transition: transform 0.5s var(--ease);
 }
+.coach:hover .avatar-photo { transform: scale(1.05); }
 .avatar-badge {
   position: absolute;
-  right: -3px;
-  bottom: -3px;
-  width: 20px;
-  height: 20px;
-  padding: 3px;
-  background: #fff;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.92);
   border-radius: 50%;
   box-shadow: 0 2px 6px rgba(24, 94, 175, 0.2);
+}
+.avatar-badge img {
+  width: 14px;
+  height: 14px;
 }
 .coach-body {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  flex: 1;
   min-width: 0;
+  padding: 0 4px;
 }
 .coach-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 .coach-name {
   font-size: 16px;
@@ -860,20 +893,24 @@ function onCategory(v) {
 }
 .coach-meta {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 4px;
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1.45;
   color: var(--c-gray);
 }
+.coach-meta .ico-12 { margin-top: 2px; flex: none; }
 .go {
-  position: relative;
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 1;
   display: grid;
   place-items: center;
-  flex: none;
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--c-bg);
+  background: rgba(255, 255, 255, 0.92);
   transition: background 0.25s var(--ease), transform 0.25s var(--ease);
 }
 .go img {
