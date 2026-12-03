@@ -131,7 +131,14 @@ function onCategory(v) {
     </div>
     <div class="wxbar" :class="{ solid: scrolled }">
       <button id="backBtn" hidden>‹</button>
-      <span id="wxTitle" class="wx-title">了凡乐享</span>
+      <span id="wxTitle" hidden></span>
+      <button class="store" data-go="storeList" aria-label="选择门店：静安运动康复中心" @click="emit('navigate', 'storeList')">
+        <span class="store-pin">
+          <img :src="`/assets/icons/icon-pin-${scrolled ? 'ink' : 'white'}.png`" alt="" class="ico-14" />
+        </span>
+        <span class="store-name">静安运动康复中心</span>
+        <img :src="`/assets/icons/icon-chevdown-${scrolled ? 'ink' : 'white'}.png`" alt="" class="ico-12 store-chev" />
+      </button>
       <div class="capsule" aria-label="微信小程序菜单与关闭">
         <span class="cap-dots" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="cap-split"></span>
@@ -144,11 +151,6 @@ function onCategory(v) {
 
       <div class="home">
         <div class="topbar reveal is-in">
-          <button class="store" data-go="storeList" aria-label="选择门店：静安运动康复中心" @click="emit('navigate', 'storeList')">
-            <img src="/assets/icons/icon-pin-blue.png" alt="" class="ico-16" />
-            <span class="store-name">静安运动康复中心</span>
-            <img src="/assets/icons/icon-chevdown-blue.png" alt="" class="ico-14" />
-          </button>
           <button class="search" data-go="search" aria-label="搜索服务" @click="emit('navigate', 'search')">
             <img src="/assets/icons/icon-search-gray.png" alt="" class="ico-16" />
             <span>搜索服务</span>
@@ -212,7 +214,7 @@ function onCategory(v) {
             @click="onCategory(c.v)"
           >
             <span class="cat-ico">
-              <img :src="`/assets/icons/icon-${c.icon}-duo.png`" alt="" />
+              <img :src="`/assets/icons/icon-${c.icon}-white.png`" alt="" />
             </span>
             <b>{{ c.v }}</b>
           </button>
@@ -399,14 +401,9 @@ function onCategory(v) {
   top: 47px;
   display: flex;
   align-items: center;
-  justify-content: center;
   height: 44px;
+  padding: 0 108px 0 12px;
   color: #fff;
-}
-.wx-title {
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
 }
 .capsule {
   position: absolute;
@@ -520,26 +517,50 @@ function onCategory(v) {
 .store {
   display: flex;
   align-items: center;
-  gap: 4px;
-  flex: none;
-  max-width: 150px;
-  height: 36px;
-  padding: 0 10px;
-  color: var(--c-blue);
-  background: #fff;
-  border-radius: 18px;
-  box-shadow: 0 4px 12px rgba(160, 70, 0, 0.22);
-  transition: transform 0.2s var(--ease);
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  height: 32px;
+  padding: 0 10px 0 4px;
+  color: #fff;
+  border-radius: 16px;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), transform 0.2s var(--ease);
 }
-.store:hover { transform: translateY(-1px); }
+.store:hover { background: rgba(255, 255, 255, 0.16); }
 .store:active { transform: scale(0.97); }
+.store-pin {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  transition: background 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
 .store-name {
   overflow: hidden;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   white-space: nowrap;
   text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(150, 60, 0, 0.25);
 }
+.store-chev {
+  flex: none;
+  opacity: 0.9;
+  transition: transform 0.25s var(--ease);
+}
+.store:hover .store-chev { transform: translateY(1px); }
+.wxbar.solid .store { color: var(--c-ink); }
+.wxbar.solid .store:hover { background: var(--c-primary-soft); }
+.wxbar.solid .store-pin {
+  background: var(--c-primary-soft);
+  box-shadow: none;
+}
+.wxbar.solid .store-name { text-shadow: none; }
 .search {
   display: flex;
   align-items: center;
@@ -698,22 +719,29 @@ function onCategory(v) {
   height: 54px;
   overflow: hidden;
   border-radius: 18px;
-  background: linear-gradient(150deg, #fff8f1 0%, #ffe8d3 100%);
+  background: linear-gradient(145deg, #ffb066 0%, var(--c-primary) 48%, var(--c-primary-deep) 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 0 0 1px rgba(253, 139, 39, 0.16),
-    0 6px 14px rgba(253, 139, 39, 0.14);
-  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.3s var(--ease);
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 0 rgba(160, 60, 0, 0.18),
+    0 8px 16px rgba(253, 139, 39, 0.3);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
 }
 .cat-ico::before {
   content: '';
   position: absolute;
-  right: -10px;
-  bottom: -10px;
-  width: 28px;
-  height: 28px;
+  inset: 0 0 50%;
+  border-radius: 18px 18px 40% 40%;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0));
+}
+.cat-ico::after {
+  content: '';
+  position: absolute;
+  right: -12px;
+  bottom: -12px;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
   border-radius: 50%;
-  background: rgba(253, 139, 39, 0.12);
 }
 .cat-ico img {
   position: relative;
@@ -723,11 +751,10 @@ function onCategory(v) {
 }
 .cat:hover .cat-ico {
   transform: translateY(-3px);
-  background: linear-gradient(150deg, #fff3e6 0%, #ffdcbc 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 0 0 1px rgba(253, 139, 39, 0.28),
-    0 10px 20px rgba(253, 139, 39, 0.24);
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 0 rgba(160, 60, 0, 0.18),
+    0 12px 22px rgba(253, 139, 39, 0.4);
 }
 .cat:hover .cat-ico img { transform: scale(1.08); }
 .cat:active { transform: scale(0.94); }
