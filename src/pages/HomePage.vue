@@ -1019,26 +1019,31 @@ function onCategory(v) {
 }
 .tab-ico {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  line-height: 0;
   border-radius: 50%;
   transition: background 0.25s var(--ease), transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
 }
 .tab-ico img {
-  width: 20px;
-  height: 20px;
+  display: block;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  object-fit: contain;
 }
 .tab.on .tab-ico {
-  width: 30px;
-  height: 30px;
   background: linear-gradient(150deg, #ffa04a, var(--c-primary) 50%, var(--c-primary-deep));
   box-shadow: 0 4px 10px rgba(253, 139, 39, 0.4);
 }
 .tab.on .tab-ico img {
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
 }
 .tab:hover .tab-ico { transform: translateY(-2px); }
 .badge {
