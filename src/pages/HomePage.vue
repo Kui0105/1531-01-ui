@@ -155,6 +155,7 @@ function onCategory(v) {
             <img src="/assets/icons/icon-search-gray.png" alt="" class="ico-16" />
             <span>搜索服务</span>
           </button>
+          <img src="/assets/ip-xiaofan.png" alt="" aria-hidden="true" class="mascot" draggable="false" />
         </div>
 
         <div class="carousel reveal is-in" data-carousel="home" role="region" aria-label="首页康复服务轮播图" @touchstart.passive="onTouchStart" @touchend="onTouchEnd" @mouseenter="pause" @mouseleave="restart">
@@ -512,10 +513,35 @@ function onCategory(v) {
 
 /* topbar */
 .topbar {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 10px;
-}
+  padding-right: 64px;
+  }
+  .mascot {
+  position: absolute;
+  right: -2px;
+  bottom: -40px;
+  width: 66px;
+  height: auto;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 6px 10px rgba(150, 60, 0, 0.28));
+  animation: mascot-in 0.8s 0.2s var(--ease) both, mascot-bob 3.2s 1s ease-in-out infinite;
+  pointer-events: none;
+  user-select: none;
+  }
+  @keyframes mascot-in {
+  from { opacity: 0; transform: translateY(26px) scale(0.9); }
+  }
+  @keyframes mascot-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(-3deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+  .mascot { animation: none; }
+  }
 .store {
   display: flex;
   align-items: center;
@@ -585,6 +611,7 @@ function onCategory(v) {
 /* carousel */
 .carousel {
   position: relative;
+  z-index: 2;
   overflow: hidden;
   aspect-ratio: 343 / 172;
   border-radius: var(--r-lg);
