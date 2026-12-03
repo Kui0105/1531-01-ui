@@ -113,6 +113,11 @@ onBeforeUnmount(() => {
   observer?.disconnect()
 })
 
+function onService() {
+  emit('toast', '小凡正在为您接入在线客服')
+  emit('navigate', 'messages')
+}
+
 function onCategory(v) {
   emit('toast', `已选择 ${v}`)
   emit('navigate', 'serviceList')
@@ -293,6 +298,14 @@ function onCategory(v) {
         </section>
       </div>
     </div>
+
+    <button class="cs-fab" aria-label="在线客服，小凡为您服务" @click="onService">
+      <span class="cs-avatar">
+        <img src="/assets/ip-xiaofan.png" alt="" draggable="false" />
+        <i class="cs-online" aria-hidden="true"></i>
+      </span>
+      <span class="cs-label">在线客服</span>
+    </button>
 
     <div id="tabbar" class="tabbar">
       <button
@@ -1125,6 +1138,82 @@ function onCategory(v) {
   border-radius: 8px;
   box-sizing: content-box;
 }
+.cs-fab {
+  position: absolute;
+  right: 12px;
+  bottom: 102px;
+  z-index: 19;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  animation: cs-in 0.6s 0.6s var(--ease) both;
+  -webkit-tap-highlight-color: transparent;
+}
+.cs-avatar {
+  position: relative;
+  display: block;
+  width: 58px;
+  height: 58px;
+  overflow: hidden;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #fff3e6 0%, #ffd9b3 100%);
+  box-shadow: 0 8px 20px rgba(253, 139, 39, 0.35), 0 2px 6px rgba(27, 34, 48, 0.12);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.cs-avatar img {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 62px;
+  max-width: none;
+  transform: translateX(-50%);
+  user-select: none;
+  pointer-events: none;
+}
+.cs-online {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--c-blue, #185eaf);
+}
+.cs-label {
+  position: relative;
+  margin-top: -10px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: #fff;
+  background: linear-gradient(135deg, #ff9a3d, var(--c-primary));
+  border: 1.5px solid #fff;
+  border-radius: 999px;
+  box-shadow: 0 4px 10px rgba(253, 139, 39, 0.35);
+}
+.cs-fab:hover .cs-avatar {
+  transform: translateY(-3px) rotate(-4deg);
+  box-shadow: 0 12px 24px rgba(253, 139, 39, 0.45), 0 2px 6px rgba(27, 34, 48, 0.12);
+}
+.cs-fab:active .cs-avatar { transform: scale(0.94); }
+.cs-fab:focus-visible { outline: none; }
+.cs-fab:focus-visible .cs-avatar { box-shadow: 0 0 0 3px var(--c-primary); }
+@keyframes cs-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.85); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-fab { animation: none; }
+}
+
 .home-indicator {
   position: absolute;
   left: 0;
