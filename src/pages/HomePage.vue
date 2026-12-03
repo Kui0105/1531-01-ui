@@ -4,27 +4,27 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 const emit = defineEmits(['navigate', 'toast'])
 
 const banners = [
-  { src: '/assets/banner-hero.png', alt: '首页康复服务 1/3' },
-  { src: '/assets/banner-plan.png', alt: '首页康复服务 2/3' },
-  { src: '/assets/banner-training.png', alt: '首页康复服务 3/3' },
+  { src: '/assets/banner-hero.png', alt: '首页康复服务 1/3', kicker: 'PROFESSIONAL REHAB', title: '一对一专业康复评估', sub: '体态 · 关节 · 肌力全面检测' },
+  { src: '/assets/banner-plan.png', alt: '首页康复服务 2/3', kicker: 'PERSONAL PLAN', title: '定制专属康复方案', sub: '康复师全程跟进训练进度' },
+  { src: '/assets/banner-training.png', alt: '首页康复服务 3/3', kicker: 'TRAINING', title: '科学训练 回归运动', sub: '从疼痛管理到功能重建' },
 ]
 
 const categories = [
-  { v: '运动放松', icon: 'relax' },
-  { v: '运动康复', icon: 'rehab' },
-  { v: '运动脑科学', icon: 'brain' },
-  { v: '运动营养', icon: 'nutrition' },
+  { v: '运动放松', sub: '筋膜舒缓', icon: 'relax' },
+  { v: '运动康复', sub: '损伤修复', icon: 'rehab' },
+  { v: '运动脑科学', sub: '专注提升', icon: 'brain' },
+  { v: '运动营养', sub: '膳食规划', icon: 'nutrition' },
 ]
 
 const coaches = [
-  { name: '林教练', title: '资深康复师', meta: '从业 8 年 · 评分 4.9 · 评价 128 条', img: '/assets/coach-lin.png' },
-  { name: '赵教练', title: '康复治疗师', meta: '从业 6 年 · 评分 4.9 · 评价 96 条', img: '/assets/coach-zhao.png' },
-  { name: '陈教练', title: '运动康复师', meta: '从业 7 年 · 评分 4.8 · 评价 112 条', img: '/assets/coach-chen.png' },
+  { name: '林教练', title: '资深康复师', years: 8, rating: '4.9', reviews: 128, img: '/assets/coach-lin.png' },
+  { name: '赵教练', title: '康复治疗师', years: 6, rating: '4.9', reviews: 96, img: '/assets/coach-zhao.png' },
+  { name: '陈教练', title: '运动康复师', years: 7, rating: '4.8', reviews: 112, img: '/assets/coach-chen.png' },
 ]
 
 const services = [
-  { i: 7, name: '膝关节运动康复', time: '50分钟', tag: '到店康复', price: '¥328', img: '/assets/service-knee.png' },
-  { i: 8, name: '颈肩腰放松疗程', time: '45分钟', tag: '到店康复', price: '¥268', img: '/assets/service-back.png' },
+  { i: 7, name: '膝关节运动康复', desc: '评估 + 手法 + 功能训练', time: '50分钟', tag: '到店康复', price: '328', sold: '1.2k', img: '/assets/service-knee.png' },
+  { i: 8, name: '颈肩腰放松疗程', desc: '久坐人群深层放松', time: '45分钟', tag: '到店康复', price: '268', sold: '986', img: '/assets/service-back.png' },
 ]
 
 const tabs = [
@@ -182,6 +182,13 @@ function onCategory(v) {
             />
           </div>
           <div class="carousel-shade" aria-hidden="true"></div>
+          <Transition name="cap" mode="out-in">
+            <div :key="active" class="caption">
+              <span class="caption-kicker">{{ banners[active].kicker }}</span>
+              <strong class="caption-title">{{ banners[active].title }}</strong>
+              <span class="caption-sub">{{ banners[active].sub }}</span>
+            </div>
+          </Transition>
           <div class="dots" role="group" aria-label="选择首页康复服务图片">
             <button
               v-for="(b, i) in banners"
@@ -222,12 +229,17 @@ function onCategory(v) {
               <img :src="`/assets/icons/icon-${c.icon}-white.png`" alt="" />
             </span>
             <b>{{ c.v }}</b>
+            <small>{{ c.sub }}</small>
           </button>
         </div>
 
         <section class="sec reveal" aria-labelledby="sec-coach">
           <div class="sec-head">
-            <span id="sec-coach" class="sec-title">推荐康复师</span>
+            <div class="sec-titles">
+              <h2 id="sec-coach" class="sec-title">推荐康复师</h2>
+              <p class="sec-sub">持证上岗 · 一对一专属服务</p>
+            </div>
+            <button class="sec-more" @click="emit('navigate', 'coach')">全部<span aria-hidden="true">›</span></button>
           </div>
           <div class="coach-list">
             <button
@@ -244,19 +256,23 @@ function onCategory(v) {
                 <span class="avatar-badge">
                   <img src="/assets/icons/icon-award-blue.png" alt="" />
                 </span>
-                <span class="go" aria-hidden="true">
-                  <img src="/assets/icons/icon-chevright-gray.png" alt="" class="ico-14 go-gray" />
-                  <img src="/assets/icons/icon-chevright-orange.png" alt="" class="ico-14 go-orange" />
-                </span>
-              </span>
-              <span class="coach-body">
-                <span class="coach-row">
+                <span class="avatar-info">
                   <b class="coach-name">{{ c.name }}</b>
                   <span class="coach-tag">{{ c.title }}</span>
                 </span>
-                <span class="coach-meta">
-                  <img src="/assets/icons/icon-star-orange.png" alt="" class="ico-12" />
-                  <span>{{ c.meta }}</span>
+              </span>
+              <span class="coach-stats">
+                <span class="stat">
+                  <b>{{ c.rating }}</b>
+                  <small>评分</small>
+                </span>
+                <span class="stat">
+                  <b>{{ c.years }}<i>年</i></b>
+                  <small>从业</small>
+                </span>
+                <span class="stat">
+                  <b>{{ c.reviews }}</b>
+                  <small>评价</small>
                 </span>
               </span>
             </button>
@@ -265,7 +281,11 @@ function onCategory(v) {
 
         <section class="sec reveal" aria-labelledby="sec-service">
           <div class="sec-head">
-            <span id="sec-service" class="sec-title">热门服务</span>
+            <div class="sec-titles">
+              <h2 id="sec-service" class="sec-title">热门服务</h2>
+              <p class="sec-sub">本店近 30 天最受欢迎</p>
+            </div>
+            <button class="sec-more" @click="emit('navigate', 'serviceList')">全部<span aria-hidden="true">›</span></button>
           </div>
           <div class="svc-list">
             <button
@@ -279,19 +299,26 @@ function onCategory(v) {
             >
               <span class="svc-img">
                 <img :src="s.img" :alt="s.name" />
+                <span class="svc-tag">{{ s.tag }}</span>
               </span>
               <span class="svc-body">
-                <strong class="svc-name">{{ s.name }}</strong>
+                <span class="svc-head">
+                  <strong class="svc-name">{{ s.name }}</strong>
+                  <span class="svc-desc">{{ s.desc }}</span>
+                </span>
                 <span class="svc-meta">
                   <span class="svc-time">
                     <img src="/assets/icons/icon-clock-gray.png" alt="" class="ico-12" />
                     {{ s.time }}
                   </span>
-                  <span class="svc-tag">{{ s.tag }}</span>
+                  <span class="svc-dot" aria-hidden="true"></span>
+                  <span>已约 {{ s.sold }}</span>
                 </span>
-                <span class="svc-price">{{ s.price }}</span>
+                <span class="svc-foot">
+                  <span class="svc-price"><small>¥</small>{{ s.price }}<em>起</em></span>
+                  <span class="svc-cta">预约</span>
+                </span>
               </span>
-              <span class="svc-arrow" aria-hidden="true">›</span>
             </button>
           </div>
         </section>
@@ -482,37 +509,27 @@ function onCategory(v) {
 .hero-bg {
   position: absolute;
   inset: 0 0 auto;
-  height: 300px;
+  height: 380px;
   overflow: hidden;
-  background:
-    radial-gradient(120% 80% at 0% 0%, rgba(255, 214, 170, 0.55) 0%, transparent 55%),
-    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 22px),
-    linear-gradient(165deg, #ffa04a 0%, var(--c-primary) 45%, var(--c-primary-deep) 100%);
-  border-radius: 0 0 36px 36px;
-}
-.hero-bg::before {
-  content: '';
-  position: absolute;
-  left: -60px;
-  bottom: -90px;
-  width: 220px;
-  height: 220px;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  border-radius: 50%;
-  box-shadow: 0 0 0 22px rgba(255, 255, 255, 0.05);
+  background: linear-gradient(
+    180deg,
+    var(--c-primary-deep) 0%,
+    var(--c-primary) 34%,
+    #ffb877 58%,
+    #fde3cb 78%,
+    var(--c-bg) 100%
+  );
 }
 .hero-bg::after {
   content: '';
   position: absolute;
-  right: -40px;
-  top: 40px;
-  width: 220px;
-  height: 220px;
-  border: 26px solid rgba(255, 255, 255, 0.16);
-  border-radius: 50%;
-  border-left-color: transparent;
-  border-bottom-color: transparent;
-  transform: rotate(-20deg);
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(180deg, #000 0%, transparent 70%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 70%);
 }
 
 .home {
@@ -583,13 +600,14 @@ function onCategory(v) {
   align-items: center;
   gap: 6px;
   flex: 1;
-  height: 36px;
-  padding: 0 14px;
+  height: 40px;
+  padding: 0 16px;
   font-size: 14px;
   color: var(--c-gray);
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 20px;
+  box-shadow: 0 6px 16px rgba(180, 80, 0, 0.14);
   transition: background 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 .search:hover {
@@ -602,9 +620,9 @@ function onCategory(v) {
   position: relative;
   z-index: 2;
   overflow: hidden;
-  aspect-ratio: 343 / 172;
-  border-radius: var(--r-lg);
-  box-shadow: 0 16px 32px rgba(180, 80, 0, 0.26);
+  aspect-ratio: 343 / 180;
+  border-radius: 22px;
+  box-shadow: 0 18px 36px -12px rgba(150, 60, 0, 0.38);
   isolation: isolate;
 }
 .track {
@@ -629,21 +647,47 @@ function onCategory(v) {
 .carousel-shade {
   position: absolute;
   inset: auto 0 0;
-  height: 48%;
-  background: linear-gradient(to top, rgba(27, 34, 48, 0.45), transparent);
+  height: 70%;
+  background: linear-gradient(to top, rgba(20, 24, 34, 0.72) 0%, rgba(20, 24, 34, 0.25) 55%, transparent);
   pointer-events: none;
 }
+.caption {
+  position: absolute;
+  left: 16px;
+  right: 90px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #fff;
+  pointer-events: none;
+}
+.caption-kicker {
+  font: 600 10px/1 var(--font-num);
+  letter-spacing: 0.18em;
+  color: #ffc58f;
+}
+.caption-title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+.caption-sub {
+  font-size: 12px;
+  line-height: 1.4;
+  opacity: 0.82;
+}
+.cap-enter-active,
+.cap-leave-active { transition: opacity 0.35s var(--ease), transform 0.35s var(--ease); }
+.cap-enter-from { opacity: 0; transform: translateY(8px); }
+.cap-leave-to { opacity: 0; transform: translateY(-4px); }
 .dots {
   position: absolute;
-  bottom: 10px;
-  left: 50%;
+  right: 14px;
+  bottom: 16px;
   display: flex;
   gap: 2px;
-  padding: 3px 6px;
-  background: rgba(15, 30, 55, 0.3);
-  border-radius: 999px;
-  transform: translateX(-50%);
-  backdrop-filter: blur(6px);
 }
 .dot {
   display: grid;
@@ -653,15 +697,15 @@ function onCategory(v) {
 }
 .dot span {
   display: block;
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.45);
   transition: width 0.35s var(--ease), background 0.35s var(--ease);
 }
 .dot.on span {
-  width: 18px;
-  background: var(--c-primary);
+  width: 16px;
+  background: #fff;
 }
 
 /* notice */
@@ -669,24 +713,24 @@ function onCategory(v) {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 44px;
-  padding: 0 8px 0 6px;
-  background: #fff;
-  border-radius: var(--r-md);
+  height: 42px;
+  padding: 0 8px 0 14px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 21px;
   box-shadow: var(--shadow-card);
+  backdrop-filter: blur(12px);
 }
 .notice-tag {
   display: flex;
   align-items: center;
   gap: 4px;
   flex: none;
-  height: 28px;
-  padding: 0 8px;
+  padding-right: 10px;
   font-size: 12px;
   font-weight: 700;
   color: var(--c-primary-deep);
-  background: var(--c-primary-soft);
-  border-radius: 9px;
+  border-right: 1px solid var(--c-line);
 }
 .notice-text {
   flex: 1;
@@ -709,70 +753,64 @@ function onCategory(v) {
 .cats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  padding: 16px 8px 14px;
-  background: #fff;
-  border-radius: var(--r-lg);
+  gap: 4px;
+  padding: 18px 6px 16px;
+  background: var(--c-card);
+  border-radius: 22px;
   box-shadow: var(--shadow-card);
 }
 .cat {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 4px 0;
+  gap: 2px;
+  padding: 2px 0;
   border-radius: 12px;
   transition: transform 0.25s var(--ease);
 }
 .cat b {
-  font-size: 12px;
-  font-weight: 600;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
   color: var(--c-ink);
+}
+.cat small {
+  font-size: 10px;
+  color: var(--c-gray);
 }
 .cat-ico {
   position: relative;
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 54px;
-  overflow: hidden;
-  border-radius: 18px;
-  background: linear-gradient(145deg, #ffb066 0%, var(--c-primary) 48%, var(--c-primary-deep) 100%);
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  background: linear-gradient(150deg, #ffa552 0%, var(--c-primary) 45%, var(--c-primary-deep) 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -2px 0 rgba(160, 60, 0, 0.18),
-    0 8px 16px rgba(253, 139, 39, 0.3);
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 6px 14px -4px rgba(234, 111, 11, 0.55);
   transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
 }
 .cat-ico::before {
   content: '';
   position: absolute;
-  inset: 0 0 50%;
-  border-radius: 18px 18px 40% 40%;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0));
-}
-.cat-ico::after {
-  content: '';
-  position: absolute;
-  right: -12px;
-  bottom: -12px;
-  width: 30px;
-  height: 30px;
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
-  border-radius: 50%;
+  inset: -5px;
+  border-radius: 21px;
+  border: 1px solid rgba(253, 139, 39, 0.18);
+  background: var(--c-primary-soft);
+  z-index: -1;
 }
 .cat-ico img {
   position: relative;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   transition: transform 0.3s var(--ease);
 }
 .cat:hover .cat-ico {
   transform: translateY(-3px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -2px 0 rgba(160, 60, 0, 0.18),
-    0 12px 22px rgba(253, 139, 39, 0.4);
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 10px 18px -4px rgba(234, 111, 11, 0.6);
 }
 .cat:hover .cat-ico img { transform: scale(1.08); }
 .cat:active { transform: scale(0.94); }
@@ -781,31 +819,49 @@ function onCategory(v) {
 .sec {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+  padding-top: 8px;
 }
 .sec-head {
   display: flex;
-  align-items: center;
-  padding: 4px 2px 0;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+.sec-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .sec-title {
-  position: relative;
-  padding-left: 12px;
-  font-size: 17px;
-  font-weight: 700;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
   color: var(--c-ink);
 }
-.sec-title::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 4px;
-  height: 16px;
-  border-radius: 2px;
-  background: linear-gradient(to bottom, var(--c-primary), var(--c-blue));
-  transform: translateY(-50%) skewY(-12deg);
+.sec-sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--c-gray);
 }
+.sec-more {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 26px;
+  padding: 0 10px 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-ink);
+  background: var(--c-card);
+  border-radius: 13px;
+  box-shadow: var(--shadow-card);
+  transition: color 0.2s, transform 0.2s var(--ease);
+}
+.sec-more span { font-size: 14px; line-height: 1; }
+.sec-more:hover { color: var(--c-primary-deep); transform: translateX(2px); }
 
 /* coaches */
 .coach-list {
@@ -826,11 +882,11 @@ function onCategory(v) {
   flex-direction: column;
   gap: 10px;
   flex: none;
-  width: 150px;
-  padding: 8px 8px 12px;
+  width: 148px;
+  padding: 6px 6px 12px;
   text-align: left;
-  background: #fff;
-  border-radius: var(--r-lg, 18px);
+  background: var(--c-card);
+  border-radius: 20px;
   box-shadow: var(--shadow-card);
   scroll-snap-align: start;
   transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
@@ -853,9 +909,20 @@ function onCategory(v) {
   content: '';
   position: absolute;
   inset: auto 0 0;
-  height: 40%;
-  background: linear-gradient(to top, rgba(26, 28, 32, 0.35), transparent);
+  height: 55%;
+  background: linear-gradient(to top, rgba(20, 24, 34, 0.78), rgba(20, 24, 34, 0.2) 60%, transparent);
   pointer-events: none;
+}
+.avatar-info {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
 }
 .avatar-photo {
   display: block;
@@ -883,63 +950,50 @@ function onCategory(v) {
   width: 14px;
   height: 14px;
 }
-.coach-body {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  padding: 0 4px;
-}
-.coach-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
 .coach-name {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #fff;
+  letter-spacing: 0.02em;
 }
 .coach-tag {
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
-  color: var(--c-blue);
-  background: var(--c-blue-soft);
-  border-radius: 6px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
 }
-.coach-meta {
+.coach-stats {
   display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  font-size: 11px;
-  line-height: 1.45;
+  padding: 2px 0 0;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+}
+.stat + .stat { border-left: 1px solid var(--c-line); }
+.stat b {
+  font: 700 16px/1 var(--font-num);
+  color: var(--c-ink);
+}
+.stat:first-child b { color: var(--c-primary-deep); }
+.stat b i {
+  margin-left: 1px;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 600;
+}
+.stat small {
+  font-size: 10px;
   color: var(--c-gray);
 }
-.coach-meta .ico-12 { margin-top: 2px; flex: none; }
-.go {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
-  transition: background 0.25s var(--ease), transform 0.25s var(--ease);
-}
-.go img {
-  grid-area: 1 / 1;
-  transition: opacity 0.2s;
-}
-.go-orange { opacity: 0; }
-.coach:hover .go {
-  background: var(--c-primary-soft);
-  transform: translateX(2px);
-}
-.coach:hover .go-orange { opacity: 1; }
-.coach:hover .go-gray { opacity: 0; }
 
 /* services */
 .svc-list {
@@ -954,8 +1008,8 @@ function onCategory(v) {
   width: 100%;
   padding: 10px;
   text-align: left;
-  background: #fff;
-  border-radius: var(--r-md);
+  background: var(--c-card);
+  border-radius: 20px;
   box-shadow: var(--shadow-card);
   transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
 }
@@ -965,11 +1019,12 @@ function onCategory(v) {
 }
 .svc:active { transform: scale(0.98); }
 .svc-img {
+  position: relative;
   flex: none;
-  width: 92px;
-  height: 92px;
+  width: 104px;
+  height: 104px;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 14px;
 }
 .svc-img img {
   width: 100%;
@@ -986,50 +1041,86 @@ function onCategory(v) {
   min-width: 0;
   padding: 2px 0;
 }
+.svc-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
 .svc-name {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
+  line-height: 1.3;
+  color: var(--c-ink);
+}
+.svc-desc {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--c-gray);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .svc-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--c-gray);
 }
 .svc-time {
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--c-gray);
+  gap: 3px;
+}
+.svc-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
 }
 .svc-tag {
+  position: absolute;
+  top: 6px;
+  left: 6px;
   padding: 2px 6px;
-  font-size: 11px;
-  color: var(--c-primary-deep);
-  border: 1px solid rgba(253, 139, 39, 0.4);
-  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(20, 24, 34, 0.55);
+  border-radius: 6px;
+  backdrop-filter: blur(6px);
+}
+.svc-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
 }
 .svc-price {
-  font: 700 20px/1 var(--font-num);
-  color: var(--c-primary);
+  font: 700 22px/1 var(--font-num);
+  color: var(--c-primary-deep);
 }
-.svc-arrow {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  font-size: 18px;
-  line-height: 1;
+.svc-price small {
+  margin-right: 1px;
+  font-size: 13px;
+}
+.svc-price em {
+  margin-left: 2px;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--c-gray);
+}
+.svc-cta {
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 700;
   color: #fff;
   background: linear-gradient(135deg, var(--c-primary), var(--c-primary-deep));
-  border-radius: 50%;
-  box-shadow: var(--shadow-orange);
+  border-radius: 999px;
+  box-shadow: 0 6px 14px -4px rgba(234, 111, 11, 0.6);
   transition: transform 0.25s var(--ease);
 }
-.svc:hover .svc-arrow { transform: translateX(3px); }
+.svc:hover .svc-cta { transform: translateX(-2px); }
 
 /* tabbar */
 .tabbar {
