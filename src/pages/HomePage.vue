@@ -1140,8 +1140,8 @@ function onCategory(v) {
 }
 .cs-fab {
   position: absolute;
-  right: 12px;
-  bottom: 102px;
+  right: 10px;
+  bottom: 104px;
   z-index: 19;
   display: flex;
   flex-direction: column;
@@ -1155,30 +1155,43 @@ function onCategory(v) {
 }
 .cs-avatar {
   position: relative;
-  display: block;
-  width: 58px;
-  height: 58px;
-  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 64px;
+  height: 86px;
+  transition: transform 0.25s var(--ease);
+}
+.cs-avatar::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 60px;
+  height: 60px;
+  transform: translateX(-50%);
   border: 3px solid #fff;
   border-radius: 50%;
   background: radial-gradient(circle at 50% 35%, #fff3e6 0%, #ffd9b3 100%);
   box-shadow: 0 8px 20px rgba(253, 139, 39, 0.35), 0 2px 6px rgba(27, 34, 48, 0.12);
-  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  transition: box-shadow 0.25s var(--ease);
 }
 .cs-avatar img {
-  position: absolute;
-  top: 4px;
-  left: 50%;
-  width: 62px;
+  position: relative;
+  display: block;
+  height: 82px;
+  width: auto;
   max-width: none;
-  transform: translateX(-50%);
+  margin-bottom: 4px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(27, 34, 48, 0.18));
   user-select: none;
   pointer-events: none;
 }
 .cs-online {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 30px;
+  right: 4px;
   width: 9px;
   height: 9px;
   border: 2px solid #fff;
@@ -1187,7 +1200,7 @@ function onCategory(v) {
 }
 .cs-label {
   position: relative;
-  margin-top: -10px;
+  margin-top: 4px;
   padding: 3px 8px;
   font-size: 11px;
   font-weight: 700;
@@ -1200,13 +1213,13 @@ function onCategory(v) {
   border-radius: 999px;
   box-shadow: 0 4px 10px rgba(253, 139, 39, 0.35);
 }
-.cs-fab:hover .cs-avatar {
-  transform: translateY(-3px) rotate(-4deg);
+.cs-fab:hover .cs-avatar { transform: translateY(-3px) rotate(-4deg); }
+.cs-fab:hover .cs-avatar::before {
   box-shadow: 0 12px 24px rgba(253, 139, 39, 0.45), 0 2px 6px rgba(27, 34, 48, 0.12);
 }
 .cs-fab:active .cs-avatar { transform: scale(0.94); }
 .cs-fab:focus-visible { outline: none; }
-.cs-fab:focus-visible .cs-avatar { box-shadow: 0 0 0 3px var(--c-primary); }
+.cs-fab:focus-visible .cs-avatar::before { box-shadow: 0 0 0 3px var(--c-primary); }
 @keyframes cs-in {
   from { opacity: 0; transform: translateY(16px) scale(0.85); }
 }
