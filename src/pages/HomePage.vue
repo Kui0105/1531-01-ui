@@ -1031,20 +1031,17 @@ function onCategory(v) {
 .cs-avatar {
   position: relative;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  width: 64px;
-  height: 86px;
+  width: 60px;
+  height: 60px;
   transition: transform 0.25s var(--ease);
 }
 .cs-avatar::before {
   content: '';
   position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 60px;
-  height: 60px;
-  transform: translateX(-50%);
+  inset: 0;
+  box-sizing: border-box;
   border: 3px solid #fff;
   border-radius: 50%;
   background: radial-gradient(circle at 50% 35%, #fff3e6 0%, #ffd9b3 100%);
@@ -1054,10 +1051,9 @@ function onCategory(v) {
 .cs-avatar img {
   position: relative;
   display: block;
-  height: 82px;
+  height: 46px;
   width: auto;
-  max-width: none;
-  margin-bottom: 4px;
+  max-width: 46px;
   object-fit: contain;
   filter: drop-shadow(0 2px 3px rgba(27, 34, 48, 0.18));
   user-select: none;
@@ -1065,8 +1061,8 @@ function onCategory(v) {
 }
 .cs-online {
   position: absolute;
-  top: 30px;
-  right: 4px;
+  top: 3px;
+  right: 3px;
   width: 9px;
   height: 9px;
   border: 2px solid #fff;
