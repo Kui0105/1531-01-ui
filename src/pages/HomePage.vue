@@ -687,10 +687,8 @@ function onCategory(v) {
 }
 .cat-ico {
   display: block;
-  width: 62px;
-  height: 62px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 58%, rgba(255, 122, 26, 0.16) 0%, rgba(255, 122, 26, 0.06) 46%, rgba(255, 255, 255, 0) 70%);
+  width: 64px;
+  height: 64px;
   transition: transform 0.35s var(--ease);
 }
 .cat-ico img {
@@ -698,12 +696,12 @@ function onCategory(v) {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transform: scale(1.12);
+  transform: scale(1.14);
   mix-blend-mode: multiply;
 }
 .cat b {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--c-ink);
 }
 .cat:hover .cat-ico { transform: translateY(-3px) scale(1.04); }
