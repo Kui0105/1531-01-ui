@@ -831,7 +831,7 @@ function onCategory(v) {
 }
 .coach-name {
   flex: none;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--c-ink);
 }
@@ -909,9 +909,9 @@ function onCategory(v) {
 }
 .svc-name {
   overflow: hidden;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 1.35;
+  line-height: 1.4;
   white-space: nowrap;
   text-overflow: ellipsis;
   color: var(--c-ink);
@@ -937,12 +937,12 @@ function onCategory(v) {
   border-radius: 6px;
 }
 .svc-price {
-  font: 500 22px/1.05 var(--font-num);
+  font: 500 18px/1.1 var(--font-num);
   color: var(--c-primary-deep);
-}
-.svc-price small {
+  }
+  .svc-price small {
   margin-right: 1px;
-  font-size: 14px;
+  font-size: 12px;
 }
 .svc-go {
   display: grid;
