@@ -4,27 +4,27 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 const emit = defineEmits(['navigate', 'toast'])
 
 const banners = [
-  { src: '/assets/banner-hero.png', alt: '首页康复服务 1/3', kicker: 'PROFESSIONAL REHAB', title: '一对一专业康复评估', sub: '体态 · 关节 · 肌力全面检测' },
-  { src: '/assets/banner-plan.png', alt: '首页康复服务 2/3', kicker: 'PERSONAL PLAN', title: '定制专属康复方案', sub: '康复师全程跟进训练进度' },
-  { src: '/assets/banner-training.png', alt: '首页康复服务 3/3', kicker: 'TRAINING', title: '科学训练 回归运动', sub: '从疼痛管理到功能重建' },
+  { src: '/assets/hero-leap.png', alt: '女子身着橙色运动背心跃起舞动', kicker: 'SPORTS REHAB', a: 'Move', b: 'Better', c: 'Live', d: 'Stronger', sub: '科学康复 · 从专业评估开始' },
+  { src: '/assets/hero-run.png', alt: '男子在明亮训练馆中冲刺奔跑', kicker: 'PERFORMANCE', a: 'Run', b: 'Faster', c: 'Recover', d: 'Smarter', sub: '定制方案 · 康复师全程跟进' },
+  { src: '/assets/hero-stretch.png', alt: '女子在训练馆中进行站姿拉伸', kicker: 'MOBILITY', a: 'Stretch', b: 'Deeper', c: 'Feel', d: 'Lighter', sub: '筋膜舒缓 · 告别久坐僵硬' },
 ]
 
 const categories = [
-  { v: '运动放松', sub: '筋膜舒缓', icon: 'relax' },
-  { v: '运动康复', sub: '损伤修复', icon: 'rehab' },
-  { v: '运动脑科学', sub: '专注提升', icon: 'brain' },
-  { v: '运动营养', sub: '膳食规划', icon: 'nutrition' },
+  { v: '运动放松', img: '/assets/cat-relax.png' },
+  { v: '运动康复', img: '/assets/cat-rehab.png' },
+  { v: '运动脑科学', img: '/assets/cat-brain.png' },
+  { v: '运动营养', img: '/assets/cat-nutrition.png' },
 ]
 
 const coaches = [
-  { name: '林教练', title: '资深康复师', years: 8, rating: '4.9', reviews: 128, img: '/assets/coach-lin.png' },
-  { name: '赵教练', title: '康复治疗师', years: 6, rating: '4.9', reviews: 96, img: '/assets/coach-zhao.png' },
-  { name: '陈教练', title: '运动康复师', years: 7, rating: '4.8', reviews: 112, img: '/assets/coach-chen.png' },
+  { name: '林教练', title: '资深康复师', rating: '4.9', reviews: 128, img: '/assets/coach-lin.png' },
+  { name: '赵教练', title: '康复治疗师', rating: '4.9', reviews: 96, img: '/assets/coach-zhao.png' },
+  { name: '陈教练', title: '运动康复师', rating: '4.8', reviews: 112, img: '/assets/coach-chen.png' },
 ]
 
 const services = [
-  { i: 7, name: '膝关节运动康复', desc: '评估 + 手法 + 功能训练', time: '50分钟', tag: '到店康复', price: '328', sold: '1.2k', img: '/assets/service-knee.png' },
-  { i: 8, name: '颈肩腰放松疗程', desc: '久坐人群深层放松', time: '45分钟', tag: '到店康复', price: '268', sold: '986', img: '/assets/service-back.png' },
+  { i: 7, name: '膝关节运动康复', time: '50分钟', tag: '到店康复', price: '328', img: '/assets/service-knee.png' },
+  { i: 8, name: '颈肩腰放松疗程', time: '45分钟', tag: '到店康复', price: '268', img: '/assets/service-back.png' },
 ]
 
 const tabs = [
@@ -35,31 +35,16 @@ const tabs = [
   { go: 'my', label: '我的', icon: 'my' },
 ]
 
-const slides = computed(() => [banners[banners.length - 1], ...banners, banners[0]])
-const pos = ref(1)
-const animate = ref(true)
-const active = computed(() => (pos.value - 1 + banners.length) % banners.length)
+const active = ref(0)
 let timer
 
 function goTo(index) {
-  animate.value = true
-  pos.value = index + 1
+  active.value = (index + banners.length) % banners.length
   restart()
 }
 
 function next() {
-  animate.value = true
-  pos.value += 1
-}
-
-function onTrackEnd() {
-  if (pos.value === slides.value.length - 1) {
-    animate.value = false
-    pos.value = 1
-  } else if (pos.value === 0) {
-    animate.value = false
-    pos.value = banners.length
-  }
+  active.value = (active.value + 1) % banners.length
 }
 
 function pause() {
@@ -68,7 +53,7 @@ function pause() {
 
 function restart() {
   clearInterval(timer)
-  timer = setInterval(next, 4000)
+  timer = setInterval(next, 4500)
 }
 
 let touchX = 0
@@ -79,11 +64,13 @@ function onTouchStart(e) {
 function onTouchEnd(e) {
   const dx = e.changedTouches[0].clientX - touchX
   if (Math.abs(dx) > 40) {
-    animate.value = true
-    pos.value += dx < 0 ? 1 : -1
+    goTo(active.value + (dx < 0 ? 1 : -1))
+  } else {
+    restart()
   }
-  restart()
 }
+
+const current = computed(() => banners[active.value])
 
 const scroller = ref(null)
 const scrolled = ref(false)
@@ -138,11 +125,9 @@ function onCategory(v) {
       <button id="backBtn" hidden>‹</button>
       <span id="wxTitle" hidden></span>
       <button class="store" data-go="storeList" aria-label="选择门店：静安运动康复中心" @click="emit('navigate', 'storeList')">
-        <span class="store-pin">
-          <img :src="`/assets/icons/icon-pin-${scrolled ? 'ink' : 'white'}.png`" alt="" class="ico-14" />
-        </span>
+        <span class="store-pin" aria-hidden="true"></span>
         <span class="store-name">静安运动康复中心</span>
-        <img :src="`/assets/icons/icon-chevdown-${scrolled ? 'ink' : 'white'}.png`" alt="" class="ico-12 store-chev" />
+        <img src="/assets/icons/icon-chevdown-ink.png" alt="" class="ico-12 store-chev" />
       </button>
       <div class="capsule" aria-label="微信小程序菜单与关闭">
         <span class="cap-dots" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -152,94 +137,92 @@ function onCategory(v) {
     </div>
 
     <div id="view" ref="scroller" class="view" @scroll.passive="onScroll">
-      <div class="hero-bg" aria-hidden="true"></div>
+      <section
+        class="hero"
+        data-carousel="home"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="首页康复服务轮播图"
+        @touchstart.passive="onTouchStart"
+        @touchend="onTouchEnd"
+        @mouseenter="pause"
+        @mouseleave="restart"
+      >
+        <div class="hero-media" aria-live="polite">
+          <img
+            v-for="(b, i) in banners"
+            :key="b.src"
+            :src="b.src"
+            :alt="b.alt"
+            :aria-hidden="i !== active ? 'true' : undefined"
+            draggable="false"
+            class="hero-img"
+            :class="{ on: i === active }"
+          />
+        </div>
+        <div class="hero-veil" aria-hidden="true"></div>
 
-      <div class="home">
-        <div class="topbar reveal is-in">
+        <div class="hero-top">
           <button class="search" data-go="search" aria-label="搜索服务" @click="emit('navigate', 'search')">
             <img src="/assets/icons/icon-search-gray.png" alt="" class="ico-16" />
             <span>搜索服务</span>
-  </button>
-  </div>
+          </button>
+        </div>
 
-        <div class="carousel reveal is-in" data-carousel="home" role="region" aria-label="首页康复服务轮播图" @touchstart.passive="onTouchStart" @touchend="onTouchEnd" @mouseenter="pause" @mouseleave="restart">
-          <div
-            id="homeCarouselTrack"
-            class="track"
-            :class="{ animate }"
-            :style="{ transform: `translateX(-${pos * 100}%)` }"
-            @transitionend="onTrackEnd"
-          >
-            <img
-              v-for="(b, i) in slides"
-              :key="i"
-              :src="b.src"
-              :alt="b.alt"
-              :aria-hidden="i === 0 || i === slides.length - 1 ? 'true' : undefined"
-              draggable="false"
-              class="slide"
-              :class="{ current: i === pos }"
-            />
-          </div>
-          <div class="carousel-shade" aria-hidden="true"></div>
-          <Transition name="cap" mode="out-in">
-            <div :key="active" class="caption">
-              <span class="caption-kicker">{{ banners[active].kicker }}</span>
-              <strong class="caption-title">{{ banners[active].title }}</strong>
-              <span class="caption-sub">{{ banners[active].sub }}</span>
-            </div>
-          </Transition>
-          <div class="dots" role="group" aria-label="选择首页康复服务图片">
-            <button
-              v-for="(b, i) in banners"
-              :key="i"
-              class="dot"
-              :class="{ on: active === i }"
-              data-carousel-dot="home"
-              :data-index="i"
-              :aria-label="`第 ${i + 1} 张，共 ${banners.length} 张`"
-              :aria-current="active === i ? 'true' : 'false'"
-              @click="goTo(i)"
-            >
-              <span></span>
+        <Transition name="copy" mode="out-in">
+          <div :key="active" class="hero-copy">
+            <span class="hero-kicker">{{ current.kicker }}<i aria-hidden="true"></i></span>
+            <h1 class="hero-title">
+              <span>{{ current.a }} <em>{{ current.b }}</em></span>
+              <span>{{ current.c }} <em>{{ current.d }}</em></span>
+            </h1>
+            <p class="hero-sub">{{ current.sub }}</p>
+            <button class="hero-cta" data-go="announcements" @click="emit('navigate', 'announcements')">
+              了解更多
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
             </button>
           </div>
-        </div>
+        </Transition>
 
-        <div class="notice reveal">
-          <span class="notice-tag">
-            <img src="/assets/icons/icon-notice-orange.png" alt="" class="ico-14" />
-            平台公告
-          </span>
-          <span class="notice-text">科学康复，从专业评估开始</span>
-          <button class="notice-more" data-go="announcements" @click="emit('navigate', 'announcements')">更多<span aria-hidden="true"> ›</span></button>
+        <div class="dots" role="group" aria-label="选择首页康复服务图片">
+          <button
+            v-for="(b, i) in banners"
+            :key="i"
+            class="dot"
+            :class="{ on: active === i }"
+            data-carousel-dot="home"
+            :data-index="i"
+            :aria-label="`第 ${i + 1} 张，共 ${banners.length} 张`"
+            :aria-current="active === i ? 'true' : 'false'"
+            @click="goTo(i)"
+          >
+            <span></span>
+          </button>
         </div>
+      </section>
 
-        <div class="cats reveal" role="group" aria-label="运动康复服务分类">
+      <div class="home">
+        <div class="cats reveal is-in" role="group" aria-label="运动康复服务分类">
           <button
             v-for="(c, i) in categories"
             :key="c.v"
             class="cat"
-            :style="{ '--d': `${i * 60}ms` }"
+            :style="{ '--d': `${i * 70}ms` }"
             data-act="serviceCategory"
             :data-v="c.v"
             @click="onCategory(c.v)"
           >
             <span class="cat-ico">
-              <img :src="`/assets/icons/icon-${c.icon}-white.png`" alt="" />
+              <img :src="c.img" alt="" />
             </span>
             <b>{{ c.v }}</b>
-            <small>{{ c.sub }}</small>
           </button>
         </div>
 
         <section class="sec reveal" aria-labelledby="sec-coach">
           <div class="sec-head">
-            <div class="sec-titles">
-              <h2 id="sec-coach" class="sec-title">推荐康复师</h2>
-              <p class="sec-sub">持证上岗 · 一对一专属服务</p>
-            </div>
-            <button class="sec-more" @click="emit('navigate', 'coach')">全部<span aria-hidden="true">›</span></button>
+            <h2 id="sec-coach" class="sec-title">推荐康复师</h2>
+            <button class="sec-more" @click="emit('navigate', 'coach')">更多<img src="/assets/icons/icon-chevright-gray.png" alt="" class="ico-12" /></button>
           </div>
           <div class="coach-list">
             <button
@@ -248,32 +231,23 @@ function onCategory(v) {
               class="coach"
               data-act="coach"
               :data-i="i"
-              :aria-label="`查看${c.name}详情`"
+              :aria-label="`查看${c.name}详情，${c.title}，评分 ${c.rating}，${c.reviews} 条评价`"
               @click="emit('navigate', 'coach')"
             >
               <span class="avatar">
-                <img :src="c.img" :alt="`${c.name}头像`" class="avatar-photo" />
-                <span class="avatar-badge">
-                  <img src="/assets/icons/icon-award-blue.png" alt="" />
-                </span>
-                <span class="avatar-info">
-                  <b class="coach-name">{{ c.name }}</b>
-                  <span class="coach-tag">{{ c.title }}</span>
+                <img :src="c.img" alt="" class="avatar-photo" />
+                <span class="avatar-go" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="12" height="12"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
                 </span>
               </span>
-              <span class="coach-stats">
-                <span class="stat">
-                  <b>{{ c.rating }}</b>
-                  <small>评分</small>
-                </span>
-                <span class="stat">
-                  <b>{{ c.years }}<i>年</i></b>
-                  <small>从业</small>
-                </span>
-                <span class="stat">
-                  <b>{{ c.reviews }}</b>
-                  <small>评价</small>
-                </span>
+              <span class="coach-row">
+                <b class="coach-name">{{ c.name }}</b>
+                <span class="coach-tag">{{ c.title }}</span>
+              </span>
+              <span class="coach-rate">
+                <img src="/assets/icons/icon-star-orange.png" alt="" class="ico-12" />
+                <b>{{ c.rating }}</b>
+                <span>· {{ c.reviews }} 条评价</span>
               </span>
             </button>
           </div>
@@ -281,11 +255,8 @@ function onCategory(v) {
 
         <section class="sec reveal" aria-labelledby="sec-service">
           <div class="sec-head">
-            <div class="sec-titles">
-              <h2 id="sec-service" class="sec-title">热门服务</h2>
-              <p class="sec-sub">本店近 30 天最受欢迎</p>
-            </div>
-            <button class="sec-more" @click="emit('navigate', 'serviceList')">全部<span aria-hidden="true">›</span></button>
+            <h2 id="sec-service" class="sec-title">热门服务</h2>
+            <button class="sec-more" @click="emit('navigate', 'serviceList')">全部服务<img src="/assets/icons/icon-chevright-gray.png" alt="" class="ico-12" /></button>
           </div>
           <div class="svc-list">
             <button
@@ -294,30 +265,25 @@ function onCategory(v) {
               class="svc"
               data-act="service"
               :data-i="s.i"
-              :aria-label="`查看${s.name}详情`"
+              :aria-label="`查看${s.name}详情，${s.time}，¥${s.price}`"
               @click="emit('navigate', 'serviceDetail')"
             >
               <span class="svc-img">
-                <img :src="s.img" :alt="s.name" />
-                <span class="svc-tag">{{ s.tag }}</span>
+                <img :src="s.img" alt="" />
               </span>
               <span class="svc-body">
-                <span class="svc-head">
-                  <strong class="svc-name">{{ s.name }}</strong>
-                  <span class="svc-desc">{{ s.desc }}</span>
-                </span>
+                <strong class="svc-name">{{ s.name }}</strong>
                 <span class="svc-meta">
                   <span class="svc-time">
                     <img src="/assets/icons/icon-clock-gray.png" alt="" class="ico-12" />
                     {{ s.time }}
                   </span>
-                  <span class="svc-dot" aria-hidden="true"></span>
-                  <span>已约 {{ s.sold }}</span>
+                  <span class="svc-tag">{{ s.tag }}</span>
                 </span>
-                <span class="svc-foot">
-                  <span class="svc-price"><small>¥</small>{{ s.price }}<em>起</em></span>
-                  <span class="svc-cta">预约</span>
-                </span>
+                <span class="svc-price"><small>¥</small>{{ s.price }}</span>
+              </span>
+              <span class="svc-go" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
               </span>
             </button>
           </div>
@@ -333,7 +299,7 @@ function onCategory(v) {
       <span class="cs-label">在线客服</span>
     </button>
 
-    <div id="tabbar" class="tabbar">
+    <nav id="tabbar" class="tabbar" aria-label="主导航">
       <button
         v-for="t in tabs"
         :key="t.go"
@@ -344,12 +310,12 @@ function onCategory(v) {
         @click="t.go !== 'home' && emit('navigate', t.go)"
       >
         <span class="tab-ico">
-          <img :src="`/assets/icons/icon-${t.icon}-${t.go === 'home' ? 'white' : 'gray'}.png`" alt="" />
+          <img :src="`/assets/icons/icon-${t.icon}-${t.go === 'home' ? 'orange' : 'gray'}.png`" alt="" />
           <span v-if="t.badge" class="badge" :aria-label="`${t.badge} 条未读消息`">{{ t.badge }}</span>
         </span>
         <span>{{ t.label }}</span>
       </button>
-    </div>
+    </nav>
     <div class="home-indicator" aria-hidden="true"><div></div></div>
   </div>
 </template>
@@ -360,11 +326,10 @@ function onCategory(v) {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--c-bg);
+  background: linear-gradient(180deg, #eef4fc 0%, #f7f9fc 40%, #fbfcfe 100%);
 }
 
 .ico-12 { width: 12px; height: 12px; }
-.ico-14 { width: 14px; height: 14px; }
 .ico-16 { width: 16px; height: 16px; }
 
 /* status + wx bar */
@@ -374,6 +339,7 @@ function onCategory(v) {
   left: 0;
   right: 0;
   z-index: 20;
+  color: var(--c-ink);
   transition: background 0.3s var(--ease), box-shadow 0.3s var(--ease);
 }
 .status {
@@ -383,20 +349,15 @@ function onCategory(v) {
   justify-content: space-between;
   height: 47px;
   padding: 14px 30px 0 34px;
-  color: #fff;
 }
 .status.solid,
 .wxbar.solid {
-  background: rgba(255, 255, 255, 0.94);
-  color: var(--c-ink);
-  backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
-.wxbar.solid {
-  box-shadow: 0 1px 0 var(--c-line);
-}
-.status-time {
-  font: 600 15px/1 var(--font-num);
-}
+.wxbar.solid { box-shadow: 0 1px 0 rgba(27, 34, 48, 0.06); }
+.status-time { font: 600 15px/1 var(--font-num); }
 .status-icons {
   display: flex;
   align-items: center;
@@ -430,7 +391,6 @@ function onCategory(v) {
   height: 11px;
   border: 1.5px solid currentColor;
   border-radius: 3.5px;
-  opacity: 0.95;
 }
 .bat::after {
   content: '';
@@ -445,7 +405,6 @@ function onCategory(v) {
   align-items: center;
   height: 44px;
   padding: 0 108px 0 12px;
-  color: #fff;
 }
 .capsule {
   position: absolute;
@@ -455,13 +414,11 @@ function onCategory(v) {
   gap: 10px;
   height: 32px;
   padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(27, 34, 48, 0.06);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.18);
-}
-.wxbar.solid .capsule {
-  border-color: var(--c-line);
-  background: #fff;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 .cap-dots {
   display: flex;
@@ -478,15 +435,14 @@ function onCategory(v) {
   width: 1px;
   height: 16px;
   background: currentColor;
-  opacity: 0.3;
+  opacity: 0.18;
 }
 .cap-ring {
+  position: relative;
   width: 15px;
   height: 15px;
   border: 2px solid currentColor;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 2.5px transparent;
-  position: relative;
 }
 .cap-ring::after {
   content: '';
@@ -496,82 +452,34 @@ function onCategory(v) {
   background: currentColor;
 }
 
-/* scroll view */
-.view {
-  position: relative;
-  flex: 1;
-  overflow-y: auto;
-  scrollbar-width: none;
-  padding-bottom: 104px;
-}
-.view::-webkit-scrollbar { display: none; }
-
-.hero-bg {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 380px;
-  overflow: hidden;
-  background: linear-gradient(
-    180deg,
-    var(--c-primary-deep) 0%,
-    var(--c-primary) 34%,
-    #ffb877 58%,
-    #fde3cb 78%,
-    var(--c-bg) 100%
-  );
-}
-.hero-bg::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-  background-size: 24px 24px;
-  mask-image: linear-gradient(180deg, #000 0%, transparent 70%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 70%);
-}
-
-.home {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 100px 16px 0;
-}
-
-/* topbar */
-.topbar {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  }
 .store {
   display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
-  max-width: 100%;
   height: 32px;
-  padding: 0 10px 0 4px;
-  color: #fff;
+  padding: 0 10px 0 6px;
   border-radius: 16px;
-  transition: background 0.25s var(--ease), color 0.25s var(--ease), transform 0.2s var(--ease);
+  transition: background 0.25s var(--ease), transform 0.2s var(--ease);
 }
-.store:hover { background: rgba(255, 255, 255, 0.16); }
+.store:hover { background: rgba(255, 255, 255, 0.6); }
 .store:active { transform: scale(0.97); }
 .store-pin {
-  display: grid;
-  place-items: center;
+  position: relative;
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(160deg, #ffa24c, var(--c-primary-deep));
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg) scale(0.8);
+  box-shadow: -2px 2px 6px rgba(234, 111, 11, 0.35);
+}
+.store-pin::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.22);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-  transition: background 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  background: #fff;
 }
 .store-name {
   overflow: hidden;
@@ -580,451 +488,427 @@ function onCategory(v) {
   letter-spacing: 0.02em;
   white-space: nowrap;
   text-overflow: ellipsis;
-  text-shadow: 0 1px 2px rgba(150, 60, 0, 0.25);
 }
-.store-chev {
-  flex: none;
-  opacity: 0.9;
-  transition: transform 0.25s var(--ease);
+.store-chev { flex: none; }
+
+/* scroll view */
+.view {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding-bottom: 108px;
 }
-.store:hover .store-chev { transform: translateY(1px); }
-.wxbar.solid .store { color: var(--c-ink); }
-.wxbar.solid .store:hover { background: var(--c-primary-soft); }
-.wxbar.solid .store-pin {
-  background: var(--c-primary-soft);
-  box-shadow: none;
+.view::-webkit-scrollbar { display: none; }
+
+/* hero */
+.hero {
+  position: relative;
+  height: 400px;
+  overflow: hidden;
+  isolation: isolate;
 }
-.wxbar.solid .store-name { text-shadow: none; }
+.hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  -webkit-mask-image: linear-gradient(90deg, transparent 22%, #000 58%), linear-gradient(180deg, transparent 12%, #000 34%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 22%, #000 58%), linear-gradient(180deg, transparent 12%, #000 34%);
+  mask-composite: intersect;
+}
+.hero-img {
+  position: absolute;
+  top: 40px;
+  right: -70px;
+  width: 420px;
+  height: 420px;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.06) translateX(14px);
+  transition: opacity 0.9s var(--ease), transform 4.5s ease-out;
+  user-select: none;
+}
+.hero-img.on {
+  opacity: 1;
+  transform: none;
+}
+.hero-veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, #eef4fc 0%, rgba(238, 244, 252, 0.9) 22%, rgba(238, 244, 252, 0) 42%),
+    linear-gradient(90deg, #eef4fc 0%, rgba(238, 244, 252, 0.92) 30%, rgba(238, 244, 252, 0) 62%),
+    linear-gradient(0deg, #f6f9fd 0%, rgba(246, 249, 253, 0) 22%);
+  pointer-events: none;
+}
+.hero-top {
+  padding: 100px 16px 0;
+}
 .search {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex: 1;
+  gap: 8px;
+  width: 100%;
   height: 40px;
   padding: 0 16px;
   font-size: 14px;
-  color: var(--c-gray);
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  color: #9aa1ad;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.95);
   border-radius: 20px;
-  box-shadow: 0 6px 16px rgba(180, 80, 0, 0.14);
+  box-shadow: 0 6px 20px rgba(24, 94, 175, 0.08), inset 0 1px 0 #fff;
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
   transition: background 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 .search:hover {
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 8px 24px rgba(24, 94, 175, 0.12), inset 0 1px 0 #fff;
 }
 
-/* carousel */
-.carousel {
-  position: relative;
-  z-index: 2;
-  overflow: hidden;
-  aspect-ratio: 343 / 180;
-  border-radius: 22px;
-  box-shadow: 0 18px 36px -12px rgba(150, 60, 0, 0.38);
-  isolation: isolate;
-}
-.track {
-  display: flex;
-  height: 100%;
-}
-.track.animate {
-  transition: transform 0.6s var(--ease);
-}
-.slide {
-  flex: none;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  user-select: none;
-  transform: scale(1.06);
-  transition: transform 4s ease-out;
-}
-.slide.current {
-  transform: scale(1);
-}
-.carousel-shade {
+.hero-copy {
   position: absolute;
-  inset: auto 0 0;
-  height: 70%;
-  background: linear-gradient(to top, rgba(20, 24, 34, 0.72) 0%, rgba(20, 24, 34, 0.25) 55%, transparent);
-  pointer-events: none;
-}
-.caption {
-  position: absolute;
-  left: 16px;
-  right: 90px;
-  bottom: 14px;
+  left: 20px;
+  top: 168px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  color: #fff;
-  pointer-events: none;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 210px;
 }
-.caption-kicker {
-  font: 600 10px/1 var(--font-num);
-  letter-spacing: 0.18em;
-  color: #ffc58f;
+.hero-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 11px/1 var(--font-num);
+  letter-spacing: 0.16em;
+  color: var(--c-blue-deep);
 }
-.caption-title {
-  font-size: 18px;
+.hero-kicker i {
+  width: 36px;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, var(--c-primary), rgba(253, 139, 39, 0));
+}
+.hero-title {
+  display: flex;
+  flex-direction: column;
+  margin: 2px 0 0;
+  font: italic 900 29px/1.04 'Barlow', var(--font-sans);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--c-blue-deep);
+}
+.hero-title em {
+  font-style: italic;
+  background: linear-gradient(100deg, #ffa043, var(--c-primary-deep));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 3px;
+}
+.hero-sub {
+  margin: 2px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: #3a4456;
+}
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 16px 0 18px;
+  font-size: 13px;
   font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: linear-gradient(135deg, #ffa043, var(--c-primary) 45%, var(--c-primary-deep));
+  border-radius: 17px;
+  box-shadow: 0 10px 22px -8px rgba(234, 111, 11, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
 }
-.caption-sub {
-  font-size: 12px;
-  line-height: 1.4;
-  opacity: 0.82;
-}
-.cap-enter-active,
-.cap-leave-active { transition: opacity 0.35s var(--ease), transform 0.35s var(--ease); }
-.cap-enter-from { opacity: 0; transform: translateY(8px); }
-.cap-leave-to { opacity: 0; transform: translateY(-4px); }
+.hero-cta svg { transition: transform 0.25s var(--ease); }
+.hero-cta:hover { box-shadow: 0 14px 26px -8px rgba(234, 111, 11, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.hero-cta:hover svg { transform: translateX(3px); }
+.hero-cta:active { transform: scale(0.96); }
+
+.copy-enter-active,
+.copy-leave-active { transition: opacity 0.4s var(--ease), transform 0.4s var(--ease); }
+.copy-enter-from { opacity: 0; transform: translateY(10px); }
+.copy-leave-to { opacity: 0; transform: translateY(-6px); }
+
 .dots {
   position: absolute;
-  right: 14px;
-  bottom: 16px;
+  left: 50%;
+  bottom: 48px;
   display: flex;
   gap: 2px;
+  transform: translateX(-50%);
 }
 .dot {
   display: grid;
   place-items: center;
-  height: 12px;
+  height: 14px;
   padding: 0 2px;
 }
 .dot span {
   display: block;
-  width: 5px;
-  height: 5px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.45);
+  width: 12px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(27, 34, 48, 0.14);
   transition: width 0.35s var(--ease), background 0.35s var(--ease);
 }
 .dot.on span {
-  width: 16px;
-  background: #fff;
+  width: 22px;
+  background: var(--c-primary);
 }
 
-/* notice */
-.notice {
+.home {
+  position: relative;
+  z-index: 2;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 42px;
-  padding: 0 8px 0 14px;
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 21px;
-  box-shadow: var(--shadow-card);
-  backdrop-filter: blur(12px);
+  flex-direction: column;
+  gap: 26px;
+  margin-top: -30px;
+  padding: 0 16px;
 }
-.notice-tag {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: none;
-  padding-right: 10px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--c-primary-deep);
-  border-right: 1px solid var(--c-line);
-}
-.notice-text {
-  flex: 1;
-  overflow: hidden;
-  font-size: 13px;
-  color: var(--c-ink);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.notice-more {
-  flex: none;
-  padding: 6px 4px;
-  font-size: 12px;
-  color: var(--c-gray);
-  transition: color 0.2s;
-}
-.notice-more:hover { color: var(--c-primary); }
 
 /* categories */
 .cats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  padding: 18px 6px 16px;
-  background: var(--c-card);
-  border-radius: 22px;
-  box-shadow: var(--shadow-card);
+  padding: 14px 4px 14px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #fff;
+  border-radius: 24px;
+  box-shadow: 0 14px 36px -14px rgba(24, 94, 175, 0.22), 0 2px 6px rgba(27, 34, 48, 0.03);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 .cat {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 6px;
   padding: 2px 0;
-  border-radius: 12px;
+  border-radius: 14px;
   transition: transform 0.25s var(--ease);
 }
-.cat b {
-  margin-top: 8px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--c-ink);
-}
-.cat small {
-  font-size: 10px;
-  color: var(--c-gray);
-}
 .cat-ico {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-  border-radius: 16px;
-  background: linear-gradient(150deg, #ffa552 0%, var(--c-primary) 45%, var(--c-primary-deep) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    0 6px 14px -4px rgba(234, 111, 11, 0.55);
-  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
-}
-.cat-ico::before {
-  content: '';
-  position: absolute;
-  inset: -5px;
-  border-radius: 21px;
-  border: 1px solid rgba(253, 139, 39, 0.18);
-  background: var(--c-primary-soft);
-  z-index: -1;
+  display: block;
+  width: 58px;
+  height: 58px;
+  overflow: hidden;
+  border-radius: 50%;
+  transition: transform 0.35s var(--ease);
 }
 .cat-ico img {
-  position: relative;
-  width: 26px;
-  height: 26px;
-  transition: transform 0.3s var(--ease);
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.5);
+  mix-blend-mode: multiply;
 }
-.cat:hover .cat-ico {
-  transform: translateY(-3px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    0 10px 18px -4px rgba(234, 111, 11, 0.6);
+.cat b {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--c-ink);
 }
-.cat:hover .cat-ico img { transform: scale(1.08); }
+.cat:hover .cat-ico { transform: translateY(-3px) scale(1.04); }
 .cat:active { transform: scale(0.94); }
 
 /* sections */
 .sec {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding-top: 8px;
+  gap: 14px;
 }
 .sec-head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  padding: 0 2px;
-}
-.sec-titles {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
 }
 .sec-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   font-size: 19px;
   font-weight: 800;
   line-height: 1.3;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.02em;
   color: var(--c-ink);
 }
-.sec-sub {
-  margin: 0;
-  font-size: 12px;
-  color: var(--c-gray);
+.sec-title::before {
+  content: '';
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #ffa043, var(--c-primary-deep));
 }
 .sec-more {
   display: flex;
   align-items: center;
   gap: 2px;
-  height: 26px;
-  padding: 0 10px 0 12px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--c-ink);
-  background: var(--c-card);
-  border-radius: 13px;
-  box-shadow: var(--shadow-card);
+  padding: 4px 0 4px 8px;
+  font-size: 13px;
+  color: #8a93a3;
   transition: color 0.2s, transform 0.2s var(--ease);
 }
-.sec-more span { font-size: 14px; line-height: 1; }
 .sec-more:hover { color: var(--c-primary-deep); transform: translateX(2px); }
 
 /* coaches */
 .coach-list {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   margin: 0 -16px;
-  padding: 4px 16px 14px;
+  padding: 2px 16px 16px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-padding: 0 16px;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
 }
 .coach-list::-webkit-scrollbar { display: none; }
 .coach {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   flex: none;
-  width: 148px;
+  width: 140px;
   padding: 6px 6px 12px;
   text-align: left;
-  background: var(--c-card);
+  background: #fff;
   border-radius: 20px;
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 10px 26px -12px rgba(24, 94, 175, 0.22);
   scroll-snap-align: start;
   transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
 }
 .coach:hover {
   transform: translateY(-3px);
-  box-shadow: var(--shadow-lift);
+  box-shadow: 0 16px 30px -12px rgba(24, 94, 175, 0.3);
 }
 .coach:active { transform: scale(0.97); }
 .avatar {
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1.05;
   overflow: hidden;
-  border-radius: 14px;
-  background: linear-gradient(160deg, var(--c-primary-soft), #fff 70%);
+  border-radius: 15px;
+  background: linear-gradient(160deg, #dfeaf8, #f5f8fd);
 }
 .avatar::after {
   content: '';
   position: absolute;
-  inset: auto 0 0;
-  height: 55%;
-  background: linear-gradient(to top, rgba(20, 24, 34, 0.78), rgba(20, 24, 34, 0.2) 60%, transparent);
+  inset: 0;
+  background: linear-gradient(150deg, rgba(223, 234, 248, 0.5) 0%, rgba(223, 234, 248, 0) 45%, rgba(253, 139, 39, 0.16) 100%);
   pointer-events: none;
-}
-.avatar-info {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 10px;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
 }
 .avatar-photo {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 20%;
+  object-position: center 18%;
   transition: transform 0.5s var(--ease);
 }
 .coach:hover .avatar-photo { transform: scale(1.05); }
-.avatar-badge {
+.avatar-go {
   position: absolute;
-  top: 8px;
-  left: 8px;
+  right: 8px;
+  bottom: 8px;
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
-  background: rgba(255, 255, 255, 0.92);
+  width: 26px;
+  height: 26px;
+  color: var(--c-ink);
+  background: rgba(255, 255, 255, 0.95);
   border-radius: 50%;
-  box-shadow: 0 2px 6px rgba(24, 94, 175, 0.2);
+  box-shadow: 0 4px 10px rgba(27, 34, 48, 0.16);
+  transition: transform 0.25s var(--ease), color 0.2s;
 }
-.avatar-badge img {
-  width: 14px;
-  height: 14px;
+.coach:hover .avatar-go {
+  color: var(--c-primary-deep);
+  transform: translateX(2px);
+}
+.coach-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
 }
 .coach-name {
-  font-size: 17px;
-  font-weight: 800;
-  line-height: 1.2;
-  color: #fff;
-  letter-spacing: 0.02em;
-}
-.coach-tag {
-  padding: 2px 8px;
-  font-size: 10px;
-  font-weight: 600;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 999px;
-  backdrop-filter: blur(6px);
-}
-.coach-stats {
-  display: flex;
-  padding: 2px 0 0;
-}
-.stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  flex: 1;
-}
-.stat + .stat { border-left: 1px solid var(--c-line); }
-.stat b {
-  font: 700 16px/1 var(--font-num);
+  flex: none;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--c-ink);
 }
-.stat:first-child b { color: var(--c-primary-deep); }
-.stat b i {
-  margin-left: 1px;
+.coach-tag {
+  overflow: hidden;
+  padding: 2px 7px;
   font-size: 10px;
-  font-style: normal;
   font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--c-primary-deep);
+  background: var(--c-primary-soft);
+  border-radius: 999px;
 }
-.stat small {
-  font-size: 10px;
-  color: var(--c-gray);
+.coach-rate {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 4px;
+  font-size: 11px;
+  color: #8a93a3;
+}
+.coach-rate b {
+  font: 700 13px/1 var(--font-num);
+  color: var(--c-ink);
 }
 
 /* services */
 .svc-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 .svc {
   position: relative;
   display: flex;
+  align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 10px;
+  padding: 10px 14px 10px 10px;
+  overflow: hidden;
   text-align: left;
-  background: var(--c-card);
-  border-radius: 20px;
-  box-shadow: var(--shadow-card);
+  background:
+    radial-gradient(120% 140% at 100% 100%, rgba(253, 139, 39, 0.1), rgba(253, 139, 39, 0) 55%),
+    #fff;
+  border-radius: 22px;
+  box-shadow: 0 10px 26px -12px rgba(24, 94, 175, 0.2);
   transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
 }
 .svc:hover {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-lift);
+  box-shadow: 0 16px 30px -12px rgba(24, 94, 175, 0.28);
 }
 .svc:active { transform: scale(0.98); }
 .svc-img {
-  position: relative;
   flex: none;
-  width: 104px;
-  height: 104px;
+  width: 116px;
+  height: 84px;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 15px;
 }
 .svc-img img {
   width: 100%;
@@ -1032,95 +916,64 @@ function onCategory(v) {
   object-fit: cover;
   transition: transform 0.5s var(--ease);
 }
-.svc:hover .svc-img img { transform: scale(1.08); }
+.svc:hover .svc-img img { transform: scale(1.06); }
 .svc-body {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 6px;
   flex: 1;
   min-width: 0;
-  padding: 2px 0;
-}
-.svc-head {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
 }
 .svc-name {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--c-ink);
-}
-.svc-desc {
   overflow: hidden;
-  font-size: 12px;
-  color: var(--c-gray);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
   white-space: nowrap;
   text-overflow: ellipsis;
+  color: var(--c-ink);
 }
 .svc-meta {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: var(--c-gray);
+  gap: 8px;
+  font-size: 12px;
+  color: #8a93a3;
 }
 .svc-time {
   display: flex;
   align-items: center;
   gap: 3px;
 }
-.svc-dot {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.5;
-}
 .svc-tag {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  padding: 2px 6px;
-  font-size: 10px;
+  padding: 1px 8px;
+  font-size: 11px;
   font-weight: 600;
-  color: #fff;
-  background: rgba(20, 24, 34, 0.55);
+  color: var(--c-primary-deep);
+  background: var(--c-primary-soft);
   border-radius: 6px;
-  backdrop-filter: blur(6px);
-}
-.svc-foot {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
 }
 .svc-price {
-  font: 700 22px/1 var(--font-num);
+  font: 700 22px/1.05 var(--font-num);
   color: var(--c-primary-deep);
 }
 .svc-price small {
   margin-right: 1px;
-  font-size: 13px;
+  font-size: 14px;
 }
-.svc-price em {
-  margin-left: 2px;
-  font-size: 11px;
-  font-style: normal;
-  font-weight: 500;
-  color: var(--c-gray);
-}
-.svc-cta {
-  padding: 6px 14px;
-  font-size: 12px;
-  font-weight: 700;
+.svc-go {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
   color: #fff;
-  background: linear-gradient(135deg, var(--c-primary), var(--c-primary-deep));
-  border-radius: 999px;
-  box-shadow: 0 6px 14px -4px rgba(234, 111, 11, 0.6);
+  background: linear-gradient(140deg, #ffa043, var(--c-primary) 50%, var(--c-primary-deep));
+  border-radius: 50%;
+  box-shadow: 0 8px 16px -6px rgba(234, 111, 11, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transition: transform 0.25s var(--ease);
 }
-.svc:hover .svc-cta { transform: translateX(-2px); }
+.svc:hover .svc-go { transform: translateX(2px); }
 
 /* tabbar */
 .tabbar {
@@ -1133,13 +986,10 @@ function onCategory(v) {
   align-items: center;
   height: 64px;
   padding: 0 6px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.52));
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #fff;
   border-radius: 999px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 12px 30px rgba(27, 34, 48, 0.14),
-    0 2px 6px rgba(27, 34, 48, 0.06);
+  box-shadow: 0 14px 34px -10px rgba(24, 94, 175, 0.24), 0 2px 6px rgba(27, 34, 48, 0.04);
   backdrop-filter: blur(22px) saturate(180%);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
 }
@@ -1148,15 +998,15 @@ function onCategory(v) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   flex: 1;
   height: 52px;
-  font-size: 10px;
-  color: var(--c-gray);
+  font-size: 11px;
+  color: #8a93a3;
   border-radius: 999px;
   transition: color 0.2s, background 0.25s var(--ease);
 }
-.tab:not(.on):hover { background: rgba(253, 139, 39, 0.08); }
+.tab:not(.on):hover { background: rgba(253, 139, 39, 0.06); }
 .tab.on {
   font-weight: 700;
   color: var(--c-primary-deep);
@@ -1166,45 +1016,35 @@ function onCategory(v) {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  line-height: 0;
-  border-radius: 50%;
-  transition: background 0.25s var(--ease), transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  width: 26px;
+  height: 26px;
+  transition: transform 0.25s var(--ease);
 }
 .tab-ico img {
   display: block;
-  flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  margin: 0;
+  width: 23px;
+  height: 23px;
   object-fit: contain;
 }
-.tab.on .tab-ico {
-  background: linear-gradient(150deg, #ffa04a, var(--c-primary) 50%, var(--c-primary-deep));
-  box-shadow: 0 4px 10px rgba(253, 139, 39, 0.4);
-}
-.tab.on .tab-ico img {
-  width: 18px;
-  height: 18px;
-}
+.tab.on .tab-ico img { filter: drop-shadow(0 3px 6px rgba(253, 139, 39, 0.4)); }
 .tab:hover .tab-ico { transform: translateY(-2px); }
 .badge {
   position: absolute;
-  top: -3px;
-  right: 2px;
+  top: -6px;
+  right: -8px;
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
   font: 700 10px/16px var(--font-num);
   color: #fff;
   text-align: center;
-  background: var(--c-primary);
+  background: #f0483e;
   border: 2px solid #fff;
   border-radius: 8px;
   box-sizing: content-box;
 }
+
+/* floating customer service */
 .cs-fab {
   position: absolute;
   right: 10px;
@@ -1290,9 +1130,6 @@ function onCategory(v) {
 @keyframes cs-in {
   from { opacity: 0; transform: translateY(16px) scale(0.85); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .cs-fab { animation: none; }
-}
 
 .home-indicator {
   position: absolute;
@@ -1311,7 +1148,7 @@ function onCategory(v) {
   background: var(--c-ink);
 }
 
-/* scroll reveal */
+/* entrance + scroll reveal */
 .reveal {
   opacity: 0;
   transform: translateY(18px);
@@ -1321,13 +1158,18 @@ function onCategory(v) {
   opacity: 1;
   transform: none;
 }
-.topbar.reveal { animation: rise 0.6s var(--ease) both; }
-.carousel.reveal { animation: rise 0.7s 0.08s var(--ease) both; }
+.cats.reveal { animation: rise 0.7s 0.15s var(--ease) both; }
+.cats.is-in .cat { animation: pop 0.5s calc(var(--d) + 0.25s) var(--ease) both; }
 @keyframes rise {
   from { opacity: 0; transform: translateY(18px); }
 }
-.cats.is-in .cat { animation: pop 0.5s var(--d) var(--ease) both; }
 @keyframes pop {
-  from { opacity: 0; transform: translateY(10px) scale(0.92); }
+  from { opacity: 0; transform: translateY(10px) scale(0.9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-fab,
+  .cats.reveal,
+  .cats.is-in .cat { animation: none; }
+  .hero-img { transition: opacity 0.3s linear; transform: none; }
 }
 </style>
