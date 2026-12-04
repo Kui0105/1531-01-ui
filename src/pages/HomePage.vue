@@ -978,6 +978,8 @@ function onCategory(v) {
 .tab.on {
   font-weight: 700;
   color: var(--c-primary-deep);
+  background: linear-gradient(180deg, rgba(255, 186, 120, 0.26) 0%, rgba(253, 139, 39, 0.14) 100%);
+  box-shadow: inset 0 0 0 1px rgba(253, 139, 39, 0.16), 0 6px 14px -8px rgba(253, 139, 39, 0.45);
 }
 .tab-ico {
   position: relative;
