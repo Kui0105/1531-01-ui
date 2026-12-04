@@ -592,11 +592,7 @@ function onCategory(v) {
 }
 .hero-title em {
   font-style: italic;
-  background: linear-gradient(100deg, #ffa043, var(--c-primary-deep));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  padding-right: 3px;
+  color: inherit;
 }
 .hero-sub {
   margin: 2px 0 6px;
