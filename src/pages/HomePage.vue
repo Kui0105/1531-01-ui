@@ -10,10 +10,10 @@ const banners = [
 ]
 
 const categories = [
-  { v: '运动放松', img: '/assets/cat-relax.png' },
-  { v: '运动康复', img: '/assets/cat-rehab.png' },
-  { v: '运动脑科学', img: '/assets/cat-brain.png' },
-  { v: '运动营养', img: '/assets/cat-nutrition.png' },
+  { v: '运动放松', img: '/assets/icons/icon-relax-white.png' },
+  { v: '运动康复', img: '/assets/icons/icon-rehab-white.png' },
+  { v: '运动脑科学', img: '/assets/icons/icon-brain-white.png' },
+  { v: '运动营养', img: '/assets/icons/icon-nutrition-white.png' },
 ]
 
 const coaches = [
@@ -690,19 +690,27 @@ function onCategory(v) {
   transition: transform 0.25s var(--ease);
 }
 .cat-ico {
-  display: block;
-  width: 50px;
-  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin: 4px 0 2px;
+  border-radius: 15px;
+  background: linear-gradient(150deg, #ffa043, var(--c-primary) 55%, var(--c-primary-deep));
+  box-shadow:
+    0 0 0 4px rgba(255, 160, 67, 0.16),
+    0 0 0 5px rgba(255, 160, 67, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 16px -6px rgba(253, 120, 20, 0.5);
   transition: transform 0.35s var(--ease);
 }
 .cat-ico img {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
-  transform: scale(1.1);
-  mix-blend-mode: multiply;
-  }
+}
   .cat b {
   font-size: 12px;
   font-weight: 500;
