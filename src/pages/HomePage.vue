@@ -977,10 +977,10 @@ function onCategory(v) {
 .tab:not(.on):hover { background: rgba(253, 139, 39, 0.06); }
 .tab.on {
   font-weight: 700;
-  color: var(--c-primary-deep);
-  background: linear-gradient(180deg, rgba(255, 186, 120, 0.26) 0%, rgba(253, 139, 39, 0.14) 100%);
-  box-shadow: inset 0 0 0 1px rgba(253, 139, 39, 0.16), 0 6px 14px -8px rgba(253, 139, 39, 0.45);
-}
+  color: #fff;
+  background: var(--c-primary);
+  box-shadow: 0 8px 16px -8px rgba(234, 111, 11, 0.6);
+  }
 .tab-ico {
   position: relative;
   display: flex;
@@ -996,7 +996,7 @@ function onCategory(v) {
   height: 23px;
   object-fit: contain;
 }
-.tab.on .tab-ico img { filter: drop-shadow(0 3px 6px rgba(253, 139, 39, 0.4)); }
+.tab.on .tab-ico img { filter: brightness(0) invert(1); }
 .tab:hover .tab-ico { transform: translateY(-2px); }
 .badge {
   position: absolute;
