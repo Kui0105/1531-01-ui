@@ -702,18 +702,18 @@ function onCategory(v) {
 }
 .cat-ico {
   display: block;
-  width: 58px;
-  height: 58px;
-  overflow: hidden;
+  width: 62px;
+  height: 62px;
   border-radius: 50%;
+  background: radial-gradient(circle at 50% 58%, rgba(255, 122, 26, 0.16) 0%, rgba(255, 122, 26, 0.06) 46%, rgba(255, 255, 255, 0) 70%);
   transition: transform 0.35s var(--ease);
 }
 .cat-ico img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transform: scale(1.5);
+  object-fit: contain;
+  transform: scale(1.12);
   mix-blend-mode: multiply;
 }
 .cat b {
