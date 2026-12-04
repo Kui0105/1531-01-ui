@@ -4,9 +4,9 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 const emit = defineEmits(['navigate', 'toast'])
 
 const banners = [
-  { src: '/assets/hero-leap.png', alt: '女子身着橙色运动背心跃起舞动', kicker: 'SPORTS REHAB', a: 'Move', b: 'Better', c: 'Live', d: 'Stronger', sub: '科学康复 · 从专业评估开始' },
-  { src: '/assets/hero-run.png', alt: '男子在明亮训练馆中冲刺奔跑', kicker: 'PERFORMANCE', a: 'Run', b: 'Faster', c: 'Recover', d: 'Smarter', sub: '定制方案 · 康复师全程跟进' },
-  { src: '/assets/hero-stretch.png', alt: '女子在训练馆中进行站姿拉伸', kicker: 'MOBILITY', a: 'Stretch', b: 'Deeper', c: 'Feel', d: 'Lighter', sub: '筋膜舒缓 · 告别久坐僵硬' },
+  { src: '/assets/hero-leap.png', alt: '女子身着橙色运动背心跃起舞动', a: 'Move', b: 'Better', c: 'Live', d: 'Stronger', sub: '科学康复 · 从专业评估开始' },
+  { src: '/assets/hero-run.png', alt: '男子在明亮训练馆中冲刺奔跑', a: 'Run', b: 'Faster', c: 'Recover', d: 'Smarter', sub: '定制方案 · 康复师全程跟进' },
+  { src: '/assets/hero-stretch.png', alt: '女子在训练馆中进行站姿拉伸', a: 'Stretch', b: 'Deeper', c: 'Feel', d: 'Lighter', sub: '筋膜舒缓 · 告别久坐僵硬' },
 ]
 
 const categories = [
@@ -171,8 +171,7 @@ function onCategory(v) {
 
         <Transition name="copy" mode="out-in">
           <div :key="active" class="hero-copy">
-            <span class="hero-kicker">{{ current.kicker }}<i aria-hidden="true"></i></span>
-            <h1 class="hero-title">
+                      <h1 class="hero-title">
               <span>{{ current.a }} <em>{{ current.b }}</em></span>
               <span>{{ current.c }} <em>{{ current.d }}</em></span>
             </h1>
@@ -571,26 +570,12 @@ function onCategory(v) {
 .hero-copy {
   position: absolute;
   left: 20px;
-  top: 168px;
+  top: 178px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
   max-width: 210px;
-}
-.hero-kicker {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: 600 11px/1 var(--font-num);
-  letter-spacing: 0.16em;
-  color: var(--c-blue-deep);
-}
-.hero-kicker i {
-  width: 36px;
-  height: 2px;
-  border-radius: 1px;
-  background: linear-gradient(90deg, var(--c-primary), rgba(253, 139, 39, 0));
 }
 .hero-title {
   display: flex;
