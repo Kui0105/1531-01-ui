@@ -4,9 +4,9 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 const emit = defineEmits(['navigate', 'toast'])
 
 const banners = [
-  { src: '/assets/hero-leap.png', alt: '女子身着橙色运动背心跃起舞动', a: 'Move', b: 'Better', c: 'Live', d: 'Stronger', sub: '科学康复 · 从专业评估开始' },
-  { src: '/assets/hero-run.png', alt: '男子在明亮训练馆中冲刺奔跑', a: 'Run', b: 'Faster', c: 'Recover', d: 'Smarter', sub: '定制方案 · 康复师全程跟进' },
-  { src: '/assets/hero-stretch.png', alt: '女子在训练馆中进行站姿拉伸', a: 'Stretch', b: 'Deeper', c: 'Feel', d: 'Lighter', sub: '筋膜舒缓 · 告别久坐僵硬' },
+  { src: '/assets/hero-leap.png', alt: '女子身着橙色运动背心跃起舞动', title: '专业康复运动', sub: '科学康复 · 从专业评估开始' },
+  { src: '/assets/hero-run.png', alt: '男子在明亮训练馆中冲刺奔跑', title: '专业康复运动', sub: '定制方案 · 康复师全程跟进' },
+  { src: '/assets/hero-stretch.png', alt: '女子在训练馆中进行站姿拉伸', title: '专业康复运动', sub: '筋膜舒缓 · 告别久坐僵硬' },
 ]
 
 const categories = [
@@ -171,10 +171,7 @@ function onCategory(v) {
 
         <Transition name="copy" mode="out-in">
           <div :key="active" class="hero-copy">
-                      <h1 class="hero-title">
-              <span>{{ current.a }} <em>{{ current.b }}</em></span>
-              <span>{{ current.c }} <em>{{ current.d }}</em></span>
-            </h1>
+            <h1 class="hero-title">{{ current.title }}</h1>
             <p class="hero-sub">{{ current.sub }}</p>
             <button class="hero-cta" data-go="announcements" @click="emit('navigate', 'announcements')">
               了解更多
@@ -582,17 +579,11 @@ function onCategory(v) {
   max-width: 210px;
 }
 .hero-title {
-  display: flex;
-  flex-direction: column;
   margin: 2px 0 0;
-  font: italic 900 29px/1.04 'Barlow', var(--font-sans);
-  letter-spacing: -0.01em;
+  font: 800 28px/1.2 var(--font-sans);
+  letter-spacing: 0.06em;
   white-space: nowrap;
   color: var(--c-blue-deep);
-}
-.hero-title em {
-  font-style: italic;
-  color: inherit;
 }
 .hero-sub {
   margin: 2px 0 6px;
