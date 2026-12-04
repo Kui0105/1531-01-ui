@@ -723,7 +723,7 @@ function onCategory(v) {
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-size: 19px;
+  font-size: 16px;
   font-weight: 800;
   line-height: 1.3;
   letter-spacing: 0.02em;
@@ -732,7 +732,7 @@ function onCategory(v) {
 .sec-title::before {
   content: '';
   width: 4px;
-  height: 16px;
+  height: 14px;
   border-radius: 2px;
   background: linear-gradient(180deg, #ffa043, var(--c-primary-deep));
 }
