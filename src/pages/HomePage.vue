@@ -487,7 +487,7 @@ function onCategory(v) {
 .store-name {
   overflow: hidden;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.02em;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -705,7 +705,7 @@ function onCategory(v) {
   }
   .cat b {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--c-ink);
 }
 .cat:hover .cat-ico { transform: translateY(-3px) scale(1.04); }
