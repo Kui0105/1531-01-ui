@@ -668,7 +668,7 @@ function onCategory(v) {
 .cats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  padding: 14px 4px 14px;
+  padding: 12px 4px;
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid #fff;
   border-radius: 24px;
@@ -680,15 +680,15 @@ function onCategory(v) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   padding: 2px 0;
   border-radius: 14px;
   transition: transform 0.25s var(--ease);
 }
 .cat-ico {
   display: block;
-  width: 64px;
-  height: 64px;
+  width: 50px;
+  height: 50px;
   transition: transform 0.35s var(--ease);
 }
 .cat-ico img {
@@ -696,11 +696,11 @@ function onCategory(v) {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transform: scale(1.14);
+  transform: scale(1.1);
   mix-blend-mode: multiply;
-}
-.cat b {
-  font-size: 13px;
+  }
+  .cat b {
+  font-size: 12px;
   font-weight: 700;
   color: var(--c-ink);
 }
