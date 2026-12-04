@@ -235,9 +235,6 @@ function onCategory(v) {
             >
               <span class="avatar">
                 <img :src="c.img" alt="" class="avatar-photo" />
-                <span class="avatar-go" aria-hidden="true">
-                  <svg viewBox="0 0 16 16" width="12" height="12"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                </span>
               </span>
               <span class="coach-row">
                 <b class="coach-name">{{ c.name }}</b>
@@ -421,32 +418,39 @@ function onCategory(v) {
 }
 .cap-dots {
   display: flex;
+  align-items: center;
   gap: 3px;
+  height: 16px;
 }
 .cap-dots i {
+  flex-shrink: 0;
   width: 4px;
   height: 4px;
   border-radius: 50%;
   background: currentColor;
 }
-.cap-dots i:nth-child(2) { width: 5px; height: 5px; }
 .cap-split {
+  flex-shrink: 0;
   width: 1px;
   height: 16px;
   background: currentColor;
   opacity: 0.18;
 }
 .cap-ring {
-  position: relative;
-  width: 15px;
-  height: 15px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
   border: 2px solid currentColor;
   border-radius: 50%;
 }
 .cap-ring::after {
   content: '';
-  position: absolute;
-  inset: 2.5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: currentColor;
 }
@@ -804,25 +808,6 @@ function onCategory(v) {
   transition: transform 0.5s var(--ease);
 }
 .coach:hover .avatar-photo { transform: scale(1.05); }
-.avatar-go {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  color: var(--c-ink);
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 50%;
-  box-shadow: 0 4px 10px rgba(27, 34, 48, 0.16);
-  transition: transform 0.25s var(--ease), color 0.2s;
-}
-.coach:hover .avatar-go {
-  color: var(--c-primary-deep);
-  transform: translateX(2px);
-}
 .coach-row {
   display: flex;
   align-items: center;
