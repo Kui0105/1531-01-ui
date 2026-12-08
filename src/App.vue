@@ -1,7 +1,7 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, provide, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { pageGroups } from './router.js'
+import { allPages, pageGroups } from './router.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -10,9 +10,9 @@ let toastTimer
 
 const currentTitle = computed(() => route.meta.title || '首页')
 
-function openPage(page) {
+function openPage(page, query) {
   if (page.component) {
-    router.push(page.path)
+    router.push({ path: page.path, query })
     return
   }
   showToast(`「${page.label}」高保真页面设计中`)
@@ -24,11 +24,21 @@ function showToast(text) {
   toastTimer = setTimeout(() => (toast.value = ''), 1800)
 }
 
-function onNavigate(key) {
-  const page = pageGroups.flatMap((g) => g.pages).find((p) => p.key === key)
-  if (page) openPage(page)
+function onNavigate(key, query) {
+  const page = allPages.find((p) => p.key === key)
+  if (page) openPage(page, query)
   else showToast('该页面高保真设计中')
 }
+
+function goBack() {
+  if (window.history.state?.back) router.back()
+  else router.push('/home')
+}
+
+provide('nav', { go: onNavigate, back: goBack, toast: showToast, replace: (key, query) => {
+  const page = allPages.find((p) => p.key === key)
+  if (page) router.replace({ path: page.path, query })
+} })
 </script>
 
 <template>

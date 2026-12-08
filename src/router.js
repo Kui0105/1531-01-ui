@@ -1,40 +1,44 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+const page = (label, key, loader) => ({ label, key, path: `/${key.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())}`, component: loader })
+
 export const pageGroups = [
   {
     title: '用户端',
     pages: [
-      { label: '启动页' },
-      { label: '身份选择' },
-      { label: '授权登录' },
-      { label: '首页', key: 'home', path: '/home', component: () => import('./pages/HomePage.vue') },
-      { label: '服务列表', key: 'serviceList' },
-      { label: '服务详情' },
-      { label: '康复师详情' },
-      { label: '门店列表', key: 'storeList' },
-      { label: '门店详情' },
-      { label: '搜索', key: 'search' },
-      { label: '搜索结果' },
-      { label: '平台公告', key: 'announcements' },
-      { label: '公告详情' },
-      { label: '预约服务' },
-      { label: '评估资料表' },
-      { label: '评估报告' },
-      { label: '我的预约' },
-      { label: '预约详情' },
-      { label: '康复档案' },
-      { label: '商城', key: 'products' },
-      { label: '商品详情' },
-      { label: '购物车' },
-      { label: '消息中心', key: 'messages' },
-      { label: '个人中心', key: 'my' },
+      page('启动页', 'splash', () => import('./pages/SplashPage.vue')),
+      page('身份选择', 'role', () => import('./pages/RolePage.vue')),
+      page('授权登录', 'login', () => import('./pages/LoginPage.vue')),
+      page('首页', 'home', () => import('./pages/HomePage.vue')),
+      page('服务列表', 'serviceList', () => import('./pages/ServiceListPage.vue')),
+      page('服务详情', 'serviceDetail', () => import('./pages/ServiceDetailPage.vue')),
+      page('康复师详情', 'coach', () => import('./pages/CoachDetailPage.vue')),
+      page('门店列表', 'storeList', () => import('./pages/StoreListPage.vue')),
+      page('门店详情', 'storeDetail', () => import('./pages/StoreDetailPage.vue')),
+      page('搜索', 'search', () => import('./pages/SearchPage.vue')),
+      page('搜索结果', 'searchResult', () => import('./pages/SearchResultPage.vue')),
+      page('平台公告', 'announcements', () => import('./pages/AnnouncementsPage.vue')),
+      page('公告详情', 'announcementDetail', () => import('./pages/AnnouncementDetailPage.vue')),
+      page('预约服务', 'booking', () => import('./pages/BookingPage.vue')),
+      page('评估资料表', 'assessmentForm', () => import('./pages/AssessmentFormPage.vue')),
+      page('评估报告', 'assessmentReport', () => import('./pages/AssessmentReportPage.vue')),
+      page('我的预约', 'myBookings', () => import('./pages/MyBookingsPage.vue')),
+      page('预约详情', 'bookingDetail', () => import('./pages/BookingDetailPage.vue')),
+      page('康复档案', 'rehabRecord', () => import('./pages/RehabRecordPage.vue')),
+      page('商城', 'products', () => import('./pages/ProductsPage.vue')),
+      page('商品详情', 'productDetail', () => import('./pages/ProductDetailPage.vue')),
+      page('购物车', 'cart', () => import('./pages/CartPage.vue')),
+      page('消息中心', 'messages', () => import('./pages/MessagesPage.vue')),
+      page('个人中心', 'my', () => import('./pages/MyPage.vue')),
     ],
   },
 ]
 
+export const allPages = pageGroups.flatMap((g) => g.pages)
+
 const routes = [
   { path: '/', redirect: '/home' },
-  ...pageGroups.flatMap((g) => g.pages.filter((p) => p.component).map((p) => ({ path: p.path, name: p.key, component: p.component, meta: { title: p.label } }))),
+  ...allPages.map((p) => ({ path: p.path, name: p.key, component: p.component, meta: { title: p.label } })),
 ]
 
 export default createRouter({
