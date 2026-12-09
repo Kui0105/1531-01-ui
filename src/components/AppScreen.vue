@@ -15,8 +15,10 @@ const props = defineProps({
 const nav = inject('nav')
 const scroller = ref(null)
 const scrolled = ref(false)
-function onScroll() {
-  scrolled.value = scroller.value.scrollTop > (props.immersive ? 120 : 8)
+function onScroll(event) {
+  const el = event?.currentTarget ?? scroller.value
+  if (!el) return
+  scrolled.value = el.scrollTop > (props.immersive ? 120 : 8)
 }
 
 const tabs = [
