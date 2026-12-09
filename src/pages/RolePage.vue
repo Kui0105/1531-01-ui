@@ -26,7 +26,7 @@ const roles = [
     img: '/assets/coach-lin.png',
     tags: ['预约接待', '排班管理', '绩效看板'],
     cta: '进入员工工作台',
-    target: 'employee',
+    target: 'employeeLogin',
     auth: true,
   },
 ]
@@ -36,7 +36,7 @@ const pickedRole = computed(() => roles.find((r) => r.key === picked.value))
 
 function next() {
   const r = pickedRole.value
-  r.key === 'staff' ? nav.replace(r.target) : nav.go(r.target)
+  nav.go(r.target)
 }
 </script>
 

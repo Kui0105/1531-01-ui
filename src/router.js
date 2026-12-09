@@ -43,7 +43,14 @@ export const pageGroups = [
       page('我的积分', 'points', () => import('./pages/PointsPage.vue')),
       page('我的卡包', 'cards', () => import('./pages/CardsPage.vue')),
       page('优惠券', 'coupons', () => import('./pages/CouponsPage.vue')),
+      page('成长值明细', 'growthDetail', () => import('./pages/GrowthDetailPage.vue')),
       page('邀请有礼', 'rewards', () => import('./pages/RewardsPage.vue')),
+      page('推广名片', 'promotionPoster', () => import('./pages/PromotionPosterPage.vue')),
+      page('推广团队', 'promotionTeam', () => import('./pages/PromotionTeamPage.vue')),
+      page('推广订单', 'promotionOrders', () => import('./pages/PromotionOrdersPage.vue')),
+      page('佣金明细', 'commissionDetails', () => import('./pages/CommissionDetailsPage.vue')),
+      page('佣金提现', 'promotionWithdraw', () => import('./pages/PromotionWithdrawPage.vue')),
+      page('提现记录', 'withdrawalRecords', () => import('./pages/WithdrawalRecordsPage.vue')),
       page('生日特权', 'birthday', () => import('./pages/BirthdayPage.vue')),
       page('收货地址', 'addresses', () => import('./pages/AddressesPage.vue')),
       page('我的评价', 'reviews', () => import('./pages/ReviewsPage.vue')),
@@ -61,6 +68,7 @@ export const pageGroups = [
   {
     title: '员工端 · 康复师',
     pages: [
+      page('员工授权登录', 'employeeLogin', () => import('./pages/EmployeeLoginPage.vue')),
       page('工作台', 'employee', () => import('./pages/EmployeePage.vue')),
       page('排班', 'therapistSchedule', () => import('./pages/TherapistSchedulePage.vue')),
       page('客户', 'therapistCustomers', () => import('./pages/TherapistCustomersPage.vue')),

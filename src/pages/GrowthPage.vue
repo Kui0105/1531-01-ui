@@ -28,7 +28,10 @@ const tasks = [
   <AppScreen title="会员等级">
     <div class="pad stack">
       <section class="lv">
-        <span class="t-12 o">当前等级</span>
+        <div class="between">
+          <span class="t-12 o">当前等级</span>
+          <button class="detail t-12" @click="nav.go('growthDetail')">成长值明细<Icon name="right" :size="12" /></button>
+        </div>
         <b class="lv-name">V2 乐享银卡</b>
         <span class="t-12 o">成长值 <b class="num">{{ value }}</b> / 3000，再获得 <b class="num">{{ 3000 - value }}</b> 升级金卡</span>
         <span class="bar"><i :style="{ width: `${(value / 3000) * 100}%` }"></i></span>
@@ -63,6 +66,7 @@ const tasks = [
 </template>
 
 <style scoped>
+.detail { display: inline-flex; align-items: center; gap: 2px; padding: 2px 8px; color: #fff; border: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.2); }
 .lv { display: flex; flex-direction: column; gap: 8px; padding: 20px; color: #fff; border-radius: 22px; background: linear-gradient(130deg, var(--c-blue-deep), var(--c-blue) 60%, #3d86d6); box-shadow: 0 16px 30px -16px rgba(15, 63, 122, 0.7); }
 .lv-name { font-size: 24px; font-weight: 800; }
 .o { opacity: 0.85; }
