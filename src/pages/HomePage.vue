@@ -74,8 +74,10 @@ const current = computed(() => banners[active.value])
 
 const scroller = ref(null)
 const scrolled = ref(false)
-function onScroll() {
-  scrolled.value = scroller.value.scrollTop > 8
+function onScroll(event) {
+  const el = event?.currentTarget ?? scroller.value
+  if (!el) return
+  scrolled.value = el.scrollTop > 8
 }
 
 let observer
