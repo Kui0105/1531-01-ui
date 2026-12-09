@@ -69,6 +69,18 @@ export const pageGroups = [
       page('门店协作互评', 'therapistPeerTask', () => import('./pages/TherapistPeerTaskPage.vue')),
     ],
   },
+  {
+    title: '员工端 · 店长',
+    pages: [
+      page('工作台', 'managerWorkbench', () => import('./pages/ManagerWorkbenchPage.vue')),
+      page('排班', 'managerSchedule', () => import('./pages/ManagerSchedulePage.vue')),
+      page('客户', 'managerCustomers', () => import('./pages/ManagerCustomersPage.vue')),
+      page('消息', 'managerMessages', () => import('./pages/ManagerMessagesPage.vue')),
+      page('优惠券发放', 'managerCoupons', () => import('./pages/ManagerCouponsPage.vue')),
+      page('投诉反馈', 'managerComplaints', () => import('./pages/ManagerComplaintsPage.vue')),
+      page('绩效', 'managerPerformance', () => import('./pages/ManagerPerformancePage.vue')),
+    ],
+  },
 ]
 
 export const allPages = pageGroups.flatMap((g) => g.pages)

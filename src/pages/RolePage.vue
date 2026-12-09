@@ -8,7 +8,13 @@ const roles = [
   { key: 'parent', title: '我是家长', sub: '为孩子预约脑科学 / 营养评估', icon: 'child', img: '/assets/service-brain.png' },
   { key: 'adult', title: '我是运动爱好者', sub: '运动损伤评估与康复训练', icon: 'run', img: '/assets/hero-run.png' },
   { key: 'staff', title: '我是门店员工', sub: '康复师工作台：预约、排班、客户与绩效', icon: 'user', img: '/assets/coach-lin.png' },
+  { key: 'manager', title: '我是门店店长', sub: '门店经营：营收、排班调度、优惠券与投诉处理', icon: 'user', img: '/assets/coach-lin.png' },
 ]
+const nextTarget = { staff: 'employee', manager: 'managerWorkbench' }
+function next() {
+  const target = nextTarget[picked.value]
+  target ? nav.replace(target) : nav.go('login')
+}
 const picked = ref('parent')
 </script>
 
@@ -49,7 +55,7 @@ const picked = ref('parent')
     </div>
 
     <template #footer>
-      <button class="btn btn-primary btn-block" @click="picked === 'staff' ? nav.replace('employee') : nav.go('login')">下一步</button>
+      <button class="btn btn-primary btn-block" @click="next">下一步</button>
     </template>
   </AppScreen>
 </template>

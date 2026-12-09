@@ -36,7 +36,14 @@ const employeeTabs = [
   { go: 'therapistMessages', label: '消息', svg: 'message', badge: 5 },
   { go: 'therapistPerformance', label: '绩效', svg: 'chart' },
 ]
-const tabs = props.role === 'employee' ? employeeTabs : userTabs
+const managerTabs = [
+  { go: 'managerWorkbench', label: '工作台', svg: 'home' },
+  { go: 'managerSchedule', label: '排班', svg: 'calendar' },
+  { go: 'managerCustomers', label: '客户', svg: 'user' },
+  { go: 'managerMessages', label: '消息', svg: 'message', badge: 5 },
+  { go: 'managerPerformance', label: '绩效', svg: 'chart' },
+]
+const tabs = { employee: employeeTabs, manager: managerTabs }[props.role] ?? userTabs
 
 defineExpose({ scroller })
 </script>
