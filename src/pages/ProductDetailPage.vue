@@ -74,7 +74,7 @@ const params = [
       <button class="ico-btn" @click="nav.go('cart')"><Icon name="cart" :size="20" /><span>购物车</span></button>
       <span class="pair grow">
         <button class="btn btn-blue" @click="nav.toast('已加入购物车')">加入购物车</button>
-        <button class="btn btn-primary" @click="nav.go('cart')">立即购买</button>
+        <button class="btn btn-primary" @click="nav.go('orderConfirm', { items: `${p.id}|1|标准款` })">立即购买</button>
       </span>
     </template>
   </AppScreen>

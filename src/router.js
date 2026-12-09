@@ -28,6 +28,7 @@ export const pageGroups = [
       page('商城', 'products', () => import('./pages/ProductsPage.vue')),
       page('商品详情', 'productDetail', () => import('./pages/ProductDetailPage.vue')),
       page('购物车', 'cart', () => import('./pages/CartPage.vue')),
+      page('提交订单', 'orderConfirm', () => import('./pages/OrderConfirmPage.vue')),
       page('消息中心', 'messages', () => import('./pages/MessagesPage.vue')),
       page('个人中心', 'my', () => import('./pages/MyPage.vue')),
     ],

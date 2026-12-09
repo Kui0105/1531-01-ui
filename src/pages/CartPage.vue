@@ -18,6 +18,10 @@ const toggleAll = () => {
   const v = !allOn.value
   items.value.forEach((i) => (i.on = v))
 }
+const checkout = () => {
+  const selected = items.value.filter((i) => i.on).map((i) => `${i.p.id}|${i.qty}|${i.spec}`).join(';')
+  nav.go('orderConfirm', { items: selected })
+}
 </script>
 
 <template>
@@ -71,7 +75,7 @@ const toggleAll = () => {
         </template>
       </span>
       <button v-if="editing" class="btn btn-line" @click="nav.toast('已删除所选商品')">删除</button>
-      <button v-else class="btn btn-primary" :disabled="!count" @click="nav.toast('跳转结算')">结算 ({{ count }})</button>
+      <button v-else class="btn btn-primary" :disabled="!count" @click="checkout">结算 ({{ count }})</button>
     </template>
   </AppScreen>
 </template>
