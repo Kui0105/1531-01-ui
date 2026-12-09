@@ -10,6 +10,7 @@ const props = defineProps({
   bg: { type: String, default: 'soft' },
   dark: { type: Boolean, default: false },
   hideBar: { type: Boolean, default: false },
+  role: { type: String, default: 'user' },
 })
 
 const nav = inject('nav')
@@ -21,13 +22,21 @@ function onScroll(event) {
   scrolled.value = el.scrollTop > (props.immersive ? 120 : 8)
 }
 
-const tabs = [
+const userTabs = [
   { go: 'home', label: '首页', icon: 'home' },
   { go: 'serviceList', label: '服务', icon: 'service' },
   { go: 'products', label: '商城', icon: 'mall' },
   { go: 'messages', label: '消息', icon: 'message', badge: 3 },
   { go: 'my', label: '我的', icon: 'my' },
 ]
+const employeeTabs = [
+  { go: 'employee', label: '工作台', svg: 'home' },
+  { go: 'therapistSchedule', label: '排班', svg: 'calendar' },
+  { go: 'therapistCustomers', label: '客户', svg: 'user' },
+  { go: 'therapistMessages', label: '消息', svg: 'message', badge: 5 },
+  { go: 'therapistPerformance', label: '绩效', svg: 'chart' },
+]
+const tabs = props.role === 'employee' ? employeeTabs : userTabs
 
 defineExpose({ scroller })
 </script>
@@ -81,7 +90,8 @@ defineExpose({ scroller })
         @click="t.go !== tab && nav.replace(t.go)"
       >
         <span class="tab-ico">
-          <img :src="`/assets/icons/icon-${t.icon}-${t.go === tab ? 'orange' : 'gray'}.png`" alt="" />
+          <Icon v-if="t.svg" :name="t.svg" :size="21" />
+          <img v-else :src="`/assets/icons/icon-${t.icon}-${t.go === tab ? 'orange' : 'gray'}.png`" alt="" />
           <span v-if="t.badge" class="badge" :aria-label="`${t.badge} 条未读消息`">{{ t.badge }}</span>
         </span>
         <span>{{ t.label }}</span>

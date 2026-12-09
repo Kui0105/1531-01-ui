@@ -40,3 +40,11 @@ export const bookings = [
   { id: 'LF20261125032', service: services[2], coach: coaches[2], store: stores[1], date: '11月27日 周五', time: '16:00-16:45', status: 'done', statusText: '已完成' },
   { id: 'LF20261118009', service: services[4], coach: coaches[2], store: stores[1], date: '11月20日 周五', time: '19:00-19:45', status: 'cancel', statusText: '已取消' },
 ]
+
+export const afterSales = [
+  { no: 'AS20261118001', type: '服务订单', status: '售后中', name: '膝关节运动康复', desc: '50 分钟 · 剩余 2 次', reason: '计划有变，暂不需要', amount: 656, time: '2026-11-18 10:32:00', needReturn: false },
+  { no: 'AS20261102003', type: '服务订单', status: '售后完成', name: '筋膜放松体验卡', desc: '3 次卡 · 剩余 1 次', reason: '门店/时间不合适', amount: 233, time: '2026-11-02 18:10:00', needReturn: false },
+  { no: 'AS20261028005', type: '服务订单', status: '售后驳回', name: '颈肩腰放松疗程', desc: '45 分钟 · 已全部使用', reason: '服务体验不满意', amount: 268, time: '2026-10-28 09:20:00', needReturn: false },
+  { no: 'AS20261118006', type: '商品订单', status: '售后中', name: '深层肌肉放松泡沫轴', desc: '标准款 33cm × 1', reason: '商品质量问题', amount: 129, time: '2026-11-18 11:05:00', needReturn: true },
+  { no: 'AS20261020002', type: '商品订单', status: '售后完成', name: '运动恢复筋膜球', desc: '标准款 × 2', reason: '其他', amount: 118, time: '2026-10-20 16:40:00', needReturn: true },
+]

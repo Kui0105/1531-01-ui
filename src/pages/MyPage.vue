@@ -5,20 +5,24 @@ import Icon from '../components/Icon.vue'
 
 const nav = inject('nav')
 const orders = [
-  { t: '待付款', icon: 'wallet', n: 0 },
-  { t: '待服务', icon: 'calendar', n: 1 },
-  { t: '已完成', icon: 'check', n: 0 },
-  { t: '评价', icon: 'star', n: 2 },
+  { t: '待付款', icon: 'wallet', n: 0, go: 'orders' },
+  { t: '待服务', icon: 'calendar', n: 1, go: 'myBookings' },
+  { t: '已完成', icon: 'check', n: 0, go: 'orders' },
+  { t: '售后/退款', icon: 'shield', n: 0, go: 'afterSaleOrders' },
 ]
 const tools = [
   { t: '康复档案', icon: 'file', go: 'rehabRecord' },
   { t: '评估报告', icon: 'chart', go: 'assessmentReport' },
-  { t: '常用门店', icon: 'pin', go: 'storeList' },
+  { t: '我的卡包', icon: 'wallet', go: 'cards' },
+  { t: '优惠券', icon: 'ticket', go: 'coupons' },
+  { t: '我的评价', icon: 'star', go: 'reviews' },
+  { t: '邀请有礼', icon: 'gift', go: 'rewards' },
+  { t: '生日特权', icon: 'sparkle', go: 'birthday' },
+  { t: '收货地址', icon: 'pin', go: 'addresses' },
   { t: '购物车', icon: 'cart', go: 'cart' },
-  { t: '优惠券', icon: 'ticket' },
-  { t: '平台公告', icon: 'bell', go: 'announcements' },
-  { t: '在线客服', icon: 'headset', go: 'messages' },
-  { t: '设置', icon: 'settings' },
+  { t: '投诉反馈', icon: 'info', go: 'complaints' },
+  { t: '联系客服', icon: 'headset', go: 'support' },
+  { t: '设置', icon: 'settings', go: 'settings' },
 ]
 </script>
 
@@ -35,24 +39,28 @@ const tools = [
       </section>
 
       <section class="vip">
-        <div class="vip-top">
+        <button class="vip-top" @click="nav.go('growth')">
           <span class="row"><Icon name="award" :size="18" /><b>乐享会员</b></span>
-          <span class="t-12">有效期至 2027-06-30</span>
-        </div>
+          <span class="t-12">有效期至 2027-06-30 ›</span>
+        </button>
         <div class="vip-stats">
-          <div><b class="num">1,280</b><span>积分</span></div>
-          <div><b class="num">3</b><span>优惠券</span></div>
-          <div><b class="num">¥268</b><span>余额</span></div>
+          <button @click="nav.go('points')"><b class="num">1,280</b><span>积分</span></button>
+          <button @click="nav.go('coupons')"><b class="num">3</b><span>优惠券</span></button>
+          <button @click="nav.go('cards')"><b class="num">¥268</b><span>余额</span></button>
         </div>
       </section>
 
+      <button class="card card-pad between t-14 prof" @click="nav.go('profile')">
+        <span><b>完善资料</b><span class="t-12 muted"> · 填写姓名、生日领取生日特权</span></span><Icon name="right" :size="14" />
+      </button>
+
       <section class="card card-pad sec">
         <div class="sec-head">
-          <h2 class="sec-title">我的预约</h2>
-          <button class="sec-more" @click="nav.go('myBookings')">全部<Icon name="right" :size="12" /></button>
+          <h2 class="sec-title">我的订单</h2>
+          <button class="sec-more" @click="nav.go('orders')">全部<Icon name="right" :size="12" /></button>
         </div>
         <div class="grid4">
-          <button v-for="o in orders" :key="o.t" class="g-item" @click="nav.go('myBookings')">
+          <button v-for="o in orders" :key="o.t" class="g-item" @click="nav.go(o.go)">
             <span class="g-ico"><Icon :name="o.icon" :size="22" /><i v-if="o.n" class="badge num">{{ o.n }}</i></span>
             <span class="t-12">{{ o.t }}</span>
           </button>
@@ -71,7 +79,7 @@ const tools = [
       <section class="card card-pad sec">
         <h2 class="sec-title">常用工具</h2>
         <div class="grid4 tools">
-          <button v-for="t in tools" :key="t.t" class="g-item" @click="t.go ? nav.go(t.go) : nav.toast(`${t.t}设计中`)">
+          <button v-for="t in tools" :key="t.t" class="g-item" @click="nav.go(t.go)">
             <span class="g-ico line"><Icon :name="t.icon" :size="22" /></span>
             <span class="t-12">{{ t.t }}</span>
           </button>
@@ -87,12 +95,14 @@ const tools = [
 .ava img { object-fit: contain; padding-top: 4px; }
 .me h1 { margin: 0 0 4px; font-size: 21px; font-weight: 800; }
 .vip { overflow: hidden; color: #fff; border-radius: 22px; background: linear-gradient(130deg, var(--c-blue-deep) 0%, var(--c-blue) 60%, #3d86d6 100%); box-shadow: 0 16px 30px -16px rgba(15, 63, 122, 0.7); }
-.vip-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; }
+.vip-top { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 14px 16px; color: inherit; }
+.prof { width: 100%; text-align: left; }
+.prof svg { color: #b0b6c0; }
 .vip-top b { font-size: 16px; }
 .vip-top .row svg { color: #ffc48a; }
 .vip-top > span:last-child { opacity: 0.75; }
 .vip-stats { display: grid; grid-template-columns: repeat(3, 1fr); padding: 12px 0 14px; background: rgba(255, 255, 255, 0.08); }
-.vip-stats div { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; }
+.vip-stats button { color: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; }
 .vip-stats span { opacity: 0.75; }
 .vip-stats b { font-size: 19px; }
 .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 0; }
