@@ -61,9 +61,10 @@ function copyCode() {
 .grow { flex: 1; min-width: 0; }
 .t-16 { display: block; font-size: 17px; font-weight: 800; }
 .code { margin-top: 4px; padding: 2px 8px; color: #fff; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.2); }
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); padding: 12px 0; border-radius: 14px; background: rgba(255, 255, 255, 0.16); }
-.stats button { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: #fff; background: none; border: 0; }
-.stats b { font-size: 16px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.stats button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 10px 14px; font-size: 12px; color: #fff; text-align: left; background: rgba(255, 255, 255, 0.16); border: 0; border-radius: 14px; }
+.stats b { max-width: 100%; overflow: hidden; font-size: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.stats span { opacity: 0.85; }
 .list { display: flex; flex-direction: column; padding: 4px 16px; }
 .item { display: flex; align-items: center; gap: 12px; padding: 14px 0; text-align: left; background: none; border: 0; }
 .item + .item { box-shadow: inset 0 1px 0 var(--c-line); }

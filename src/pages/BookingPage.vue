@@ -88,7 +88,7 @@ function confirm() {
       <section class="card card-pad sec">
         <div class="sec-head">
           <h2 class="sec-title"><span class="step num">1</span>{{ now ? '选择您所在门店' : '选择门店' }}</h2>
-          <button class="t-12 muted row" style="gap: 2px" @click="nav.go('storeList')">门店详情<Icon name="right" :size="12" /></button>
+          <button class="t-12 muted row" style="gap: 2px" @click="nav.go('storeList')">其他门店<Icon name="right" :size="12" /></button>
         </div>
         <div class="stores" role="radiogroup" aria-label="选择门店">
           <button

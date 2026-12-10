@@ -42,6 +42,7 @@ export const pageGroups = [
       page('会员等级', 'growth', () => import('./pages/GrowthPage.vue')),
       page('我的积分', 'points', () => import('./pages/PointsPage.vue')),
       page('我的卡包', 'cards', () => import('./pages/CardsPage.vue')),
+      page('剩余卡次', 'remainCards', () => import('./pages/RemainCardsPage.vue')),
       page('优惠券', 'coupons', () => import('./pages/CouponsPage.vue')),
       page('成长值明细', 'growthDetail', () => import('./pages/GrowthDetailPage.vue')),
       page('邀请有礼', 'rewards', () => import('./pages/RewardsPage.vue')),

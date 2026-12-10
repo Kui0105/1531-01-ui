@@ -7,6 +7,15 @@ const nav = inject('nav')
 const stores = ['静安运动康复中心', '徐汇运动康复中心']
 const types = ['服务体验', '预约安排', '环境设施', '其他']
 const store = ref(stores[0])
+const therapists = {
+  静安运动康复中心: ['林教练', '赵教练', '陈教练'],
+  徐汇运动康复中心: ['陈教练', '周教练'],
+}
+const therapist = ref('')
+function pickStore(s) {
+  store.value = s
+  if (!therapists[s].includes(therapist.value)) therapist.value = ''
+}
 const picked = ref([])
 const content = ref('')
 const photos = ref(0)
@@ -29,8 +38,15 @@ function submit() {
       <section class="card card-pad stack">
         <div class="field">
           <span class="field-label">投诉门店<em>*</em></span>
-          <div class="wrap"><button v-for="s in stores" :key="s" class="chip" :class="{ 'on-blue': store === s }" @click="store = s">{{ s }}</button></div>
+          <div class="wrap"><button v-for="s in stores" :key="s" class="chip" :class="{ 'on-blue': store === s }" @click="pickStore(s)">{{ s }}</button></div>
         </div>
+        <label class="field">
+          <span class="field-label">投诉康复师（选填）</span>
+          <select v-model="therapist" class="input">
+            <option value="">请选择康复师</option>
+            <option v-for="t in therapists[store]" :key="t">{{ t }}</option>
+          </select>
+        </label>
         <div class="field">
           <span class="field-label">投诉类型（可多选）<em>*</em></span>
           <div class="wrap"><button v-for="t in types" :key="t" class="chip" :class="{ 'on-blue': picked.includes(t) }" :aria-pressed="picked.includes(t)" @click="toggle(t)">{{ t }}</button></div>

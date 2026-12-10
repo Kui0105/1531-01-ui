@@ -26,7 +26,7 @@ const nav = inject('nav')
       <span class="t-12 muted">实付 <b class="price" style="font-size: 15px"><small>¥</small>{{ b.service.price }}</b></span>
       <span class="row">
         <template v-if="b.status === 'pending'">
-          <button class="btn btn-line btn-sm" @click="nav.toast('改约申请已提交')">改约</button>
+          <button class="btn btn-line btn-sm" @click="nav.go('booking', { id: b.service.id })">改期</button>
           <button class="btn btn-primary btn-sm" @click="nav.go('bookingDetail', { id: b.id })">查看详情</button>
         </template>
         <template v-else-if="b.status === 'done'">

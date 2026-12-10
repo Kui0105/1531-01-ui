@@ -1,29 +1,34 @@
 <script setup>
-import { inject } from 'vue'
+import { inject, ref } from 'vue'
 import AppScreen from '../components/AppScreen.vue'
 import Icon from '../components/Icon.vue'
 
 const nav = inject('nav')
+const showSupport = ref(false)
+function openTool(t) {
+  if (t.go === 'support') showSupport.value = true
+  else nav.go(t.go)
+}
 const stats = [
   { v: '680', t: '成长值', go: 'growth' },
   { v: '320', t: '积分', go: 'points' },
-  { v: '2', t: '剩余卡次', go: 'orders', q: { type: '服务订单' } },
+  { v: '6', t: '剩余卡次', go: 'remainCards' },
 ]
 const services = [
-  { t: '我的订单', icon: 'file', go: 'orders' },
-  { t: '我的预约', icon: 'calendar', n: 1, go: 'myBookings' },
-  { t: '康复档案', icon: 'chart', go: 'rehabRecord' },
-  { t: '售后/退款', icon: 'shield', go: 'afterSaleOrders' },
+  { t: '我的订单', img: 'orders', go: 'orders' },
+  { t: '我的预约', img: 'bookings', n: 1, go: 'myBookings' },
+  { t: '康复档案', img: 'archive', go: 'rehabRecord' },
+  { t: '售后/退款', img: 'aftersale', go: 'afterSaleOrders' },
 ]
 const tools = [
-  { t: '优惠券', icon: 'ticket', go: 'coupons' },
-  { t: '邀请有礼', icon: 'gift', go: 'rewards' },
-  { t: '生日福利', icon: 'sparkle', go: 'birthday' },
-  { t: '我的评价', icon: 'star', go: 'reviews' },
-  { t: '收货地址', icon: 'pin', go: 'addresses' },
-  { t: '投诉反馈', icon: 'info', go: 'complaints' },
-  { t: '联系客服', icon: 'headset', go: 'support' },
-  { t: '设置', icon: 'settings', go: 'settings' },
+  { t: '优惠券', img: 'coupon', go: 'coupons' },
+  { t: '邀请有礼', img: 'invite', go: 'rewards' },
+  { t: '生日福利', img: 'birthday', go: 'birthday' },
+  { t: '我的评价', img: 'review', go: 'reviews' },
+  { t: '收货地址', img: 'address', go: 'addresses' },
+  { t: '投诉反馈', img: 'feedback', go: 'complaints' },
+  { t: '联系客服', img: 'support', go: 'support' },
+  { t: '设置', img: 'settings', go: 'settings' },
 ]
 </script>
 
@@ -52,7 +57,7 @@ const tools = [
         <h2 class="sec-title">我的服务</h2>
         <div class="grid4">
           <button v-for="o in services" :key="o.t" class="g-item" @click="nav.go(o.go)">
-            <span class="g-ico"><Icon :name="o.icon" :size="22" /><i v-if="o.n" class="badge num">{{ o.n }}</i></span>
+            <span class="g-ico warm"><img :src="`/assets/icons/me-${o.img}.png`" alt="" /><i v-if="o.n" class="badge num">{{ o.n }}</i></span>
             <span class="t-12">{{ o.t }}</span>
           </button>
         </div>
@@ -61,12 +66,31 @@ const tools = [
       <section class="card card-pad sec">
         <h2 class="sec-title">常用功能</h2>
         <div class="grid4 tools">
-          <button v-for="t in tools" :key="t.t" class="g-item" @click="nav.go(t.go)">
-            <span class="g-ico line"><Icon :name="t.icon" :size="22" /></span>
+          <button v-for="t in tools" :key="t.t" class="g-item" @click="openTool(t)">
+            <span class="g-ico cool"><img :src="`/assets/icons/me-${t.img}.png`" alt="" /></span>
             <span class="t-12">{{ t.t }}</span>
           </button>
         </div>
       </section>
+    </div>
+
+    <div v-if="showSupport" class="mask" @click.self="showSupport = false">
+      <div class="sheet" role="dialog" aria-label="联系客服">
+        <div class="sheet-hd">
+          <h2>联系客服</h2>
+          <button class="x" aria-label="关闭" @click="showSupport = false"><Icon name="close" :size="18" /></button>
+        </div>
+        <button class="sup" @click="showSupport = false; nav.toast && nav.toast('正在接入在线客服')">
+          <span class="sup-ico"><img src="/assets/icons/me-support.png" alt="" /></span>
+          <span class="grow"><b>在线客服</b><span class="t-12 muted">官方在线客服</span></span>
+          <Icon name="right" :size="14" />
+        </button>
+        <a class="sup" href="tel:021-5555-6818">
+          <span class="sup-ico phone"><Icon name="phone" :size="20" /></span>
+          <span class="grow"><b>电话客服</b><span class="t-12 muted">021-5555-6818 · 工作日 09:00–18:00</span></span>
+          <Icon name="right" :size="14" />
+        </a>
+      </div>
     </div>
   </AppScreen>
 </template>
@@ -89,7 +113,20 @@ const tools = [
 .prof svg:last-child { opacity: 0.6; }
 .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 0; }
 .g-item { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #4a5262; }
-.g-ico { position: relative; display: grid; place-items: center; width: 44px; height: 44px; color: var(--c-primary-deep); background: var(--c-primary-soft); border-radius: 14px; }
-.g-ico.line { color: var(--c-blue); background: var(--c-blue-soft); }
+.g-ico { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; }
+.g-ico img { width: 46px; height: 46px; object-fit: contain; mix-blend-mode: multiply; }
+.g-ico.warm { background: linear-gradient(160deg, #fff7ef, #ffeedd); }
+.g-ico.cool { background: linear-gradient(160deg, #f4f8fe, #e8f1fc); }
+.mask { position: absolute; inset: 0; z-index: 40; display: flex; align-items: flex-end; background: rgba(15, 25, 40, 0.45); }
+.sheet { display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 18px 16px 34px; background: #fff; border-radius: 22px 22px 0 0; }
+.sheet-hd { display: flex; align-items: center; justify-content: space-between; padding-bottom: 4px; }
+.sheet-hd h2 { margin: 0; font-size: 17px; font-weight: 800; }
+.x { display: grid; place-items: center; width: 30px; height: 30px; color: #8a93a3; background: #f3f5f9; border-radius: 15px; }
+.sup { display: flex; align-items: center; gap: 12px; padding: 14px; color: #9aa3b2; text-align: left; text-decoration: none; background: #f7f9fc; border-radius: 16px; }
+.sup .grow { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.sup b { font-size: 15px; color: var(--c-ink, #1b2333); }
+.sup-ico { display: grid; place-items: center; width: 42px; height: 42px; background: #fff; border-radius: 13px; }
+.sup-ico img { width: 38px; height: 38px; object-fit: contain; mix-blend-mode: multiply; }
+.sup-ico.phone { color: #fff; background: linear-gradient(135deg, #ffa04a, var(--c-primary-deep)); }
 .badge { position: absolute; top: -5px; right: -6px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; font-style: normal; font-weight: 700; line-height: 16px; color: #fff; background: #f0483e; border: 2px solid #fff; border-radius: 8px; box-sizing: content-box; }
 </style>

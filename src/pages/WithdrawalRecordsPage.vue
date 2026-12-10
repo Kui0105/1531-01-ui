@@ -19,6 +19,11 @@ const list = computed(() =>
 )
 const tone = { 待审核: 'wait', 待打款: 'wait', 已打款: 'ok', 已拒绝: 'off' }
 const net = (r) => (r.s === '已拒绝' ? 0 : r.amt - r.fee)
+const voucher = ref(null)
+function openRecord(r) {
+  if (r.s === '已打款') voucher.value = r
+  else nav.toast(r.msg || '提现处理中，请耐心等待')
+}
 </script>
 
 <template>
@@ -33,7 +38,7 @@ const net = (r) => (r.s === '已拒绝' ? 0 : r.amt - r.fee)
       <div class="chips">
         <button v-for="t in tabs" :key="t" class="chip" :class="{ on: tab === t }" @click="tab = t">{{ t }}</button>
       </div>
-      <button v-for="r in list" :key="r.no" class="card card-pad sec rec" @click="r.msg ? nav.toast(r.msg) : nav.toast('提现处理中，请耐心等待')">
+      <button v-for="r in list" :key="r.no" class="card card-pad sec rec" @click="openRecord(r)">
         <div class="between">
           <b class="t-15 num">提现金额 ¥{{ r.amt.toFixed(2) }}</b>
           <span class="tag" :class="tone[r.s]">{{ r.s }}<Icon v-if="r.msg" name="right" :size="11" /></span>
@@ -43,6 +48,18 @@ const net = (r) => (r.s === '已拒绝' ? 0 : r.amt - r.fee)
         <div class="between t-12 muted num meta"><span>提现时间 {{ r.t }}</span><span>{{ r.no }}</span></div>
       </button>
       <p v-if="!list.length" class="t-13 muted empty">暂无提现记录</p>
+    </div>
+    <div v-if="voucher" class="mask" @click.self="voucher = null">
+      <div class="dlg" role="dialog" aria-label="打款凭证">
+        <div class="between">
+          <b class="t-16">打款凭证</b>
+          <button class="x" aria-label="关闭" @click="voucher = null"><Icon name="close" :size="16" /></button>
+        </div>
+        <img src="/assets/withdraw-receipt.png" alt="招商银行电子回单，佣金提现打款凭证" class="pic" />
+        <div class="between t-13"><span class="muted">打款金额</span><b class="num t-orange">¥{{ net(voucher).toFixed(2) }}</b></div>
+        <div class="between t-13"><span class="muted">打款账户</span><span>{{ voucher.msg.replace('已打款至', '') }}</span></div>
+        <div class="between t-13"><span class="muted">提现单号</span><span class="num">{{ voucher.no }}</span></div>
+      </div>
     </div>
   </AppScreen>
 </template>
@@ -56,4 +73,9 @@ const net = (r) => (r.s === '已拒绝' ? 0 : r.amt - r.fee)
 .tag.off { color: #c2413a; background: #fdecec; }
 .meta { padding-top: 10px; box-shadow: inset 0 1px 0 var(--c-line); }
 .empty { padding: 20px 0; text-align: center; }
+.mask { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(15, 25, 40, 0.55); }
+.dlg { display: flex; flex-direction: column; gap: 12px; width: 100%; padding: 18px 16px; background: #fff; border-radius: 20px; }
+.t-16 { font-size: 16px; }
+.x { display: grid; place-items: center; width: 28px; height: 28px; color: var(--c-muted); background: var(--c-bg, #f4f6fa); border: 0; border-radius: 50%; }
+.pic { width: 100%; max-height: 360px; object-fit: contain; background: #f6f7fa; border-radius: 12px; }
 </style>
