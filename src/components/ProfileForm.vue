@@ -38,7 +38,7 @@ defineExpose({ save })
       <label class="field"><span class="field-label">姓名<em>*</em></span><input v-model="form.name" class="input" placeholder="请输入真实姓名" /></label>
       <div class="field">
         <span class="field-label">性别</span>
-        <div class="chips"><button v-for="g in ['女', '男', '其他']" :key="g" class="chip" :class="{ 'on-blue': form.gender === g }" @click="form.gender = g">{{ g }}</button></div>
+        <div class="chips"><button v-for="g in ['男', '女']" :key="g" class="chip" :class="{ 'on-blue': form.gender === g }" @click="form.gender = g">{{ g }}</button></div>
       </div>
       <label class="field"><span class="field-label">出生日期</span><input v-model="form.birth" class="input num" type="date" /></label>
       <div v-if="withSource" class="field">

@@ -23,22 +23,6 @@ const list = computed(() => {
     </template>
 
     <div class="stack-lg">
-      <div class="pad stack">
-        <button class="search-box" @click="nav.go('search')">
-          <Icon name="search" :size="16" />
-          <span>搜索评估、康复项目</span>
-        </button>
-
-        <div class="feature card">
-          <div class="feature-copy">
-            <span class="tag tag-blue tag-pill">新客专享</span>
-            <b>首次评估立减 100 元</b>
-            <span class="t-12 muted">脑科学 / 损伤 / 营养评估通用</span>
-          </div>
-          <button class="btn btn-primary btn-sm" @click="nav.toast('优惠券已领取')">立即领取</button>
-        </div>
-      </div>
-
       <div class="stack">
         <div class="chips pad" role="tablist" aria-label="服务分类">
           <button v-for="c in categories" :key="c" class="chip" :class="{ on: cat === c }" role="tab" :aria-selected="cat === c" @click="cat = c">{{ c }}</button>
@@ -57,16 +41,6 @@ const list = computed(() => {
 
 <style scoped>
 .page-h { margin: 0 0 0 8px; font-size: 20px; font-weight: 800; }
-.feature {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 14px 16px;
-  background: linear-gradient(110deg, #e8f0fa 0%, #fff 70%);
-}
-.feature-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-.feature-copy b { font-size: 16px; color: var(--c-blue-deep); }
 .sorts { display: flex; gap: 22px; }
 .sorts button { color: #6b7383; }
 .sorts button.on { font-weight: 700; color: var(--c-ink); }

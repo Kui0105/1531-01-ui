@@ -8,6 +8,22 @@ export const services = [
   { id: 5, name: '颈肩腰放松疗程', cat: '运动放松', time: '45分钟', tag: '到店康复', price: 268, old: 318, sold: 4105, img: '/assets/service-back.png', desc: '筋膜松解，缓解久坐劳损' },
 ]
 
+export function serviceDetailHtml(s) {
+  return `
+<h3>项目介绍</h3>
+<p>${s.name}由门店持证康复师一对一完成，单次时长约 <strong>${s.time}</strong>。${s.desc}，结合个人情况给出可执行的康复建议。</p>
+<img src="${s.img}" alt="${s.name}现场" />
+<h3>适合人群</h3>
+<ul>
+  <li>运动后出现疼痛、关节不适或活动受限者</li>
+  <li>希望系统了解身体状态的青少年及运动爱好者</li>
+  <li>术后或伤后需要阶段性复查评估者</li>
+</ul>
+<h3>使用说明</h3>
+<p>购买成功后，在「订单详情」中选择门店、康复师与时间完成预约；到店出示核销码即可使用。订单有效期 90 天，未使用可随时申请退款。</p>
+<p>请穿着宽松运动服到店，青少年需监护人陪同。</p>`
+}
+
 export const coaches = [
   { id: 1, name: '林教练', title: '资深康复师', years: 9, rating: '4.9', reviews: 128, served: 2860, img: '/assets/coach-lin.png', skills: ['运动损伤', '膝踝康复', '体态矫正'] },
   { id: 2, name: '赵教练', title: '康复治疗师', years: 7, rating: '4.9', reviews: 96, served: 1930, img: '/assets/coach-zhao.png', skills: ['青少年脑科学', '儿童体适能', '协调训练'] },

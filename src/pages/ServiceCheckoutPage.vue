@@ -1,11 +1,15 @@
 <script setup>
 import { computed, inject, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import AppScreen from '../components/AppScreen.vue'
 import Icon from '../components/Icon.vue'
+import { services } from '../data.js'
 
 const nav = inject('nav')
+const route = useRoute()
+const s = computed(() => services.find((x) => x.id === Number(route.query.id)) || services[3])
 const qty = ref(1)
-const unit = 328
+const unit = computed(() => s.value.price)
 const member = 5
 const coupons = [
   { id: 0, t: '不使用优惠券', v: 0 },
@@ -16,14 +20,14 @@ const showCoupon = ref(false)
 const usePoints = ref(false)
 const agree = ref(false)
 
-const subtotal = computed(() => unit * qty.value)
+const subtotal = computed(() => unit.value * qty.value)
 const pointsOff = computed(() => (usePoints.value ? 10 : 0))
 const total = computed(() => Math.max(subtotal.value - member - coupon.value.v - pointsOff.value, 0))
 
 function pay() {
   if (!agree.value) return nav.toast('请先阅读并同意《康复须知》')
-  nav.toast('支付成功')
-  setTimeout(() => nav.replace('orders'), 600)
+  nav.toast('支付成功，请在订单详情中预约康复师')
+  setTimeout(() => nav.replace('orderDetail', { id: s.value.id, qty: qty.value, paid: total.value.toFixed(2), fresh: 1 }), 700)
 }
 </script>
 
@@ -57,8 +61,8 @@ function pay() {
 
       <section class="card card-pad item">
         <div class="grow">
-          <b class="t-14">膝关节运动康复</b>
-          <span class="t-12 muted block">60分钟 · 到店康复</span>
+          <b class="t-14">{{ s.name }}</b>
+          <span class="t-12 muted block">{{ s.time }} · {{ s.tag }} · 购买后预约</span>
           <span class="price"><small>¥</small>{{ unit }}</span>
         </div>
         <div class="stepper">
