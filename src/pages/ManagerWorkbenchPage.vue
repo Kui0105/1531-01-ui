@@ -1,8 +1,9 @@
 <script setup>
-import { inject, ref } from 'vue'
+import { computed, inject, ref } from 'vue'
 import AppScreen from '../components/AppScreen.vue'
 import Icon from '../components/Icon.vue'
 import BookingCard from '../components/ManagerBookingCard.vue'
+import { currentManager, logoutEmployee } from '../employee.js'
 
 const nav = inject('nav')
 const stats = [
@@ -15,25 +16,38 @@ const goals = [
   { l: '月营收', v: 76000, goal: 100000 },
   { l: '月产值', v: 83000, goal: 100000 },
 ]
+const me = computed(() => currentManager())
+const technical = computed(() => me.value.kind === '技术型店长')
 const todos = ref([
   { t: '订单待核销', n: 1, go: 'managerSchedule' },
   { t: '客户复测待处理', n: 2, go: 'managerCustomers' },
+  ...(technical.value
+    ? [
+        { t: '康复纪要待填写', n: 1, go: 'managerMessages' },
+        { t: '评估资料待填写', n: 1, go: 'managerMessages' },
+      ]
+    : []),
 ])
 const bookings = ref([
-  { id: 'SO2026102501', name: '张女士', svc: '膝关节运动康复 · 50 分钟', time: '10:00', coach: '林教练', status: '待服务' },
-  { id: 'SO2026110202', name: '李先生', svc: '运动损伤评估 · 60 分钟', time: '14:00', coach: '林教练', status: '待服务' },
-  { id: 'SO2026110203', name: '李先生', svc: '运动损伤评估 · 60 分钟', time: '15:30', coach: '林教练', status: '待服务' },
+  { id: 'SO2026102501', name: '张女士', svc: '膝关节运动康复 · 50 分钟', time: '10:00', coach: '林教练', status: '待服务', img: '/assets/service-knee.png' },
+  { id: 'SO2026110202', name: '李先生', svc: '运动损伤评估 · 60 分钟', time: '14:00', coach: '林教练', status: '待服务', img: '/assets/service-injury.png' },
+  { id: 'SO2026110203', name: '李先生', svc: '运动损伤评估 · 60 分钟', time: '15:30', coach: '赵教练', status: '待服务', img: '/assets/service-injury.png' },
+])
+const myBookings = ref([
+  { id: 'SO2025091803', name: '王女士', svc: '颈肩腰放松疗程 · 50 分钟', time: '17:30', coach: '周店长', status: '待服务', img: '/assets/service-back.png' },
+  { id: 'SO2026102502', name: '张女士', svc: '膝关节运动康复 · 50 分钟', time: '15:00', coach: '周店长', status: '待核销', img: '/assets/service-knee.png' },
 ])
 const rank = [
-  { n: 1, name: '林教练', lv: '高级康复师Ⅲ', store: '静安运动康复中心', v: 118 },
-  { n: 2, name: '赵教练', lv: '高级康复师Ⅱ', store: '静安运动康复中心', v: 106 },
-  { n: 3, name: '陈教练', lv: '高级康复师Ⅱ', store: '徐汇运动康复中心', v: 94 },
+  { n: 1, name: '林教练', lv: '高级康复师Ⅲ', store: '静安运动康复中心', v: 118, img: '/assets/coach-lin.png' },
+  { n: 2, name: '赵教练', lv: '高级康复师Ⅱ', store: '静安运动康复中心', v: 106, img: '/assets/coach-zhao.png' },
+  { n: 3, name: '陈教练', lv: '高级康复师Ⅱ', store: '徐汇运动康复中心', v: 94, img: '/assets/coach-chen.png' },
 ]
 const fmt = (n) => '¥' + n.toLocaleString('en-US')
 
 function logout() {
+  logoutEmployee()
   nav.toast('已退出店长端')
-  setTimeout(() => nav.replace('role'), 500)
+  setTimeout(() => nav.replace('employeeLogin'), 500)
 }
 </script>
 
@@ -41,8 +55,8 @@ function logout() {
   <AppScreen title="工作台" tab="managerWorkbench" role="manager" :back="false">
     <div class="pad stack">
       <section class="card card-pad me">
-        <span class="avatar-round ava"><img src="/assets/ip-xiaofan.png" alt="" /></span>
-        <span class="grow"><b class="t-16">王店长</b> <span class="tag tag-blue">店长Ⅴ级</span><span class="t-12 muted block">普通店长 · 静安运动康复中心</span></span>
+        <img class="ava" :src="me.avatar" :alt="`${me.name}头像`" />
+        <span class="grow"><b class="t-16">{{ me.name }}</b> <span class="tag tag-blue">{{ me.rank }}</span><span class="t-12 muted block">{{ me.kind }} · {{ me.store }}</span></span>
         <button class="t-12 muted" @click="logout">退出</button>
       </section>
 
@@ -86,10 +100,16 @@ function logout() {
         <BookingCard v-for="b in bookings" :key="b.id" :booking="b" />
       </section>
 
+      <section v-if="technical" class="card card-pad">
+        <div class="between"><h2 class="sec-title">我的服务预约</h2><span class="tag tag-blue">技术型店长</span></div>
+        <BookingCard v-for="b in myBookings" :key="b.id" :booking="b" />
+      </section>
+
       <section class="card card-pad">
         <div class="between"><h2 class="sec-title">服务 TOP3</h2><span class="t-12 muted">全平台 · 本月人次</span></div>
         <div v-for="r in rank" :key="r.n" class="row rk">
           <b class="no num" :class="`n${r.n}`">{{ r.n }}</b>
+          <img class="rk-ava" :src="r.img" :alt="`${r.name}头像`" />
           <span class="grow"><b class="t-14">{{ r.name }}</b> <span class="t-12 muted">{{ r.lv }}</span><span class="t-12 muted block">{{ r.store }}</span></span>
           <b class="num t-orange">{{ r.v }}<small class="muted"> 人次</small></b>
         </div>
@@ -100,8 +120,8 @@ function logout() {
 
 <style scoped>
 .me { display: flex; align-items: center; gap: 12px; }
-.ava { width: 48px; height: 48px; background: var(--c-blue-soft); }
-.ava img { object-fit: contain; }
+.ava { width: 48px; height: 48px; object-fit: cover; object-position: center 15%; border-radius: 50%; background: var(--c-blue-soft); }
+.rk-ava { flex: none; width: 40px; height: 40px; object-fit: cover; object-position: center 15%; border-radius: 50%; background: #eef3fa; }
 .block { display: block; margin-top: 3px; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0 4px; }
 .stat { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; background: #f7f9fc; border-radius: 12px; }
@@ -117,8 +137,8 @@ function logout() {
 .ico.gray { color: #6b7383; background: #f1f3f6; }
 .todo { padding: 10px 0; box-shadow: inset 0 -1px 0 var(--c-line); }
 .todo:last-child { box-shadow: none; padding-bottom: 0; }
-.rk { padding: 10px 0; }
-.no { display: grid; place-items: center; width: 26px; height: 26px; font-size: 13px; color: #6b7383; background: #f1f3f6; border-radius: 8px; }
+.rk { gap: 10px; padding: 10px 0; }
+.no { display: grid; place-items: center; flex: none; width: 22px; height: 22px; font-size: 12px; color: #6b7383; background: #f1f3f6; border-radius: 8px; }
 .no.n1 { color: #fff; background: var(--c-primary); }
 .no.n2 { color: #fff; background: var(--c-blue); }
 </style>

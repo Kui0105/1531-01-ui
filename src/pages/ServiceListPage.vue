@@ -1,13 +1,24 @@
 <script setup>
-import { computed, inject, ref } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import AppScreen from '../components/AppScreen.vue'
 import Icon from '../components/Icon.vue'
 import { categories, serviceSubCategories, services } from '../data.js'
 
 const nav = inject('nav')
+const route = useRoute()
 const mainCats = categories.filter((c) => c !== '全部')
 const cat = ref(mainCats[0])
 const sub = ref(serviceSubCategories[0])
+watch(
+  () => route.query.cat,
+  (q) => {
+    if (!mainCats.includes(q)) return
+    cat.value = q
+    sub.value = serviceSubCategories.find((s) => services.some((x) => x.cat === q && x.sub === s)) || serviceSubCategories[0]
+  },
+  { immediate: true },
+)
 const list = computed(() => services.filter((s) => s.cat === cat.value && s.sub === sub.value))
 const countOf = (c) => services.filter((s) => s.cat === c).length
 const subCount = (s) => services.filter((x) => x.cat === cat.value && x.sub === s).length

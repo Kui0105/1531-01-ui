@@ -1,36 +1,74 @@
 <script setup>
 import { computed, inject, ref } from 'vue'
 import AppScreen from '../components/AppScreen.vue'
+import BottomSheet from '../components/BottomSheet.vue'
+import { currentTherapist } from '../employee.js'
 
 const nav = inject('nav')
+const me = computed(() => currentTherapist())
+const labels = ['一', '二', '三', '四', '五', '六', '日']
+const weeks = ref({
+  本周: [7, 8, 9, 10, 11, 12, 13].map((d, i) => ({ d, w: labels[i], off: i >= 5 })),
+  下周: [14, 15, 16, 17, 18, 19, 20].map((d, i) => ({ d, w: labels[i], off: i >= 5 })),
+})
 const week = ref('本周')
-const thisWeek = [
-  { d: 7, w: '一', off: false }, { d: 8, w: '二', off: false }, { d: 9, w: '三', off: false },
-  { d: 10, w: '四', off: false }, { d: 11, w: '五', off: false }, { d: 12, w: '六', off: true }, { d: 13, w: '日', off: true },
-]
-const nextWeek = ref([
-  { d: 14, w: '一', off: false }, { d: 15, w: '二', off: false }, { d: 16, w: '三', off: false },
-  { d: 17, w: '四', off: false }, { d: 18, w: '五', off: false }, { d: 19, w: '六', off: true }, { d: 20, w: '日', off: true },
-])
-const days = computed(() => (week.value === '本周' ? thisWeek : nextWeek.value))
-const active = ref(9)
+const days = computed(() => weeks.value[week.value])
+const active = ref(10)
+const activeDay = computed(() => days.value.find((d) => d.d === active.value) || days.value[0])
+const tab = ref('预约时段')
+
 const legend = [
   { k: 'free', t: '空闲' }, { k: 'busy', t: '忙碌' }, { k: 'used', t: '占用' }, { k: 'rest', t: '休息' },
 ]
-const map = { '09:00': 'rest', '09:30': 'rest', '10:00': 'rest', '10:30': 'rest', '11:30': 'used', '14:00': 'busy', '16:00': 'busy', '20:00': 'rest', '20:30': 'rest' }
-const slots = Array.from({ length: 24 }, (_, i) => {
-  const h = String(9 + Math.floor(i / 2)).padStart(2, '0')
-  const t = `${h}:${i % 2 ? '30' : '00'}`
-  return { t, k: map[t] || 'free' }
-})
 const label = Object.fromEntries(legend.map((l) => [l.k, l.t]))
+const occupied = ref({})
+const bookedMap = { '10:00': 'busy', '14:00': 'busy', '15:30': 'busy', '11:30': 'used' }
+const slots = computed(() =>
+  Array.from({ length: 24 }, (_, i) => {
+    const t = `${String(9 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`
+    const key = `${active.value}-${t}`
+    let k = 'free'
+    if (activeDay.value.off) k = 'rest'
+    else if (occupied.value[key]) k = 'used'
+    else if (active.value === 10 && bookedMap[t]) k = bookedMap[t]
+    return { t, k, key }
+  }),
+)
+const appointments = [
+  { d: 10, time: '10:00', name: '张女士', svc: '膝关节运动康复 · 50 分钟', img: '/assets/service-knee.png', status: '待服务' },
+  { d: 10, time: '14:00', name: '李先生', svc: '运动损伤评估 · 60 分钟', img: '/assets/service-injury.png', status: '待服务' },
+  { d: 10, time: '15:30', name: '李先生', svc: '运动损伤评估 · 60 分钟', img: '/assets/service-injury.png', status: '待服务' },
+  { d: 11, time: '09:30', name: '赵同学', svc: '青少年运动脑科学评估 · 90 分钟', img: '/assets/service-brain.png', status: '待服务' },
+  { d: 15, time: '16:00', name: '王女士', svc: '颈肩腰放松疗程 · 50 分钟', img: '/assets/service-back.png', status: '待服务' },
+]
+const dayAppointments = computed(() => appointments.filter((a) => a.d === active.value))
 
-function pick(day) {
-  if (week.value === '本周') return (active.value = day.d)
-  const offs = nextWeek.value.filter((x) => x.off).length
-  if (!day.off && offs >= 5) return nav.toast('每月最多设置 5 天休息日')
-  day.off = !day.off
-  nav.toast(`${day.d} 日已设为${day.off ? '休息' : '上班'}`)
+function selectWeek(w) {
+  week.value = w
+  active.value = weeks.value[w].find((d) => !d.off)?.d ?? weeks.value[w][0].d
+}
+function toggleSlot(s) {
+  if (s.k === 'busy') return
+  if (s.k === 'rest') return nav.toast('休息日不可调整时段')
+  occupied.value = { ...occupied.value, [s.key]: !occupied.value[s.key] }
+  nav.toast(`${s.t} 已${occupied.value[s.key] ? '设为占用' : '恢复空闲'}`)
+}
+
+const restOpen = ref(false)
+const draft = ref([])
+function openRest() {
+  draft.value = weeks.value['下周'].filter((d) => d.off).map((d) => d.d)
+  restOpen.value = true
+}
+function toggleDraft(d) {
+  if (draft.value.includes(d)) draft.value = draft.value.filter((x) => x !== d)
+  else if (draft.value.length >= 5) nav.toast('每月最多设置 5 天休息日')
+  else draft.value = [...draft.value, d]
+}
+function saveRest() {
+  weeks.value['下周'].forEach((d) => (d.off = draft.value.includes(d.d)))
+  restOpen.value = false
+  nav.toast('休息日已更新')
 }
 </script>
 
@@ -39,30 +77,73 @@ function pick(day) {
     <div class="pad stack">
       <section class="card card-pad">
         <div class="between">
-          <h2 class="sec-title">康复师排班 <span class="t-12 muted num">{{ week === '本周' ? '12/7 - 12/13' : '12/14 - 12/20' }}</span></h2>
-          <div class="chips"><button v-for="w in ['本周', '下周']" :key="w" class="chip" :class="{ 'on-blue': week === w }" @click="week = w">{{ w }}</button></div>
+          <span><b class="t-15">我的排班 · {{ me.name }}</b><span class="t-12 muted num block">{{ week === '本周' ? '12/7 - 12/13' : '12/14 - 12/20' }}</span></span>
+          <div class="seg" role="tablist" aria-label="周次">
+            <button v-for="w in ['本周', '下周']" :key="w" role="tab" :aria-selected="week === w" :class="{ on: week === w }" @click="selectWeek(w)">{{ w }}</button>
+          </div>
         </div>
         <div class="days">
-          <button v-for="d in days" :key="d.d" class="day" :class="{ on: week === '本周' && active === d.d, off: d.off }" @click="pick(d)">
+          <button v-for="d in days" :key="d.d" class="day" :class="{ on: active === d.d, off: d.off }" :aria-pressed="active === d.d" @click="active = d.d">
             <b class="num">{{ d.d }}</b><span>{{ d.w }}</span><small>{{ d.off ? '休息' : '上班' }}</small>
           </button>
         </div>
-        <p class="t-12 muted tip">{{ week === '本周' ? '本周排班仅查看，下周可设置每月最多 5 天休息日。' : '点击日期切换上班 / 休息，每月最多 5 天休息日。' }}</p>
+        <button v-if="week === '下周'" class="btn btn-line full rest-btn" @click="openRest">设定 / 修改休息日</button>
+        <p v-else class="t-12 muted tip">本周排班仅查看，可切换至下周设置休息日。</p>
       </section>
-      <section class="card card-pad">
-        <div class="between"><h2 class="sec-title">预约时段</h2><button class="t-12 t-blue" @click="nav.go('employee')">预约服务</button></div>
-        <div class="legend">
-          <span v-for="l in legend" :key="l.k" class="t-12 muted row lg"><i :class="l.k"></i>{{ l.t }}</span>
+
+      <div class="tabs" role="tablist" aria-label="排班内容">
+        <button v-for="t in ['预约时段', '预约服务']" :key="t" role="tab" :aria-selected="tab === t" :class="{ on: tab === t }" @click="tab = t">
+          {{ t }}<em v-if="t === '预约服务' && dayAppointments.length" class="cnt num">{{ dayAppointments.length }}</em>
+        </button>
+      </div>
+
+      <section v-if="tab === '预约时段'" class="card card-pad">
+        <div class="between">
+          <b class="t-14 num">12 月 {{ active }} 日 · 周{{ activeDay.w }}</b>
+          <div class="legend"><span v-for="l in legend" :key="l.k" class="t-12 muted lg"><i :class="l.k"></i>{{ l.t }}</span></div>
         </div>
         <div class="slots">
-          <span v-for="s in slots" :key="s.t" class="slot num" :class="s.k">{{ s.t }}<small>{{ label[s.k] }}</small></span>
+          <button v-for="s in slots" :key="s.t" class="slot num" :class="s.k" :disabled="s.k === 'busy'" :aria-label="`${s.t} ${label[s.k]}`" @click="toggleSlot(s)">
+            {{ s.t }}<small>{{ label[s.k] }}</small>
+          </button>
         </div>
+        <p class="t-12 muted tip">点击空闲时段可设为占用，再次点击恢复空闲；忙碌时段已有客户预约。</p>
+      </section>
+
+      <section v-else class="card card-pad">
+        <div class="between"><b class="t-14 num">12 月 {{ active }} 日预约</b><span class="t-12 muted">共 {{ dayAppointments.length }} 单</span></div>
+        <article v-for="a in dayAppointments" :key="a.time + a.name" class="ap">
+          <img class="cover" :src="a.img" :alt="a.svc" />
+          <span class="ap-info">
+            <span class="between"><b class="t-14">{{ a.name }}</b><span class="tag">{{ a.status }}</span></span>
+            <span class="t-13 ellipsis">{{ a.svc }}</span>
+            <span class="between"><span class="t-12 muted num">{{ a.time }}</span><button class="t-12 t-blue" @click="nav.go('therapistCustomers')">查看档案 ›</button></span>
+          </span>
+        </article>
+        <p v-if="!dayAppointments.length" class="empty t-13 muted">{{ activeDay.off ? '休息日暂无预约' : '当日暂无预约' }}</p>
       </section>
     </div>
+
+    <template #overlay>
+      <BottomSheet :open="restOpen" title="设定下周休息日" @close="restOpen = false">
+        <p class="t-12 muted">每月最多设置 5 天休息日，已选 {{ draft.length }} 天</p>
+        <div class="days">
+          <button v-for="d in weeks['下周']" :key="d.d" class="day" :class="{ on: draft.includes(d.d) }" :aria-pressed="draft.includes(d.d)" @click="toggleDraft(d.d)">
+            <b class="num">{{ d.d }}</b><span>{{ d.w }}</span><small>{{ draft.includes(d.d) ? '休息' : '上班' }}</small>
+          </button>
+        </div>
+        <button class="btn btn-primary full" @click="saveRest">保存</button>
+      </BottomSheet>
+    </template>
   </AppScreen>
 </template>
 
 <style scoped>
+.block { display: block; margin-top: 3px; }
+.full { width: 100%; }
+.seg { display: flex; padding: 3px; background: #f1f3f6; border-radius: 10px; }
+.seg button { padding: 4px 12px; font-size: 12px; color: #6b7383; border-radius: 8px; }
+.seg button.on { font-weight: 700; color: var(--c-ink); background: #fff; }
 .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 12px; }
 .day { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; font-size: 12px; background: #f7f9fc; border-radius: 12px; }
 .day b { font-size: 16px; }
@@ -70,15 +151,27 @@ function pick(day) {
 .day.off small { color: #9aa1ad; }
 .day.on { color: #fff; background: var(--c-primary); }
 .day.on small { color: #fff; }
-.tip { margin: 10px 0 0; }
-.legend { display: flex; gap: 14px; margin: 10px 0; }
-.lg { gap: 4px; }
-.lg i { width: 10px; height: 10px; border-radius: 3px; }
-.slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.rest-btn { margin-top: 12px; }
+.tip { margin: 10px 0 0; line-height: 1.6; }
+.tabs { display: flex; }
+.tabs button { position: relative; display: flex; flex: 1; align-items: center; justify-content: center; gap: 4px; padding: 6px 0 10px; font-size: 15px; color: #6b7383; }
+.tabs button.on { font-weight: 700; color: var(--c-ink); }
+.tabs button.on::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 20px; height: 3px; background: var(--c-primary); border-radius: 2px; transform: translateX(-50%); }
+.cnt { min-width: 16px; padding: 0 4px; font-size: 10px; font-style: normal; line-height: 16px; color: #fff; background: var(--c-primary); border-radius: 8px; }
+.legend { display: flex; gap: 8px; }
+.lg { display: flex; align-items: center; gap: 3px; }
+.lg i { width: 8px; height: 8px; border-radius: 2px; }
+.slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
 .slot { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; font-size: 13px; border-radius: 10px; }
 .slot small { font-size: 10px; }
+.slot:disabled { cursor: not-allowed; }
 .free, i.free { color: var(--c-blue); background: var(--c-blue-soft); }
 .busy, i.busy { color: var(--c-primary-deep); background: var(--c-primary-soft); }
 .used, i.used { color: #fff; background: var(--c-primary); }
 .rest, i.rest { color: #9aa1ad; background: #f1f3f6; }
+.ap { display: flex; gap: 12px; padding: 12px 0; box-shadow: inset 0 -1px 0 var(--c-line); }
+.ap:last-of-type { box-shadow: none; padding-bottom: 0; }
+.cover { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 12px; }
+.ap-info { display: flex; flex: 1; flex-direction: column; justify-content: space-between; min-width: 0; }
+.empty { padding: 30px 0; text-align: center; }
 </style>

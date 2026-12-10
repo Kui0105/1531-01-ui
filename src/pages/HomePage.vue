@@ -124,8 +124,7 @@ function onService() {
 }
 
 function onCategory(v) {
-  emit('toast', `已选择 ${v}`)
-  emit('navigate', 'serviceList')
+  emit('navigate', 'serviceList', { cat: v })
 }
 </script>
 

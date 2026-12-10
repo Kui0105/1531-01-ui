@@ -1,6 +1,7 @@
 <script setup>
-import { inject, ref } from 'vue'
+import { computed, inject, ref } from 'vue'
 import Icon from './Icon.vue'
+import { employee } from '../employee.js'
 
 const props = defineProps({
   title: { type: String, default: '' },
@@ -43,7 +44,12 @@ const managerTabs = [
   { go: 'managerMessages', label: '消息', svg: 'message', badge: 5 },
   { go: 'managerPerformance', label: '绩效', svg: 'chart' },
 ]
-const tabs = { employee: employeeTabs, manager: managerTabs }[props.role] ?? userTabs
+const tabs = computed(() => {
+  if (props.role === 'employee') {
+    return employee.current?.kind === '康复师Ⅱ' ? employeeTabs.filter((t) => t.go !== 'therapistPerformance') : employeeTabs
+  }
+  return props.role === 'manager' ? managerTabs : userTabs
+})
 
 defineExpose({ scroller })
 </script>
