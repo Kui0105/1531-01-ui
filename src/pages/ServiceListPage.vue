@@ -20,25 +20,20 @@ const subCount = (s) => services.filter((x) => x.cat === cat.value && x.sub === 
     </template>
 
     <div class="layout">
-      <nav class="side" aria-label="一级分类">
-        <button
-          v-for="c in mainCats"
-          :key="c"
-          class="side-item"
-          :class="{ on: cat === c }"
-          :aria-current="cat === c ? 'true' : undefined"
-          @click="cat = c"
-        >
-          <span class="side-name">{{ c }}</span>
-          <span class="side-count">{{ countOf(c) }} 项</span>
-        </button>
-      </nav>
-
-      <section class="main" :aria-label="`${cat}服务`">
-        <header class="cat-head">
-          <strong class="cat-title">{{ cat }}</strong>
-          <span class="t-12 muted">共 {{ countOf(cat) }} 项服务</span>
-        </header>
+      <div class="filters">
+        <div class="cat-tabs" role="tablist" aria-label="一级分类">
+          <button
+            v-for="c in mainCats"
+            :key="c"
+            class="cat-tab"
+            :class="{ on: cat === c }"
+            role="tab"
+            :aria-selected="cat === c"
+            @click="cat = c"
+          >
+            {{ c }}
+          </button>
+        </div>
 
         <div class="subs" role="tablist" aria-label="二级分类">
           <button
@@ -52,7 +47,11 @@ const subCount = (s) => services.filter((x) => x.cat === cat.value && x.sub === 
           >
             {{ s }}<span class="sub-num">{{ subCount(s) }}</span>
           </button>
+          <span class="total t-12 muted">共 {{ countOf(cat) }} 项</span>
         </div>
+      </div>
+
+      <section class="main" :aria-label="`${cat}${sub}`">
 
         <ul class="items">
           <li v-for="(s, i) in list" :key="`${cat}-${sub}-${s.id}`" class="fade-up" :style="{ '--d': `${i * 50}ms` }">
@@ -84,76 +83,60 @@ const subCount = (s) => services.filter((x) => x.cat === cat.value && x.sub === 
 
 <style scoped>
 .page-h { margin: 0 0 0 8px; font-size: 20px; font-weight: 800; }
-.layout { display: flex; align-items: stretch; gap: 12px; min-height: 100%; padding: 4px 14px 24px 0; }
+.layout { display: flex; flex-direction: column; gap: 12px; padding: 0 14px 24px; }
 
-.side {
+.filters {
   position: sticky;
   top: 0;
+  z-index: 2;
   display: flex;
-  flex: none;
   flex-direction: column;
-  align-self: flex-start;
-  width: 84px;
-  padding: 8px 0;
-  background: #fff;
-  border-radius: 0 22px 22px 0;
-  box-shadow: 0 10px 26px -16px rgba(24, 94, 175, 0.28);
+  gap: 12px;
+  margin: 0 -14px;
+  padding: 2px 14px 10px;
+  background: linear-gradient(#f4f7fc 80%, rgba(244, 247, 252, 0));
 }
-.side-item {
+.cat-tabs { display: flex; justify-content: space-between; border-bottom: 1px solid #e6ebf3; }
+.cat-tab {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  margin: 2px 6px;
-  padding: 14px 2px;
-  border-radius: 14px;
-  transition: background 0.2s, color 0.2s;
+  padding: 8px 2px 10px;
+  font-size: 15px;
+  color: #5b6475;
+  white-space: nowrap;
+  transition: color 0.2s;
 }
-.side-name { font-size: 13px; line-height: 1.3; color: #5b6475; white-space: nowrap; }
-.side-count { font-size: 11px; color: #a3aab6; }
-.side-item.on { background: #fff4ea; }
-.side-item.on .side-name { font-weight: 700; color: var(--c-ink); }
-.side-item.on .side-count { color: var(--c-primary); }
-.side-item.on::before {
+.cat-tab.on { font-weight: 800; color: var(--c-ink); }
+.cat-tab.on::after {
   position: absolute;
-  top: 50%;
-  left: -6px;
-  width: 4px;
-  height: 24px;
+  bottom: -1px;
+  left: 50%;
+  width: 22px;
+  height: 3px;
   content: '';
   background: var(--c-primary);
-  border-radius: 0 4px 4px 0;
-  transform: translateY(-50%);
+  border-radius: 3px;
+  transform: translateX(-50%);
 }
 
-.main { display: flex; flex: 1; flex-direction: column; gap: 12px; min-width: 0; }
-.cat-head { display: flex; align-items: baseline; justify-content: space-between; padding: 4px 2px 0; }
-.cat-title { font-size: 17px; font-weight: 800; }
-
-.subs {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  background: #fff;
-  border-radius: 999px;
-  box-shadow: 0 6px 16px -12px rgba(24, 94, 175, 0.3);
-}
+.subs { display: flex; align-items: center; gap: 8px; }
 .sub {
   display: flex;
-  flex: 1;
   align-items: center;
-  justify-content: center;
   gap: 4px;
-  padding: 8px 0;
+  padding: 6px 14px;
   font-size: 13px;
   color: #5b6475;
+  background: #fff;
+  border: 1px solid #e6ebf3;
   border-radius: 999px;
-  transition: background 0.2s, color 0.2s;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
 .sub-num { font-size: 11px; color: #a3aab6; }
-.sub.on { font-weight: 700; color: #fff; background: var(--c-primary); }
-.sub.on .sub-num { color: rgba(255, 255, 255, 0.8); }
+.sub.on { font-weight: 700; color: var(--c-primary); background: #fff4ea; border-color: var(--c-primary); }
+.sub.on .sub-num { color: var(--c-primary); }
+.total { margin-left: auto; }
+
+.main { display: flex; flex-direction: column; min-width: 0; }
 
 .items { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .card {
@@ -168,7 +151,7 @@ const subCount = (s) => services.filter((x) => x.cat === cat.value && x.sub === 
   transition: transform 0.25s var(--ease);
 }
 .card:active { transform: scale(0.98); }
-.card-img { position: relative; flex: none; width: 84px; height: 84px; border-radius: 14px; }
+.card-img { position: relative; flex: none; width: 96px; height: 96px; border-radius: 14px; }
 .card-tag {
   position: absolute;
   top: 6px;
