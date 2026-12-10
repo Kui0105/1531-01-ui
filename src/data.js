@@ -1,12 +1,28 @@
 export const categories = ['全部', '运动放松', '运动康复', '运动脑科学', '运动营养']
 
 export const services = [
-  { id: 1, name: '青少年运动脑科学评估', cat: '运动脑科学', time: '90分钟', tag: '评估', price: 598, old: 698, sold: 1260, img: '/assets/service-brain.png', desc: '专注力 · 协调性 · 反应力 多维测评' },
-  { id: 2, name: '运动损伤精准评估', cat: '运动康复', time: '60分钟', tag: '评估', price: 398, old: 458, sold: 2318, img: '/assets/service-injury.png', desc: '动作筛查 + 体态分析，找准伤因' },
-  { id: 3, name: '青少年儿童营养评估', cat: '运动营养', time: '45分钟', tag: '评估', price: 298, old: 368, sold: 986, img: '/assets/service-nutrition.png', desc: '体成分检测 + 膳食方案定制' },
-  { id: 4, name: '膝关节运动康复', cat: '运动康复', time: '50分钟', tag: '到店康复', price: 328, old: 388, sold: 3420, img: '/assets/service-knee.png', desc: '手法治疗 + 功能训练' },
-  { id: 5, name: '颈肩腰放松疗程', cat: '运动放松', time: '45分钟', tag: '到店康复', price: 268, old: 318, sold: 4105, img: '/assets/service-back.png', desc: '筋膜松解，缓解久坐劳损' },
+  { id: 1, name: '青少年运动脑科学评估', cat: '运动脑科学', sub: '评估服务', time: '90分钟', tag: '评估', price: 598, old: 698, sold: 1260, img: '/assets/service-brain.png', desc: '专注力 · 协调性 · 反应力 多维测评' },
+  { id: 2, name: '运动损伤精准评估', cat: '运动康复', sub: '评估服务', time: '60分钟', tag: '评估', price: 398, old: 458, sold: 2318, img: '/assets/service-injury.png', desc: '动作筛查 + 体态分析，找准伤因' },
+  { id: 3, name: '青少年儿童营养评估', cat: '运动营养', sub: '评估服务', time: '45分钟', tag: '评估', price: 298, old: 368, sold: 986, img: '/assets/service-nutrition.png', desc: '体成分检测 + 膳食方案定制' },
+  { id: 4, name: '膝关节运动康复', cat: '运动康复', sub: '康复服务', time: '50分钟', tag: '到店康复', price: 328, old: 388, sold: 3420, img: '/assets/service-knee.png', desc: '手法治疗 + 功能训练' },
+  { id: 5, name: '颈肩腰放松疗程', cat: '运动放松', sub: '康复服务', time: '45分钟', tag: '到店康复', price: 268, old: 318, sold: 4105, img: '/assets/service-back.png', desc: '筋膜松解，缓解久坐劳损' },
+  { id: 6, name: '放松评估', cat: '运动放松', sub: '评估服务', time: '45分钟', tag: '评估', price: 99, old: 129, sold: 1532, img: '/assets/cat-relax.png', desc: '肌肉紧张度与疲劳状态评估' },
+  { id: 7, name: '筋膜放松体验卡', cat: '运动放松', sub: '康复服务', time: '3次卡', tag: '服务次卡', price: 699, old: 804, sold: 862, img: '/assets/service-back.png', desc: '筋膜松解 3 次，到店按次核销' },
+  { id: 8, name: '术后评估', cat: '运动康复', sub: '评估服务', time: '60分钟', tag: '评估', price: 199, old: 259, sold: 734, img: '/assets/service-injury.png', desc: '术后功能恢复阶段评估' },
+  { id: 9, name: '颈肩腰痛评估', cat: '运动康复', sub: '评估服务', time: '45分钟', tag: '评估', price: 159, old: 199, sold: 1108, img: '/assets/service-back.png', desc: '疼痛部位与体态成因评估' },
+  { id: 10, name: '体态纠正', cat: '运动康复', sub: '康复服务', time: '50分钟', tag: '到店康复', price: 298, old: 358, sold: 1290, img: '/assets/cat-rehab.png', desc: '高低肩、圆肩驼背功能训练' },
+  { id: 11, name: '运动表现提升', cat: '运动康复', sub: '康复服务', time: '50分钟', tag: '到店康复', price: 298, old: 358, sold: 968, img: '/assets/service-knee.png', desc: '力量、速度与稳定性专项训练' },
+  { id: 12, name: '成人运动脑科学评估', cat: '运动脑科学', sub: '评估服务', time: '60分钟', tag: '评估', price: 199, old: 259, sold: 512, img: '/assets/service-brain.png', desc: '注意力、反应与协调能力测评' },
+  { id: 13, name: '专注力提升', cat: '运动脑科学', sub: '康复服务', time: '50分钟', tag: '到店康复', price: 298, old: 358, sold: 876, img: '/assets/cat-brain.png', desc: '运动干预提升专注与执行力' },
+  { id: 14, name: '睡眠压力管理', cat: '运动脑科学', sub: '康复服务', time: '50分钟', tag: '到店康复', price: 298, old: 358, sold: 643, img: '/assets/cat-brain.png', desc: '呼吸与放松训练改善睡眠' },
+  { id: 15, name: '成人营养评估', cat: '运动营养', sub: '评估服务', time: '45分钟', tag: '评估', price: 129, old: 169, sold: 701, img: '/assets/service-nutrition.png', desc: '体成分检测与饮食习惯评估' },
+  { id: 16, name: '运动营养康复指导', cat: '运动营养', sub: '康复服务', time: '45分钟', tag: '到店康复', price: 238, old: 288, sold: 588, img: '/assets/cat-nutrition.png', desc: '结合训练计划的营养方案' },
+  { id: 17, name: '肌骨关节养护', cat: '运动营养', sub: '康复服务', time: '45分钟', tag: '到店康复', price: 238, old: 288, sold: 457, img: '/assets/cat-nutrition.png', desc: '关节与骨骼健康营养支持' },
+  { id: 18, name: '体重管理', cat: '运动营养', sub: '康复服务', time: '45分钟', tag: '到店康复', price: 238, old: 288, sold: 923, img: '/assets/cat-nutrition.png', desc: '运动 + 饮食双向体重管理' },
+  { id: 19, name: '身高管理', cat: '运动营养', sub: '康复服务', time: '45分钟', tag: '到店康复', price: 238, old: 288, sold: 615, img: '/assets/service-nutrition.png', desc: '青少年生长发育营养与运动' },
 ]
+
+export const serviceSubCategories = ['评估服务', '康复服务']
 
 export function serviceDetailHtml(s) {
   return `
