@@ -35,6 +35,9 @@ const tools = [
           <h1>王妈妈</h1>
           <span class="row t-12 muted"><span class="num">138****6621</span><span class="tag tag-pill">家长</span></span>
         </div>
+        <button class="prof" @click="nav.go('profile')">
+          <Icon name="edit" :size="14" />完善资料<Icon name="right" :size="12" />
+        </button>
       </section>
 
       <section class="vip">
@@ -48,10 +51,6 @@ const tools = [
           <button @click="nav.go('cards')"><b class="num">¥268</b><span>余额</span></button>
         </div>
       </section>
-
-      <button class="card card-pad between t-14 prof" @click="nav.go('profile')">
-        <span><b>完善资料</b><span class="t-12 muted"> · 填写姓名、生日领取生日特权</span></span><Icon name="right" :size="14" />
-      </button>
 
       <section class="card card-pad sec">
         <div class="sec-head">
@@ -95,8 +94,8 @@ const tools = [
 .me h1 { margin: 0 0 4px; font-size: 21px; font-weight: 800; }
 .vip { overflow: hidden; color: #fff; border-radius: 22px; background: linear-gradient(130deg, var(--c-blue-deep) 0%, var(--c-blue) 60%, #3d86d6 100%); box-shadow: 0 16px 30px -16px rgba(15, 63, 122, 0.7); }
 .vip-top { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 14px 16px; color: inherit; }
-.prof { width: 100%; text-align: left; }
-.prof svg { color: #b0b6c0; }
+.prof { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 30px; padding: 0 10px 0 12px; font-size: 12px; font-weight: 600; color: var(--c-primary-deep); background: #fff; border-radius: 15px; box-shadow: 0 0 0 1px var(--c-primary-soft), 0 6px 14px -8px rgba(240, 120, 30, 0.5); }
+.prof svg:last-child { opacity: 0.6; }
 .vip-top b { font-size: 16px; }
 .vip-top .row svg { color: #ffc48a; }
 .vip-top > span:last-child { opacity: 0.75; }

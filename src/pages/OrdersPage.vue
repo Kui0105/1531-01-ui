@@ -35,6 +35,9 @@ function open(o) {
 function startService(o) {
   nav.go('orderDetail', { id: o.sid, no: o.no, kind: isAssess(o) ? 'assess' : 'service', fresh: o.status === '待服务' ? '1' : undefined })
 }
+function book(o) {
+  nav.go('booking', { id: o.sid, no: o.no, kind: isAssess(o) ? 'assess' : 'service' })
+}
 function cancel(o) {
   o.status = '已取消'
   nav.toast('订单已取消')
@@ -82,6 +85,7 @@ function pay(o) {
           <template v-else-if="o.status === '待服务' || o.status === '服务中'">
             <button v-if="o.status === '待服务'" class="btn btn-line btn-sm" @click="cancel(o)">取消订单</button>
             <button v-else class="btn btn-line btn-sm" @click="nav.go('afterSale', { no: o.no })">申请售后</button>
+            <button class="btn btn-ghost btn-sm" @click="book(o)">{{ isAssess(o) ? '预约评估' : '预约服务' }}</button>
             <button class="btn btn-primary btn-sm" @click="startService(o)">{{ isAssess(o) ? '立即评估' : '立即服务' }}</button>
           </template>
           <template v-else-if="o.status === '已完成'">
