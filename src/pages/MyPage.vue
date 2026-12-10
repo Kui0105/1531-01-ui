@@ -2,6 +2,7 @@
 import { inject, ref } from 'vue'
 import AppScreen from '../components/AppScreen.vue'
 import Icon from '../components/Icon.vue'
+import MeLineIcon from '../components/MeLineIcon.vue'
 
 const nav = inject('nav')
 const showSupport = ref(false)
@@ -57,7 +58,7 @@ const tools = [
         <h2 class="sec-title">我的服务</h2>
         <div class="grid4">
           <button v-for="o in services" :key="o.t" class="g-item" @click="nav.go(o.go)">
-            <span class="g-ico warm"><img :src="`/assets/icons/me-${o.img}.png`" alt="" /><i v-if="o.n" class="badge num">{{ o.n }}</i></span>
+            <span class="g-ico warm"><MeLineIcon :name="o.img" /><i v-if="o.n" class="badge num">{{ o.n }}</i></span>
             <span class="t-12">{{ o.t }}</span>
           </button>
         </div>
@@ -67,7 +68,7 @@ const tools = [
         <h2 class="sec-title">常用功能</h2>
         <div class="grid4 tools">
           <button v-for="t in tools" :key="t.t" class="g-item" @click="openTool(t)">
-            <span class="g-ico cool"><img :src="`/assets/icons/me-${t.img}.png`" alt="" /></span>
+            <span class="g-ico cool"><MeLineIcon :name="t.img" /></span>
             <span class="t-12">{{ t.t }}</span>
           </button>
         </div>
@@ -81,7 +82,7 @@ const tools = [
           <button class="x" aria-label="关闭" @click="showSupport = false"><Icon name="close" :size="18" /></button>
         </div>
         <button class="sup" @click="showSupport = false; nav.toast && nav.toast('正在接入在线客服')">
-          <span class="sup-ico"><img src="/assets/icons/me-support.png" alt="" /></span>
+          <span class="sup-ico"><MeLineIcon name="support" :size="22" /></span>
           <span class="grow"><b>在线客服</b><span class="t-12 muted">官方在线客服</span></span>
           <Icon name="right" :size="14" />
         </button>
@@ -114,9 +115,10 @@ const tools = [
 .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 0; }
 .g-item { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #4a5262; }
 .g-ico { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; }
-.g-ico img { width: 46px; height: 46px; object-fit: contain; mix-blend-mode: multiply; }
-.g-ico.warm { background: linear-gradient(160deg, #fff7ef, #ffeedd); }
-.g-ico.cool { background: linear-gradient(160deg, #f4f8fe, #e8f1fc); }
+.g-ico.warm { color: #f07a1e; background: linear-gradient(160deg, #fff8f1 0%, #ffefdf 100%); box-shadow: inset 0 0 0 1px rgba(240, 122, 30, 0.1); }
+.g-ico.cool { color: #1e64b8; background: linear-gradient(160deg, #f5f9ff 0%, #e8f1fc 100%); box-shadow: inset 0 0 0 1px rgba(30, 100, 184, 0.09); }
+.g-item:active .g-ico { transform: scale(0.94); }
+.g-ico { transition: transform 0.15s ease; }
 .mask { position: absolute; inset: 0; z-index: 40; display: flex; align-items: flex-end; background: rgba(15, 25, 40, 0.45); }
 .sheet { display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 18px 16px 34px; background: #fff; border-radius: 22px 22px 0 0; }
 .sheet-hd { display: flex; align-items: center; justify-content: space-between; padding-bottom: 4px; }
@@ -126,7 +128,7 @@ const tools = [
 .sup .grow { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
 .sup b { font-size: 15px; color: var(--c-ink, #1b2333); }
 .sup-ico { display: grid; place-items: center; width: 42px; height: 42px; background: #fff; border-radius: 13px; }
-.sup-ico img { width: 38px; height: 38px; object-fit: contain; mix-blend-mode: multiply; }
+.sup-ico:not(.phone) { color: #1e64b8; box-shadow: inset 0 0 0 1px rgba(30, 100, 184, 0.1); }
 .sup-ico.phone { color: #fff; background: linear-gradient(135deg, #ffa04a, var(--c-primary-deep)); }
 .badge { position: absolute; top: -5px; right: -6px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; font-style: normal; font-weight: 700; line-height: 16px; color: #fff; background: #f0483e; border: 2px solid #fff; border-radius: 8px; box-sizing: content-box; }
 </style>
