@@ -21,10 +21,6 @@ const list = computed(() => records.filter((r) => tab.value === '全部' || (tab
         <span class="t-12 o">可用积分</span>
         <b class="num big">1,280</b>
         <span class="t-12 o">100 积分可抵扣 ¥1，单笔最多抵扣订单金额的 10%</span>
-        <div class="row acts">
-          <button class="btn btn-sm lite" @click="nav.go('products')">积分商城</button>
-          <button class="btn btn-sm lite" @click="nav.go('growth')">赚积分</button>
-        </div>
       </section>
       <section class="card">
         <div class="seg">
@@ -45,7 +41,5 @@ const list = computed(() => records.filter((r) => tab.value === '全部' || (tab
 .hero { display: flex; flex-direction: column; gap: 6px; padding: 20px; color: #fff; border-radius: 22px; background: linear-gradient(135deg, #ffa043, var(--c-primary) 45%, var(--c-primary-deep)); box-shadow: 0 16px 30px -16px rgba(234, 111, 11, 0.7); }
 .big { font-size: 36px; font-weight: 700; line-height: 1.1; }
 .o { opacity: 0.88; }
-.acts { margin-top: 8px; }
-.lite { color: #fff; background: rgba(255, 255, 255, 0.22); }
 .block { display: block; margin-top: 3px; }
 </style>

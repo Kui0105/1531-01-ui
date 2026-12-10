@@ -1,96 +1,83 @@
 <script setup>
-import { inject, ref } from 'vue'
+import { computed, inject, ref } from 'vue'
 import AppScreen from '../components/AppScreen.vue'
-import Icon from '../components/Icon.vue'
 
 const nav = inject('nav')
-const members = ['王小乐', '王妈妈']
-const who = ref('王小乐')
-const trend = [64, 70, 73, 78, 82]
-const timeline = [
-  { date: '12-10', title: '运动脑科学评估', desc: '综合 82 分 · 专注力待提升', type: 'report', icon: 'brain' },
-  { date: '12-05', title: '膝关节运动康复 第 4 次', desc: '屈膝角度 128° → 135°', type: 'session', icon: 'activity' },
-  { date: '11-27', title: '青少年营养评估', desc: '体脂率 18.2% · 蛋白摄入偏低', type: 'report', icon: 'apple' },
-  { date: '11-20', title: '膝关节运动康复 第 3 次', desc: '疼痛评分 4 → 2', type: 'session', icon: 'activity' },
+const tabs = ['全部', '评估结果', '康复纪要', '康复小结']
+const tab = ref('全部')
+const records = [
+  {
+    time: '2026-11-03 15:20', name: '膝关节运动康复', type: '康复纪要', title: '第 3 次康复训练纪要',
+    text: '本次完成自行车热身 8 分钟、股四头肌等长收缩 3 组、台阶上下训练 3 组及单腿平衡练习。训练中膝关节无明显疼痛，动作控制较上次稳定。居家练习：靠墙静蹲 3 组，每组 30 秒；如出现疼痛及时停止并联系康复师。',
+  },
+  {
+    time: '2026-11-03 10:10', name: '术后评估', type: '评估结果', title: '术后阶段评估结果',
+    text: '膝关节术后恢复进展稳定，屈伸活动度较上次改善。步行时轻微不适，股四头肌力量仍需加强。评估结果已生成阶段性康复方案。',
+    link: true,
+  },
+  {
+    time: '2026-11-02 16:10', name: '膝关节运动康复', type: '康复小结', title: '阶段康复小结',
+    text: '本阶段已完成 4 次到店康复训练。膝关节活动范围、单腿稳定性和步行耐力均有改善，日常步行基本无不适。建议继续按康复方案进行力量和平衡训练，并于两周后复评。',
+  },
+  {
+    time: '2026-10-30 11:30', name: '运动损伤评估', type: '评估结果', title: '首次评估结果',
+    text: '右膝屈曲受限，单腿站立稳定性不足，上下楼梯时有牵拉感。建议进行 5 次膝关节运动康复，以活动度恢复与力量训练为主。',
+    link: true,
+  },
 ]
-const max = 100
+const list = computed(() => (tab.value === '全部' ? records : records.filter((r) => r.type === tab.value)))
+const tone = { 评估结果: 'blue', 康复纪要: 'orange', 康复小结: 'green' }
 </script>
 
 <template>
   <AppScreen title="康复档案">
     <div class="pad stack">
-      <div class="chips">
-        <button v-for="m in members" :key="m" class="chip" :class="{ on: who === m }" @click="who = m">{{ m }}</button>
-        <button class="chip add" @click="nav.toast('添加家庭成员')"><Icon name="plus" :size="14" />添加成员</button>
-      </div>
-
       <section class="card card-pad prof">
         <span class="avatar-round ava"><img src="/assets/ip-xiaofan.png" alt="" /></span>
         <div class="grow">
-          <b class="t-16">{{ who }}</b>
-          <p class="t-12 muted">10 岁 · 男 · 142cm · 35kg</p>
+          <b class="t-16">林间微光</b>
+          <p class="t-12 muted">张女士 · 女</p>
         </div>
-        <button class="t-12 t-blue row" style="gap: 2px" @click="nav.go('assessmentForm')"><Icon name="edit" :size="14" />编辑</button>
+        <span class="phone"><span class="t-12 muted">手机号码</span><b class="num t-14">138****2888</b></span>
       </section>
 
-      <section class="stats">
-        <div class="card"><b class="num">12</b><span>累计服务</span></div>
-        <div class="card"><b class="num">3</b><span>评估报告</span></div>
-        <div class="card"><b class="num">46</b><span>训练天数</span></div>
-      </section>
+      <div class="chips" role="tablist">
+        <button v-for="t in tabs" :key="t" class="chip" :class="{ on: tab === t }" role="tab" :aria-selected="tab === t" @click="tab = t">{{ t }}</button>
+      </div>
 
-      <section class="card card-pad sec">
-        <div class="sec-head">
-          <h2 class="sec-title">综合评分趋势</h2>
-          <span class="tag tag-pill">较首次 +18</span>
+      <article v-for="r in list" :key="r.time" class="card card-pad rec">
+        <header class="between">
+          <span class="t-12 muted num">{{ r.time }}</span>
+          <span class="kind" :class="tone[r.type]">{{ r.type }}</span>
+        </header>
+        <b class="t-15">{{ r.name }}</b>
+        <p class="t-12 muted meta">门店名称 静安运动康复中心 · 康复师姓名 林教练</p>
+        <div class="content">
+          <b class="t-13">{{ r.title }}</b>
+          <p class="t-13">{{ r.text }}</p>
         </div>
-        <div class="chart" role="img" :aria-label="`近 5 次评分 ${trend.join('、')}`">
-          <div v-for="(v, i) in trend" :key="i" class="col">
-            <span class="num t-12" :class="{ last: i === trend.length - 1 }">{{ v }}</span>
-            <i :style="{ height: `${(v / max) * 100}%` }" :class="{ last: i === trend.length - 1 }"></i>
-            <span class="t-12 muted num">{{ ['8月', '9月', '10月', '11月', '12月'][i] }}</span>
-          </div>
-        </div>
-      </section>
-
-      <section class="card card-pad sec">
-        <h2 class="sec-title">康复记录</h2>
-        <ol class="tl">
-          <li v-for="t in timeline" :key="t.date + t.title">
-            <span class="tl-dot" :class="t.type"><Icon :name="t.icon" :size="14" /></span>
-            <button class="tl-body" @click="t.type === 'report' ? nav.go('assessmentReport') : nav.go('bookingDetail')">
-              <span class="between">
-                <b class="t-14">{{ t.title }}</b>
-                <span class="t-12 muted num">{{ t.date }}</span>
-              </span>
-              <span class="t-12 muted">{{ t.desc }}</span>
-            </button>
-          </li>
-        </ol>
-      </section>
+        <button v-if="r.link" class="t-13 t-blue more" @click="nav.go('assessmentReport')">查看评估结果及康复方案 ›</button>
+      </article>
     </div>
   </AppScreen>
 </template>
 
 <style scoped>
 .t-16 { font-size: 17px; }
-.chip.add { display: flex; align-items: center; gap: 2px; color: var(--c-blue); box-shadow: inset 0 0 0 1px rgba(24, 94, 175, 0.3); background: transparent; }
+.t-15 { font-size: 15px; }
 .prof { display: flex; align-items: center; gap: 12px; }
 .prof p { margin: 4px 0 0; }
-.ava { width: 56px; height: 56px; background: var(--c-primary-soft); }
+.ava { width: 52px; height: 52px; background: var(--c-primary-soft); }
 .ava img { object-fit: contain; }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.stats .card { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 0; font-size: 12px; color: #8a93a3; }
-.stats b { font-size: 22px; color: var(--c-blue-deep); }
-.chart { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; height: 150px; padding: 0 4px; }
-.col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; flex: 1; height: 100%; }
-.col i { width: 100%; max-width: 30px; background: linear-gradient(180deg, #8fb6e6, #d9e6f6); border-radius: 8px 8px 4px 4px; }
-.col i.last { background: linear-gradient(180deg, #ffa043, var(--c-primary-deep)); }
-.col span.last { font-weight: 700; color: var(--c-primary-deep); }
-.tl { position: relative; display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.tl::before { content: ''; position: absolute; left: 13px; top: 14px; bottom: 14px; border-left: 1.5px dashed #d6dde7; }
-.tl li { position: relative; display: flex; gap: 12px; }
-.tl-dot { position: relative; display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-top: 8px; color: #fff; background: var(--c-blue); border: 3px solid #fff; border-radius: 50%; box-sizing: content-box; margin-left: -3px; }
-.tl-dot.report { background: var(--c-primary); }
-.tl-body { display: flex; flex-direction: column; gap: 4px; flex: 1; padding: 10px 12px; text-align: left; background: #f6f8fb; border-radius: 14px; }
+.phone { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.chips { flex-wrap: nowrap; }
+.rec { display: flex; flex-direction: column; gap: 6px; }
+.meta { margin: 0; }
+.kind { padding: 2px 8px; font-size: 11px; font-weight: 700; border-radius: 6px; }
+.kind.blue { color: var(--c-blue); background: var(--c-blue-soft); }
+.kind.orange { color: var(--c-primary-deep); background: var(--c-primary-soft); }
+.kind.green { color: #1f8a5b; background: #e6f5ee; }
+.content { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; padding: 10px 12px; background: #f6f8fb; border-radius: 12px; }
+.content p { margin: 0; line-height: 1.6; color: #4a5263; }
+.more { align-self: flex-start; font-weight: 700; }
 </style>

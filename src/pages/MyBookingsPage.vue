@@ -29,7 +29,9 @@ const list = computed(() => (tab.value === 'all' ? bookings : bookings.filter((b
 </template>
 
 <style scoped>
-.seg-wrap { margin-top: -6px; background: #fff; }
+.seg-wrap { margin-top: -6px; }
+.seg-wrap .seg { gap: 0; }
+.seg-wrap .seg button { flex: 1; text-align: center; }
 .list { padding-top: 12px; }
 .end { margin: 0; text-align: center; }
 </style>

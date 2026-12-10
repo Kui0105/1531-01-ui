@@ -7,7 +7,7 @@ const nav = inject('nav')
 const stats = [
   { v: '680', t: '成长值', go: 'growth' },
   { v: '320', t: '积分', go: 'points' },
-  { v: '2', t: '剩余卡次', go: 'cards' },
+  { v: '2', t: '剩余卡次', go: 'orders', q: { type: '服务订单' } },
 ]
 const services = [
   { t: '我的订单', icon: 'file', go: 'orders' },
@@ -43,7 +43,7 @@ const tools = [
       </section>
 
       <section class="vip">
-        <button v-for="s in stats" :key="s.t" @click="nav.go(s.go)">
+        <button v-for="s in stats" :key="s.t" @click="nav.go(s.go, s.q)">
           <b class="num">{{ s.v }}</b><span>{{ s.t }}</span>
         </button>
       </section>

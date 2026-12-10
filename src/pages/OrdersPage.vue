@@ -1,11 +1,13 @@
 <script setup>
 import { computed, inject, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import AppScreen from '../components/AppScreen.vue'
 
 const nav = inject('nav')
+const route = useRoute()
 const types = ['评估订单', '服务订单', '商品订单']
 const statuses = ['全部', '待付款', '待服务', '服务中', '已完成', '已取消']
-const type = ref('服务订单')
+const type = ref(types.includes(route.query.type) ? route.query.type : '服务订单')
 const status = ref('全部')
 
 const orders = ref([

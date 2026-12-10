@@ -27,7 +27,7 @@ const nav = inject('nav')
       <span class="row">
         <template v-if="b.status === 'pending'">
           <button class="btn btn-line btn-sm" @click="nav.toast('改约申请已提交')">改约</button>
-          <button class="btn btn-primary btn-sm" @click="nav.go('bookingDetail', { id: b.id })">核销码</button>
+          <button class="btn btn-primary btn-sm" @click="nav.go('bookingDetail', { id: b.id })">查看详情</button>
         </template>
         <template v-else-if="b.status === 'done'">
           <button class="btn btn-line btn-sm" @click="nav.go('assessmentReport')">查看报告</button>
