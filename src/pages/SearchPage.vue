@@ -32,7 +32,7 @@ function go(term) {
         <button class="back-b" aria-label="返回" @click="nav.back()"><Icon name="back" :size="20" :stroke="2.2" /></button>
         <label class="search-box grow">
           <Icon name="search" :size="16" />
-          <input v-model="q" type="search" placeholder="搜索评估、康复项目、商品" aria-label="搜索" autofocus @keydown.enter="!$event.isComposing && $event.keyCode !== 229 && go()" />
+          <input v-model="q" type="search" placeholder="搜索评估、康复服务、商品" aria-label="搜索" autofocus @keydown.enter="!$event.isComposing && $event.keyCode !== 229 && go()" />
         </label>
       </div>
     </template>
@@ -61,15 +61,6 @@ function go(term) {
           </li>
         </ol>
       </section>
-
-      <section class="tip-card">
-        <img src="/assets/ip-xiaofan.png" alt="" />
-        <div>
-          <b class="t-14">不知道选什么？</b>
-          <p class="t-12 muted">告诉小凡你的情况，3 分钟推荐合适的评估项目</p>
-        </div>
-        <button class="btn btn-blue btn-sm" @click="nav.go('messages')">问问小凡</button>
-      </section>
     </div>
   </AppScreen>
 </template>
@@ -85,8 +76,4 @@ function go(term) {
 .rank { flex: none; width: 16px; font-weight: 700; color: #b0b6c0; }
 .rank.top { color: var(--c-primary-deep); }
 .hot-tag { flex: none; padding: 0 5px; font-size: 10px; line-height: 16px; color: #fff; background: var(--c-primary); }
-.tip-card { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--c-blue-soft); border-radius: 18px; }
-.tip-card img { width: 46px; height: auto; flex: none; }
-.tip-card div { flex: 1; min-width: 0; }
-.tip-card p { margin: 2px 0 0; }
 </style>

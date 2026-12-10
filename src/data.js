@@ -53,10 +53,11 @@ export const stores = [
 ]
 
 export const products = [
-  { id: 1, name: '深层肌肉放松泡沫轴', sub: '高密度 EVA · 3D 浮点', price: 129, old: 169, sold: 2380, img: '/assets/product-roller.png', tag: '康复师推荐' },
-  { id: 2, name: '青少年成长营养蛋白粉', sub: '乳清蛋白 + 钙铁锌', price: 239, old: 299, sold: 1560, img: '/assets/product-protein.png', tag: '营养评估同款' },
-  { id: 3, name: '弹力阻力带三件套', sub: '轻 / 中 / 重 三档阻力', price: 69, old: 99, sold: 4210, img: '/assets/product-band.png', tag: '热销' },
-  { id: 4, name: '运动护膝支撑带', sub: '加压稳定 · 透气亲肤', price: 159, old: 199, sold: 1890, img: '/assets/product-knee.png', tag: '新品' },
+  { id: 1, name: '深层肌肉放松泡沫轴', sub: '高密度 EVA · 3D 浮点', price: 129, old: 169, sold: 2380, img: '/assets/product-roller.png', tag: '康复师推荐', cat: '康复用品', subCat: '筋膜放松' },
+  { id: 2, name: '青少年成长营养蛋白粉', sub: '乳清蛋白 + 钙铁锌', price: 239, old: 299, sold: 1560, img: '/assets/product-protein.png', tag: '营养评估同款', cat: '运动营养', subCat: '营养补充' },
+  { id: 3, name: '弹力阻力带三件套', sub: '轻 / 中 / 重 三档阻力', price: 69, old: 99, sold: 4210, img: '/assets/product-band.png', tag: '热销', cat: '训练器材', subCat: '力量训练' },
+  { id: 4, name: '运动护膝支撑带', sub: '加压稳定 · 透气亲肤', price: 159, old: 199, sold: 1890, img: '/assets/product-knee.png', tag: '新品', cat: '康复用品', subCat: '护具支撑' },
+  { id: 5, name: '运动恢复筋膜球', sub: '花生球 + 单球 · 深层按压', price: 59, old: 79, sold: 2860, img: '/assets/product-ball.png', tag: '康复推荐', cat: '康复用品', subCat: '按摩工具' },
 ]
 
 export const notices = [

@@ -96,7 +96,7 @@ const subCount = (s) => services.filter((x) => x.cat === cat.value && x.sub === 
   padding: 2px 14px 10px;
   background: linear-gradient(#f4f7fc 80%, rgba(244, 247, 252, 0));
 }
-.cat-tabs { display: flex; justify-content: space-between; border-bottom: 1px solid #e6ebf3; }
+.cat-tabs { display: flex; justify-content: space-between; }
 .cat-tab {
   position: relative;
   padding: 8px 2px 10px;
