@@ -1,7 +1,23 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { session } from '../session.js'
 
 const emit = defineEmits(['navigate', 'toast'])
+
+const newCoupons = [
+  { amount: 20, title: '新人立减券', rule: '无门槛 · 全部服务可用' },
+  { amount: 50, title: '评估体验券', rule: '满 199 可用 · 首次评估专享' },
+]
+
+function claimNewCoupons() {
+  session.newCouponPending = false
+  session.newCouponClaimed = true
+  emit('toast', '新人优惠券已领取，可在「我的优惠券」查看')
+}
+
+function skipNewCoupons() {
+  session.newCouponPending = false
+}
 
 const banners = [
   { src: '/assets/hero-leap.png', alt: '女子身着橙色运动背心跃起舞动', title: ['青少年运动', '脑科学评估'], sub: '专注力 · 协调性 · 反应力' },
@@ -312,10 +328,123 @@ function onCategory(v) {
       </button>
     </nav>
     <div class="home-indicator" aria-hidden="true"><div></div></div>
+
+    <Transition name="gift">
+      <div v-if="session.newCouponPending" class="gift-mask" role="dialog" aria-modal="true" aria-labelledby="gift-title">
+        <div class="gift">
+          <div class="gift-head">
+            <img src="/assets/ip-xiaofan.png" alt="" class="gift-ip" />
+            <p class="gift-kicker">WELCOME GIFT</p>
+            <h2 id="gift-title" class="gift-title">新人专享礼包</h2>
+            <p class="gift-sub">欢迎加入了凡乐享，送您 2 张优惠券</p>
+          </div>
+          <ul class="gift-list">
+            <li v-for="c in newCoupons" :key="c.title" class="gift-coupon">
+              <span class="gift-amount"><small>¥</small>{{ c.amount }}</span>
+              <span class="gift-info">
+                <b>{{ c.title }}</b>
+                <span>{{ c.rule }}</span>
+              </span>
+            </li>
+          </ul>
+          <p class="gift-note">领取后 30 天内有效</p>
+          <button class="gift-claim" @click="claimNewCoupons">立即领取</button>
+          <button class="gift-skip" @click="skipNewCoupons">暂不领取</button>
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>
 
 <style scoped>
+.gift-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 32px;
+  background: rgba(16, 24, 40, 0.58);
+  backdrop-filter: blur(2px);
+}
+.gift {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  padding: 0 18px 16px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 24px 48px -16px rgba(16, 24, 40, 0.45);
+  overflow: hidden;
+}
+.gift-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 -18px;
+  padding: 22px 20px 20px;
+  color: #fff;
+  background: linear-gradient(150deg, #ffa043, var(--c-primary) 55%, var(--c-primary-deep));
+}
+.gift-head p,
+.gift-head h2 { margin: 0; }
+.gift-ip {
+  position: absolute;
+  right: 6px;
+  bottom: -4px;
+  width: 92px;
+  height: 92px;
+  object-fit: contain;
+}
+.gift-kicker { font: 700 11px/1 var(--font-num); letter-spacing: 0.16em; opacity: 0.85; }
+.gift-title { font-size: 22px; font-weight: 800; letter-spacing: 0.04em; }
+.gift-sub { max-width: 170px; font-size: 12px; line-height: 1.5; opacity: 0.92; }
+.gift-list { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none; }
+.gift-coupon {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px dashed rgba(253, 120, 20, 0.45);
+  border-radius: 14px;
+  background: #fff6ee;
+}
+.gift-amount {
+  flex: none;
+  min-width: 58px;
+  font: 800 28px/1 var(--font-num);
+  color: var(--c-primary-deep);
+}
+.gift-amount small { font-size: 14px; margin-right: 1px; }
+.gift-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.gift-info b { font-size: 14px; color: var(--c-ink); }
+.gift-info span { font-size: 12px; color: #8a909c; }
+.gift-note { margin: 0; text-align: center; font-size: 12px; color: #8a909c; }
+.gift-claim {
+  height: 44px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fff;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #ffa043, var(--c-primary) 45%, var(--c-primary-deep));
+  box-shadow: 0 10px 22px -8px rgba(234, 111, 11, 0.7);
+}
+.gift-claim:active { transform: scale(0.97); }
+.gift-skip { align-self: center; padding: 2px 10px; font-size: 13px; color: #8a909c; }
+.gift-enter-active,
+.gift-leave-active { transition: opacity 0.3s var(--ease); }
+.gift-enter-active .gift,
+.gift-leave-active .gift { transition: transform 0.35s var(--ease); }
+.gift-enter-from,
+.gift-leave-to { opacity: 0; }
+.gift-enter-from .gift,
+.gift-leave-to .gift { transform: translateY(16px) scale(0.96); }
+
 .screen {
   position: relative;
   display: flex;

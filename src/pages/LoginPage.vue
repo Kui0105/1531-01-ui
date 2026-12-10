@@ -2,6 +2,7 @@
 import { inject, ref } from 'vue'
 import AppScreen from '../components/AppScreen.vue'
 import Icon from '../components/Icon.vue'
+import { session } from '../session.js'
 
 const nav = inject('nav')
 const agreed = ref(false)
@@ -11,8 +12,10 @@ function login() {
     nav.toast('请先阅读并同意用户协议')
     return
   }
-  nav.toast('授权成功，欢迎回来')
-  nav.replace('home')
+  session.loggedIn = true
+  nav.toast('授权登录成功')
+  if (session.profileDone) nav.replace('home')
+  else nav.replace('profile', { from: 'login' })
 }
 </script>
 

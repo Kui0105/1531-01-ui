@@ -35,7 +35,6 @@ const tools = [
           <h1>王妈妈</h1>
           <span class="row t-12 muted"><span class="num">138****6621</span><span class="tag tag-pill">家长</span></span>
         </div>
-        <button class="t-12 muted row" style="gap: 2px" @click="nav.go('role')">切换身份<Icon name="right" :size="12" /></button>
       </section>
 
       <section class="vip">
