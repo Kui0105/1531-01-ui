@@ -33,7 +33,7 @@ function open(o) {
   nav.go('orderDetail', { id: o.sid, no: o.no, kind: isAssess(o) ? 'assess' : 'service' })
 }
 function startService(o) {
-  nav.go('orderDetail', { id: o.sid, no: o.no, kind: isAssess(o) ? 'assess' : 'service', fresh: o.status === '待服务' ? '1' : undefined })
+  nav.go('booking', { id: o.sid, no: o.no, kind: isAssess(o) ? 'assess' : 'service', mode: 'now' })
 }
 function book(o) {
   nav.go('booking', { id: o.sid, no: o.no, kind: isAssess(o) ? 'assess' : 'service' })

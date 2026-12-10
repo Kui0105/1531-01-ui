@@ -10,6 +10,12 @@ const route = useRoute()
 const s = computed(() => services.find((x) => x.id === Number(route.query.id)) || services[0])
 const assess = computed(() => route.query.kind === 'assess' || (!route.query.kind && s.value.tag === '评估'))
 const orderNo = route.query.no || 'LF202612100036'
+const now = computed(() => route.query.mode === 'now')
+const title = computed(() => (now.value ? (assess.value ? '立即评估' : '立即服务') : assess.value ? '预约评估' : '预约服务'))
+const nowTime = (() => {
+  const d = new Date()
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+})()
 
 const storeCoaches = { 1: [1, 2, 3], 2: [1, 3], 3: [2] }
 const store = ref(Number(route.query.store) || 1)
@@ -28,7 +34,7 @@ const full = computed(() => (coach.value === 1 ? ['09:00', '14:00'] : ['09:00', 
 const day = ref(1)
 const slot = ref('')
 
-const ready = computed(() => coach.value && slot.value)
+const ready = computed(() => coach.value && (now.value || slot.value))
 const curStore = computed(() => stores.find((x) => x.id === store.value))
 const curCoach = computed(() => coaches.find((c) => c.id === coach.value))
 
@@ -38,6 +44,15 @@ function pickStore(st) {
 }
 function confirm() {
   if (!coach.value) return nav.toast('请选择康复师')
+  if (now.value) {
+    const q = { id: s.value.id, no: orderNo, store: store.value, coach: coach.value, date: '今天', time: nowTime, mode: 'now' }
+    if (assess.value) {
+      nav.toast('已通知康复师，请填写评估资料')
+      return nav.go('assessmentForm', q)
+    }
+    nav.toast('已通知康复师，请出示核销码开始服务')
+    return nav.go('bookingDetail', q)
+  }
   if (!slot.value) return nav.toast('请选择预约时间')
   const q = { id: s.value.id, no: orderNo, store: store.value, coach: coach.value, date: `12月${days[day.value].d}日`, time: slot.value }
   if (assess.value) {
@@ -51,8 +66,16 @@ function confirm() {
 </script>
 
 <template>
-  <AppScreen :title="assess ? '预约评估' : '预约服务'">
+  <AppScreen :title="title">
     <div class="pad stack">
+      <section v-if="now" class="now-tip card card-pad" role="note">
+        <span class="now-ico"><Icon name="clock" :size="18" /></span>
+        <span class="grow">
+          <b class="t-14">已到店，无需预约时间</b>
+          <span class="t-12 block-tight">选择所在门店与康复师，即可{{ assess ? '开始评估' : '开始服务' }}</span>
+        </span>
+      </section>
+
       <section class="card card-pad svc">
         <span class="thumb svc-img"><img :src="s.img" :alt="s.name" /></span>
         <span class="grow">
@@ -64,7 +87,7 @@ function confirm() {
 
       <section class="card card-pad sec">
         <div class="sec-head">
-          <h2 class="sec-title"><span class="step num">1</span>选择门店</h2>
+          <h2 class="sec-title"><span class="step num">1</span>{{ now ? '选择您所在门店' : '选择门店' }}</h2>
           <button class="t-12 muted row" style="gap: 2px" @click="nav.go('storeList')">门店详情<Icon name="right" :size="12" /></button>
         </div>
         <div class="stores" role="radiogroup" aria-label="选择门店">
@@ -92,7 +115,7 @@ function confirm() {
       <section class="card card-pad sec">
         <div class="sec-head">
           <h2 class="sec-title"><span class="step num">2</span>选择康复师</h2>
-          <span class="t-12 muted">{{ curStore.name }} · {{ storeCoachList.length }} 位可约</span>
+          <span class="t-12 muted">{{ curStore.name }} · {{ storeCoachList.length }} 位{{ now ? '在岗' : '可约' }}</span>
         </div>
         <div class="coaches" role="radiogroup" aria-label="选择康复师">
           <button v-for="c in storeCoachList" :key="c.id" class="co" :class="{ on: coach === c.id }" role="radio" :aria-checked="coach === c.id" @click="coach = c.id">
@@ -104,7 +127,7 @@ function confirm() {
         </div>
       </section>
 
-      <section class="card card-pad sec">
+      <section v-if="!now" class="card card-pad sec">
         <div class="sec-head">
           <h2 class="sec-title"><span class="step num">3</span>选择时间</h2>
           <span class="t-12 muted num">2026 年 12 月</span>
@@ -139,15 +162,15 @@ function confirm() {
         <div class="cell"><span class="cell-label">本次核销</span><span class="cell-value">1 次（订单已支付）</span></div>
         <div class="cell"><span class="cell-label">备注</span><span class="cell-value muted">选填，可告知康复师特殊情况</span></div>
       </section>
-      <p class="t-12 muted note">预约成功后可在「我的预约」查看，到店前 24 小时可免费改约。</p>
+      <p class="t-12 muted note">{{ now ? '确认后将通知康复师接待，请在前台出示核销码。' : '预约成功后可在「我的预约」查看，到店前 24 小时可免费改约。' }}</p>
     </div>
 
     <template #footer>
       <span class="grow summary">
         <b class="t-13 ellipsis">{{ curStore.name }}{{ curCoach ? ` · ${curCoach.name}` : '' }}</b>
-        <span class="t-12 muted num">{{ slot ? `12月${days[day].d}日 ${slot}` : '未选择时间' }}</span>
+        <span class="t-12 muted num">{{ now ? `今天 ${nowTime} · 到店即服务` : slot ? `12月${days[day].d}日 ${slot}` : '未选择时间' }}</span>
       </span>
-      <button class="btn btn-primary" :class="{ dim: !ready }" @click="confirm">{{ assess ? '确认预约评估' : '确认预约' }}</button>
+      <button class="btn btn-primary" :class="{ dim: !ready }" @click="confirm">{{ now ? (assess ? '开始评估' : '开始服务') : assess ? '确认预约评估' : '确认预约' }}</button>
     </template>
   </AppScreen>
 </template>
@@ -182,6 +205,9 @@ function confirm() {
 .slot.full { color: #c3c8d0; }
 .slot span { position: absolute; top: -6px; right: -4px; padding: 0 5px; font: 400 10px/16px var(--font-sans); color: #fff; background: #c3c8d0; border-radius: 6px; }
 .note { margin: 0; padding: 0 4px; }
+.now-tip { display: flex; align-items: center; gap: 12px; color: var(--c-primary-deep); background: var(--c-primary-soft); }
+.now-ico { display: grid; place-items: center; flex: none; width: 36px; height: 36px; color: #fff; background: var(--c-primary); border-radius: 12px; }
+.block-tight { display: block; margin-top: 2px; }
 .summary { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .dim { opacity: 0.55; }
 </style>

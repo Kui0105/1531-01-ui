@@ -22,15 +22,17 @@ const usage = fresh
 const assess = route.query.kind === 'assess'
 const steps = assess ? ['购买评估', '选择门店与康复师', '到店评估'] : ['购买服务', '选择门店与康复师', '到店核销']
 const stepOn = fresh ? 1 : 2
-const cta = assess ? '立即评估' : '立即预约'
-const book = () => nav.go('booking', { id: s.value.id, no, kind: assess ? 'assess' : 'service' })
+const kind = assess ? 'assess' : 'service'
+const book = () => nav.go('booking', { id: s.value.id, no, kind })
+const startNow = () => nav.go('booking', { id: s.value.id, no, kind, mode: 'now' })
 </script>
 
 <template>
   <AppScreen title="订单详情">
     <template #footer>
-      <button class="btn btn-line" @click="nav.go('afterSale', { no })">申请售后</button>
-      <button class="btn btn-primary grow" @click="book">{{ cta }}</button>
+      <button class="btn btn-line" @click="nav.go('afterSale', { no })">售后</button>
+      <button class="btn btn-ghost grow" @click="book">{{ assess ? '预约评估' : '预约服务' }}</button>
+      <button class="btn btn-primary grow" @click="startNow">{{ assess ? '立即评估' : '立即服务' }}</button>
     </template>
     <div class="pad stack">
       <section class="status card card-pad">
