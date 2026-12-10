@@ -19,20 +19,23 @@ const usage = fresh
       { t: '2026-11-03 15:20', d: '第 2 次核销 · 林教练' },
       { t: '2026-10-28 16:00', d: '第 1 次核销 · 林教练' },
     ]
-const steps = ['购买服务', '预约康复师', '到店核销']
+const assess = route.query.kind === 'assess'
+const steps = assess ? ['购买评估', '选择门店与康复师', '到店评估'] : ['购买服务', '选择门店与康复师', '到店核销']
 const stepOn = fresh ? 1 : 2
+const cta = assess ? '立即评估' : '立即预约'
+const book = () => nav.go('booking', { id: s.value.id, no, kind: assess ? 'assess' : 'service' })
 </script>
 
 <template>
   <AppScreen title="订单详情">
     <template #footer>
       <button class="btn btn-line" @click="nav.go('afterSale', { no })">申请售后</button>
-      <button class="btn btn-primary grow" @click="nav.go('booking', { id: s.id, no })">预约康复师</button>
+      <button class="btn btn-primary grow" @click="book">{{ cta }}</button>
     </template>
     <div class="pad stack">
       <section class="status card card-pad">
-        <span class="row"><Icon name="ticket" :size="20" /><b>{{ fresh ? '待预约' : '待使用' }}</b></span>
-        <span class="t-12">{{ fresh ? '支付成功，请选择门店、康复师与时间完成预约' : `剩余 ${remain} / ${qty} 次 · 有效期至 2027-02-28` }}</span>
+        <span class="row"><Icon name="ticket" :size="20" /><b>{{ fresh ? (assess ? '待评估' : '待预约') : '待使用' }}</b></span>
+        <span class="t-12">{{ fresh ? '请选择门店、康复师与时间完成预约' : `剩余 ${remain} / ${qty} 次 · 有效期至 2027-02-28` }}</span>
         <ol class="steps" aria-label="服务流程">
           <li v-for="(t, i) in steps" :key="t" :class="{ done: i < stepOn, cur: i === stepOn }">
             <span class="dot num">{{ i < stepOn ? '' : i + 1 }}<Icon v-if="i < stepOn" name="check" :size="11" :stroke="3" /></span>{{ t }}
@@ -40,10 +43,10 @@ const stepOn = fresh ? 1 : 2
         </ol>
       </section>
 
-      <button v-if="fresh" class="card card-pad book-cta" @click="nav.go('booking', { id: s.id, no })">
+      <button v-if="fresh" class="card card-pad book-cta" @click="book">
         <span class="ico"><Icon name="calendar" :size="18" /></span>
         <span class="grow">
-          <b class="t-14">立即预约康复师</b>
+          <b class="t-14">{{ assess ? '选择门店与康复师开始评估' : '选择门店与康复师预约' }}</b>
           <span class="t-12 muted block">剩余 {{ remain }} 次可预约 · 支持到店前 24 小时改约</span>
         </span>
         <Icon name="right" :size="14" />

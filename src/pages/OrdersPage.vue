@@ -9,15 +9,16 @@ const type = ref('服务订单')
 const status = ref('全部')
 
 const orders = ref([
-  { no: 'SV2026110401', date: '2026-11-04', status: '待付款', name: '颈肩腰放松疗程', desc: '45 分钟 · 到店康复', price: 268, left: '14:19', type: '服务订单' },
-  { no: 'SV2026110402', date: '2026-11-03', status: '待服务', name: '筋膜放松体验卡', desc: '3 次卡 · 待服务', price: 699, type: '服务订单' },
-  { no: 'SV2026110403', date: '2026-11-02', status: '服务中', name: '膝关节运动康复', desc: '50 分钟 · 购买 3 份', price: 984, type: '服务订单' },
-  { no: 'SV2026110404', date: '2026-10-29', status: '已完成', name: '膝关节运动康复', desc: '50 分钟 · 林教练', price: 328, type: '服务订单' },
-  { no: 'SV2026110406', date: '2026-10-25', status: '已取消', name: '膝关节运动康复', desc: '50 分钟 · 到店康复', price: 328, type: '服务订单' },
-  { no: 'EV2026110403', date: '2026-11-02', status: '服务中', name: '运动损伤评估', desc: '60 分钟 · 专业评估', price: 199, type: '评估订单' },
-  { no: 'EV2026110401', date: '2026-11-01', status: '已完成', name: '青少年运动脑科学评估', desc: '60 分钟 · 专业评估', price: 199, type: '评估订单' },
-  { no: 'GD2026110401', date: '2026-11-04', status: '待付款', name: '深层肌肉放松泡沫轴', desc: '标准款 33cm × 1', price: 129, left: '28:40', type: '商品订单' },
-  { no: 'GD2026103002', date: '2026-10-30', status: '已完成', name: '运动恢复筋膜球', desc: '标准款 × 2', price: 118, type: '商品订单' },
+  { no: 'SV2026110401', date: '2026-11-04', status: '待付款', name: '颈肩腰放松疗程', desc: '45 分钟 · 到店康复', price: 268, left: '14:19', type: '服务订单', sid: 5, img: '/assets/service-back.png' },
+  { no: 'SV2026110402', date: '2026-11-03', status: '待服务', name: '筋膜放松体验卡', desc: '3 次卡 · 待服务', price: 699, type: '服务订单', sid: 5, img: '/assets/cat-relax.png' },
+  { no: 'SV2026110403', date: '2026-11-02', status: '服务中', name: '膝关节运动康复', desc: '50 分钟 · 购买 3 份', price: 984, type: '服务订单', sid: 4, img: '/assets/service-knee.png' },
+  { no: 'SV2026110404', date: '2026-10-29', status: '已完成', name: '膝关节运动康复', desc: '50 分钟 · 林教练', price: 328, type: '服务订单', sid: 4, img: '/assets/service-knee.png' },
+  { no: 'SV2026110406', date: '2026-10-25', status: '已取消', name: '膝关节运动康复', desc: '50 分钟 · 到店康复', price: 328, type: '服务订单', sid: 4, img: '/assets/service-knee.png' },
+  { no: 'EV2026110405', date: '2026-11-04', status: '待服务', name: '运动损伤精准评估', desc: '60 分钟 · 专业评估', price: 398, type: '评估订单', sid: 2, img: '/assets/service-injury.png' },
+  { no: 'EV2026110403', date: '2026-11-02', status: '服务中', name: '青少年儿童营养评估', desc: '45 分钟 · 专业评估', price: 298, type: '评估订单', sid: 3, img: '/assets/service-nutrition.png' },
+  { no: 'EV2026110401', date: '2026-11-01', status: '已完成', name: '青少年运动脑科学评估', desc: '90 分钟 · 专业评估', price: 598, type: '评估订单', sid: 1, img: '/assets/service-brain.png' },
+  { no: 'GD2026110401', date: '2026-11-04', status: '待付款', name: '深层肌肉放松泡沫轴', desc: '标准款 33cm × 1', price: 129, left: '28:40', type: '商品订单', pid: 1, img: '/assets/product-roller.png' },
+  { no: 'GD2026103002', date: '2026-10-30', status: '已完成', name: '弹力阻力带三件套', desc: '轻 / 中 / 重 × 2', price: 138, type: '商品订单', pid: 3, img: '/assets/product-band.png' },
 ])
 
 const list = computed(() =>
@@ -25,7 +26,15 @@ const list = computed(() =>
 )
 
 const tone = { 待付款: 't-orange', 待服务: 't-blue', 服务中: 't-blue', 已完成: 'muted', 已取消: 'muted' }
+const isAssess = (o) => o.type === '评估订单'
 
+function open(o) {
+  if (o.type === '商品订单') return nav.go('productDetail', { id: o.pid })
+  nav.go('orderDetail', { id: o.sid, no: o.no, kind: isAssess(o) ? 'assess' : 'service' })
+}
+function startService(o) {
+  nav.go('orderDetail', { id: o.sid, no: o.no, kind: isAssess(o) ? 'assess' : 'service', fresh: o.status === '待服务' ? '1' : undefined })
+}
 function cancel(o) {
   o.status = '已取消'
   nav.toast('订单已取消')
@@ -48,14 +57,16 @@ function pay(o) {
 
     <div class="pad stack">
       <article v-for="o in list" :key="o.no" class="card card-pad order">
-        <button class="head between" @click="nav.go('orderDetail', { no: o.no })">
+        <button class="head between" @click="open(o)">
           <span class="t-12 muted num">{{ o.no }} · {{ o.date }}</span>
           <b class="t-13" :class="tone[o.status]">{{ o.status }}</b>
         </button>
-        <button class="body between" @click="nav.go('orderDetail', { no: o.no })">
-          <span class="grow">
-            <b class="t-14">{{ o.name }}</b>
-            <span class="t-12 muted block">{{ o.desc }}</span>
+        <button class="body" @click="open(o)">
+          <span class="thumb cover"><img :src="o.img" :alt="o.name" /></span>
+          <span class="grow info">
+            <b class="t-14 ellipsis">{{ o.name }}</b>
+            <span class="t-12 muted">{{ o.desc }}</span>
+            <span class="tag-mini">{{ o.type === '商品订单' ? '商品' : isAssess(o) ? '评估' : '服务' }}</span>
           </span>
           <span class="price"><small>¥</small>{{ o.price }}</span>
         </button>
@@ -68,18 +79,16 @@ function pay(o) {
             <button class="btn btn-line btn-sm" @click="cancel(o)">取消订单</button>
             <button class="btn btn-primary btn-sm" @click="pay(o)">立即支付</button>
           </template>
-          <template v-else-if="o.status === '待服务'">
-            <button class="btn btn-line btn-sm" @click="cancel(o)">取消订单</button>
-            <button class="btn btn-ghost btn-sm" @click="nav.go('booking')">预约服务</button>
-            <button class="btn btn-primary btn-sm" @click="nav.go('orderDetail', { no: o.no })">立即服务</button>
+          <template v-else-if="o.status === '待服务' || o.status === '服务中'">
+            <button v-if="o.status === '待服务'" class="btn btn-line btn-sm" @click="cancel(o)">取消订单</button>
+            <button v-else class="btn btn-line btn-sm" @click="nav.go('afterSale', { no: o.no })">申请售后</button>
+            <button class="btn btn-primary btn-sm" @click="startService(o)">{{ isAssess(o) ? '立即评估' : '立即服务' }}</button>
           </template>
-          <template v-else-if="o.status === '服务中'">
-            <button class="btn btn-line btn-sm" @click="nav.go('afterSale', { no: o.no })">申请售后</button>
-            <button class="btn btn-ghost btn-sm" @click="nav.go('booking')">预约服务</button>
-            <button class="btn btn-primary btn-sm" @click="nav.go('orderDetail', { no: o.no })">立即服务</button>
+          <template v-else-if="o.status === '已完成'">
+            <button v-if="isAssess(o)" class="btn btn-line btn-sm" @click="nav.go('assessmentReport')">查看报告</button>
+            <button class="btn btn-ghost btn-sm" @click="nav.go('reviewForm', { name: o.name })">{{ o.type === '商品订单' ? '评价商品' : '评价服务' }}</button>
           </template>
-          <button v-else-if="o.status === '已完成'" class="btn btn-ghost btn-sm" @click="nav.go('reviewForm', { name: o.name })">评价服务</button>
-          <button v-else class="btn btn-line btn-sm" @click="nav.go(o.type === '商品订单' ? 'productDetail' : 'serviceDetail')">再次购买</button>
+          <button v-else class="btn btn-line btn-sm" @click="o.type === '商品订单' ? nav.go('productDetail', { id: o.pid }) : nav.go('serviceDetail', { id: o.sid })">再次购买</button>
         </div>
       </article>
       <p v-if="!list.length" class="empty t-13 muted">暂无相关订单</p>
@@ -90,8 +99,12 @@ function pay(o) {
 <style scoped>
 .filters { padding-top: 6px; padding-bottom: 14px; }
 .order { display: flex; flex-direction: column; gap: 10px; }
-.head, .body { width: 100%; text-align: left; }
-.block { display: block; margin-top: 4px; }
+.head { width: 100%; text-align: left; }
+.body { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
+.cover { flex: none; width: 72px; height: 72px; border-radius: 14px; }
+.info { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.info b { max-width: 100%; }
+.tag-mini { padding: 0 6px; font-size: 11px; line-height: 18px; color: var(--c-blue); background: var(--c-blue-soft); border-radius: 6px; }
 .sum { margin: 0; text-align: right; }
 .sum b { color: var(--c-ink); }
 .acts { display: flex; justify-content: flex-end; gap: 8px; padding-top: 10px; box-shadow: inset 0 1px 0 var(--c-line); }
