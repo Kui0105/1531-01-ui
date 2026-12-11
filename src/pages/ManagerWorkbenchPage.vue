@@ -4,6 +4,7 @@ import AppScreen from '../components/AppScreen.vue'
 import Icon from '../components/Icon.vue'
 import BookingCard from '../components/ManagerBookingCard.vue'
 import { currentManager, logoutEmployee } from '../employee.js'
+import { pendingRetests } from '../managerRetests.js'
 
 const nav = inject('nav')
 const stats = [
@@ -18,9 +19,9 @@ const goals = [
 ]
 const me = computed(() => currentManager())
 const technical = computed(() => me.value.kind === '技术型店长')
-const todos = ref([
+const todos = computed(() => [
   { t: '订单待核销', n: 1, go: 'managerSchedule', q: { tab: '预约服务', status: '待核销' } },
-  { t: '客户复测待处理', n: 2, go: 'managerCustomers' },
+  { t: '客户复测待处理', n: pendingRetests(), go: 'managerRetest' },
   ...(technical.value
     ? [
         { t: '康复纪要待填写', n: 1, go: 'managerMessages' },

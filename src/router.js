@@ -89,6 +89,7 @@ export const pageGroups = [
       page('出勤列表', 'managerAttendance', () => import('./pages/ManagerAttendancePage.vue')),
       page('代客预约', 'managerBooking', () => import('./pages/ManagerBookingPage.vue')),
       page('客户', 'managerCustomers', () => import('./pages/ManagerCustomersPage.vue')),
+      page('客户复测待处理', 'managerRetest', () => import('./pages/ManagerRetestPage.vue')),
       page('消息', 'managerMessages', () => import('./pages/ManagerMessagesPage.vue')),
       page('优惠券发放', 'managerCoupons', () => import('./pages/ManagerCouponsPage.vue')),
       page('投诉反馈', 'managerComplaints', () => import('./pages/ManagerComplaintsPage.vue')),
