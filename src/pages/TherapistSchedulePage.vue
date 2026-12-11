@@ -254,7 +254,7 @@ function saveRest() {
 .busy, i.busy { color: var(--c-primary-deep); background: var(--c-primary-soft); }
 .used, i.used { color: #fff; background: var(--c-primary); }
 .rest, i.rest { color: #9aa1ad; background: #f1f3f6; }
-.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.chips { display: flex; gap: 8px; padding: 4px 4px 14px; margin: -4px -4px -10px; overflow-x: auto; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; padding: 6px 12px; font-size: 12px; color: #6b7383; background: #fff; border-radius: 999px; }
 .chip.on { font-weight: 700; color: var(--c-primary-deep); background: var(--c-primary-soft); }

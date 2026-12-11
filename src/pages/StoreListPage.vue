@@ -1,13 +1,22 @@
 <script setup>
 import { inject, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import AppScreen from '../components/AppScreen.vue'
 import Icon from '../components/Icon.vue'
 import { stores } from '../data.js'
+import { checkout } from '../checkout.js'
 
 const nav = inject('nav')
-const current = ref(1)
+const route = useRoute()
+const picking = route.query.pick === '1'
+const current = ref(picking ? checkout.storeId : 1)
 function pick(s) {
   current.value = s.id
+  if (picking) {
+    checkout.storeId = s.id
+    nav.back()
+    return
+  }
   nav.toast(`已切换至 ${s.name}`)
 }
 </script>

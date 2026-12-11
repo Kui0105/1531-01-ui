@@ -229,7 +229,7 @@ function saveRest() {
 .fab-btn span { font-size: 14px; color: var(--c-primary); }
 .fab-btn.primary { color: #fff; background: linear-gradient(135deg, #ff9b3d, var(--c-primary)); box-shadow: 0 8px 20px rgba(255, 128, 24, 0.35); }
 .fab-btn.primary span { color: #fff; }
-.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.chips { display: flex; gap: 8px; padding: 4px 4px 14px; margin: -4px -4px -10px; overflow-x: auto; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; padding: 6px 12px; font-size: 12px; color: #6b7383; background: #fff; border-radius: 999px; }
 .chip.on { font-weight: 700; color: var(--c-primary-deep); background: var(--c-primary-soft); }

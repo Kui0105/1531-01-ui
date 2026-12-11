@@ -1,19 +1,24 @@
 <script setup>
 import { computed, inject, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import AppScreen from '../components/AppScreen.vue'
 import Icon from '../components/Icon.vue'
+import { addressBook as list, checkout } from '../checkout.js'
 
 const nav = inject('nav')
+const route = useRoute()
+const picking = computed(() => route.query.pick === '1')
+function choose(a) {
+  if (!picking.value) return
+  checkout.addressId = a.id
+  nav.back()
+}
 const regions = {
   上海市: { 上海市: ['静安区', '徐汇区', '黄浦区', '浦东新区', '长宁区'] },
   北京市: { 北京市: ['朝阳区', '海淀区', '东城区', '西城区'] },
   浙江省: { 杭州市: ['西湖区', '上城区', '滨江区'], 宁波市: ['海曙区', '鄞州区'] },
   广东省: { 广州市: ['天河区', '越秀区'], 深圳市: ['南山区', '福田区'] },
 }
-const list = ref([
-  { id: 1, name: '张女士', phone: '138****2888', prov: '上海市', city: '上海市', dist: '静安区', addr: '南京西路 1288 号 8F', def: true },
-  { id: 2, name: '张女士', phone: '138****2888', prov: '北京市', city: '北京市', dist: '朝阳区', addr: '建国路 88 号 10F', def: false },
-])
 const editing = ref(null)
 const cities = computed(() => Object.keys(regions[editing.value?.prov] || {}))
 const dists = computed(() => regions[editing.value?.prov]?.[editing.value?.city] || [])
@@ -50,7 +55,7 @@ function save() {
 </script>
 
 <template>
-  <AppScreen title="收货地址">
+  <AppScreen :title="picking ? '选择收货地址' : '收货地址'">
     <template #footer><button class="btn btn-primary btn-block" @click="open()"><Icon name="plus" :size="16" />新增地址</button></template>
     <template #overlay>
       <div v-if="editing" class="mask" @click.self="editing = null">
@@ -85,9 +90,12 @@ function save() {
       </div>
     </template>
     <div class="pad stack">
-      <article v-for="a in list" :key="a.id" class="card card-pad item">
-        <span class="row"><b class="t-14">{{ a.name }}</b><span class="t-13 muted num">{{ a.phone }}</span></span>
-        <span class="t-13">{{ a.prov }} {{ a.city }} {{ a.dist }} {{ a.addr }}</span>
+      <p v-if="picking" class="t-12 muted">点击地址即可选为本单收货地址</p>
+      <article v-for="a in list" :key="a.id" class="card card-pad item" :class="{ on: picking && checkout.addressId === a.id }">
+        <component :is="picking ? 'button' : 'div'" class="item-main" @click="choose(a)">
+          <span class="row"><b class="t-14">{{ a.name }}</b><span class="t-13 muted num">{{ a.phone }}</span></span>
+          <span class="t-13">{{ a.prov }} {{ a.city }} {{ a.dist }} {{ a.addr }}</span>
+        </component>
         <div class="between foot">
           <span v-if="a.def" class="tag">默认地址</span>
           <button v-else class="t-12 muted" @click="setDefault(a)">设为默认</button>
@@ -104,6 +112,8 @@ function save() {
 
 <style scoped>
 .item { display: flex; flex-direction: column; gap: 6px; }
+.item.on { box-shadow: inset 0 0 0 1.5px var(--c-primary); }
+.item-main { display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: left; }
 .foot { padding-top: 10px; margin-top: 4px; box-shadow: inset 0 1px 0 var(--c-line); }
 .empty { padding: 60px 0; text-align: center; }
 .mask { position: absolute; inset: 0; z-index: 40; display: flex; align-items: flex-end; background: rgba(15, 25, 40, 0.45); }

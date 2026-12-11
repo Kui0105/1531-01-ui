@@ -135,11 +135,11 @@ function logout() {
 .ava { width: 48px; height: 48px; object-fit: cover; object-position: center 15%; border-radius: 50%; background: var(--c-blue-soft); }
 .rk-ava { flex: none; width: 40px; height: 40px; object-fit: cover; object-position: center 15%; border-radius: 50%; background: #eef3fa; }
 .block { display: block; margin-top: 3px; }
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0 4px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 14px 0 8px; }
 .stat { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; background: #f7f9fc; border-radius: 12px; }
 .stat b { font-size: 15px; }
 .stat span { font-size: 11px; }
-.goal { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.goal { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
 .bar { display: block; height: 6px; overflow: hidden; background: #eef1f5; border-radius: 3px; }
 .bar i { display: block; height: 100%; background: var(--c-primary); border-radius: 3px; }
 .entry { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
