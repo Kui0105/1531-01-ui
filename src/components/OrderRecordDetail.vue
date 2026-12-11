@@ -40,7 +40,9 @@ const latestTrack = computed(() => logisticsOf(o.value).tracks[0])
 <template>
   <AppScreen title="订单详情">
     <template v-if="actions.length" #footer>
-      <button v-for="a in actions" :key="a.key" class="btn grow" :class="'btn-' + a.style" @click="run(o, a.key)">{{ a.label }}</button>
+      <div class="foot-acts">
+        <button v-for="a in actions" :key="a.key" class="btn foot-btn" :class="'btn-' + a.style" @click="run(o, a.key)">{{ a.label }}</button>
+      </div>
     </template>
 
     <div class="pad stack">
@@ -160,6 +162,10 @@ const latestTrack = computed(() => logisticsOf(o.value).tracks[0])
 </template>
 
 <style scoped>
+.foot-acts { flex: 1; min-width: 0; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.foot-btn { flex: 0 0 auto; height: 34px; padding: 0 14px; font-size: 13px; letter-spacing: 0.02em; border-radius: 17px; white-space: nowrap; }
+.foot-btn.btn-primary { box-shadow: 0 6px 14px -8px rgba(234, 111, 11, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.foot-btn.btn-blue { box-shadow: 0 6px 14px -8px rgba(15, 63, 122, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
 .status { display: flex; flex-direction: column; gap: 6px; color: #fff; background: linear-gradient(130deg, var(--c-blue-deep), var(--c-blue)); }
 .status.warm { background: linear-gradient(130deg, var(--c-primary-deep), var(--c-primary)); }
 .status.dim { background: linear-gradient(130deg, #5f6670, #8a8f96); }
