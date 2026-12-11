@@ -8,45 +8,32 @@ import { notices } from '../data.js'
 const nav = inject('nav')
 const route = useRoute()
 const n = computed(() => notices.find((x) => x.id === Number(route.query.id)) || notices[0])
-const points = [
-  { t: '专注力', d: '视觉追踪、持续注意力与抗干扰能力测评' },
-  { t: '协调性', d: '双侧协调、节奏感与动作序列控制' },
-  { t: '反应力', d: '声光反应时、选择反应与决策速度' },
-]
 </script>
 
 <template>
   <AppScreen title="公告详情" bg="white">
     <article class="pad art">
       <header class="stack" style="gap: 8px">
-        <span class="row">
-          <span class="tag">{{ n.tag }}</span>
-          <span class="t-12 muted num">{{ n.date }} · 了凡乐享官方</span>
-        </span>
         <h1>{{ n.title }}</h1>
+        <span class="t-12 muted num">{{ n.date }} · 乐凡乐享官方</span>
       </header>
 
-      <img v-if="n.cover" :src="n.cover" alt="" class="art-img" />
+      <p v-for="p in n.body" :key="p">{{ p }}</p>
 
-      <p>{{ n.sum }}</p>
-      <p>本次专场由平台资深康复师团队联合运动脑科学实验室共同开展，评估全程约 90 分钟，结束后 3 个工作日内出具电子评估报告，并由康复师一对一解读。</p>
-
-      <h2>评估维度</h2>
+      <h2>具体说明</h2>
       <ul class="points">
-        <li v-for="(p, i) in points" :key="p.t">
+        <li v-for="(p, i) in n.points" :key="p.t">
           <span class="pt-n num">{{ i + 1 }}</span>
           <span><b>{{ p.t }}</b><br /><span class="muted">{{ p.d }}</span></span>
         </li>
       </ul>
 
-      <h2>活动时间</h2>
-      <p class="hl"><Icon name="calendar" :size="16" />2026 年 12 月 10 日 - 2027 年 1 月 31 日</p>
-      <p class="muted t-13">* 名额有限，约满即止。评估需监护人陪同，请提前 15 分钟到店签到。</p>
+      <p class="hl"><Icon name="info" :size="16" />预约到店请提前 10 分钟签到。如需改期或取消，请至少提前 1 小时操作。</p>
     </article>
 
     <template #footer>
       <button class="btn btn-line" @click="nav.toast('已复制分享链接')"><Icon name="share" :size="16" />分享</button>
-      <button class="btn btn-primary grow" @click="nav.go('serviceDetail', { id: 1 })">立即预约评估</button>
+      <button class="btn btn-primary grow" @click="nav.go('serviceList')">去预约服务</button>
     </template>
   </AppScreen>
 </template>

@@ -216,8 +216,11 @@ function onDragClick(e) {
 
         <Transition name="copy" mode="out-in">
           <div :key="active" class="hero-copy">
+            <span class="hero-eyebrow">乐凡乐享 · 专业评估</span>
             <h1 class="hero-title"><span v-for="line in current.title" :key="line">{{ line }}</span></h1>
-            <p class="hero-sub">{{ current.sub }}</p>
+            <ul class="hero-pills">
+              <li v-for="p in current.sub.split(' · ')" :key="p">{{ p }}</li>
+            </ul>
           </div>
         </Transition>
 
@@ -741,12 +744,12 @@ function onDragClick(e) {
 .hero-copy {
   position: absolute;
   left: 20px;
-  top: 178px;
+  top: 176px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
-  max-width: 210px;
+  gap: 6px;
+  max-width: 200px;
 }
 .hero-title {
   margin: 2px 0 0;
@@ -758,13 +761,42 @@ function onDragClick(e) {
 .hero-title span {
   display: block;
 }
-.hero-sub {
-  margin: 2px 0 6px;
-  font-size: 13px;
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--c-primary-deep);
+}
+.hero-eyebrow::before {
+  content: '';
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--c-primary);
+}
+.hero-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hero-pills li {
+  padding: 4px 10px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.5;
-  letter-spacing: 0.04em;
-  color: #3a4456;
+  color: var(--c-blue-deep);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(24, 94, 175, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .copy-enter-active,
