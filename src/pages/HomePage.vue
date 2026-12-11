@@ -218,10 +218,6 @@ function onDragClick(e) {
           <div :key="active" class="hero-copy">
             <h1 class="hero-title"><span v-for="line in current.title" :key="line">{{ line }}</span></h1>
             <p class="hero-sub">{{ current.sub }}</p>
-            <button class="hero-cta" data-go="announcements" @click="emit('navigate', 'announcements')">
-              了解更多
-              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            </button>
           </div>
         </Transition>
 
@@ -243,6 +239,14 @@ function onDragClick(e) {
       </section>
 
       <div class="home">
+        <div class="home-top">
+        <div class="notice" role="region" aria-label="平台公告">
+          <span class="notice-tag">平台公告</span>
+          <span class="notice-copy">科学康复，从专业评估开始</span>
+          <button class="notice-more" data-go="announcements" @click="emit('navigate', 'announcements')">
+            更多<img src="/assets/icons/icon-chevright-gray.png" alt="" class="ico-12" />
+          </button>
+        </div>
         <div class="cats reveal is-in" role="group" aria-label="运动康复服务分类">
           <button
             v-for="(c, i) in categories"
@@ -258,6 +262,7 @@ function onDragClick(e) {
             </span>
             <b>{{ c.v }}</b>
           </button>
+        </div>
         </div>
 
         <section class="sec reveal" aria-labelledby="sec-coach">
@@ -761,25 +766,6 @@ function onDragClick(e) {
   letter-spacing: 0.04em;
   color: #3a4456;
 }
-.hero-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 16px 0 18px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #fff;
-  background: linear-gradient(135deg, #ffa043, var(--c-primary) 45%, var(--c-primary-deep));
-  border-radius: 17px;
-  box-shadow: 0 10px 22px -8px rgba(234, 111, 11, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
-}
-.hero-cta svg { transition: transform 0.25s var(--ease); }
-.hero-cta:hover { box-shadow: 0 14px 26px -8px rgba(234, 111, 11, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
-.hero-cta:hover svg { transform: translateX(3px); }
-.hero-cta:active { transform: scale(0.96); }
 
 .copy-enter-active,
 .copy-leave-active { transition: opacity 0.4s var(--ease), transform 0.4s var(--ease); }
@@ -822,6 +808,57 @@ function onDragClick(e) {
   margin-top: -30px;
   padding: 0 16px;
 }
+
+.home-top {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* announcement */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 6px 0 8px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #fff;
+  border-radius: 20px;
+  box-shadow: 0 10px 26px -14px rgba(24, 94, 175, 0.22), 0 2px 6px rgba(27, 34, 48, 0.03);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.notice-tag {
+  flex: none;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--c-primary-deep);
+  background: rgba(253, 120, 20, 0.12);
+  border-radius: 10px;
+}
+.notice-copy {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--c-ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.notice-more {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px 6px 8px;
+  font-size: 12px;
+  color: #8a93a3;
+  transition: color 0.2s;
+}
+.notice-more:hover { color: var(--c-primary-deep); }
 
 /* categories */
 .cats {
