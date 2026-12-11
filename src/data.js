@@ -47,9 +47,15 @@ export const coaches = [
 ]
 
 export const stores = [
-  { id: 1, name: '静安运动康复中心', addr: '静安区南京西路 1266 号恒隆广场 5F', dist: '1.2km', hours: '09:00-21:00', rating: '4.9', img: '/assets/store-jingan.png', open: true },
-  { id: 2, name: '徐汇运动康复中心', addr: '徐汇区漕溪北路 88 号圣爱大厦 3F', dist: '4.6km', hours: '09:00-21:00', rating: '4.8', img: '/assets/store-xuhui.png', open: true },
-  { id: 3, name: '浦东青少年运动评估中心', addr: '浦东新区世纪大道 1192 号 2F', dist: '8.3km', hours: '10:00-20:00', rating: '4.9', img: '/assets/service-brain.png', open: false },
+  { id: 1, name: '静安运动康复中心', addr: '静安区南京西路 1266 号恒隆广场 5F', dist: '1.2km', hours: '09:00-21:00', rating: '4.9', img: '/assets/store-jingan.png', open: true,
+    city: '上海市', type: '综合运动康复中心', phone: '021-5555-6818', rest: '独立休息区、更衣室、饮水区', equipment: '步态分析设备、力量训练架、平衡训练器', booking: '小程序线上预约 / 电话预约',
+    gallery: ['/assets/store-jingan.png', '/assets/banner-training.png', '/assets/service-injury.png'], coachIds: [1, 2], serviceIds: [4, 5] },
+  { id: 2, name: '徐汇运动康复中心', addr: '徐汇区漕溪北路 88 号圣爱大厦 3F', dist: '4.6km', hours: '09:00-21:00', rating: '4.8', img: '/assets/store-xuhui.png', open: true,
+    city: '上海市', type: '运动功能训练门店', phone: '021-5555-6828', rest: '开放休息区、储物柜、饮水区', equipment: '功能训练架、弹力训练设备、关节活动训练器', booking: '小程序线上预约 / 电话预约',
+    gallery: ['/assets/store-xuhui.png', '/assets/service-injury.png', '/assets/banner-training.png'], coachIds: [2, 3], serviceIds: [5, 4] },
+  { id: 3, name: '浦东青少年运动评估中心', addr: '浦东新区世纪大道 1192 号 2F', dist: '8.3km', hours: '10:00-20:00', rating: '4.9', img: '/assets/service-brain.png', open: false,
+    city: '上海市', type: '青少年运动评估门店', phone: '021-5555-6838', rest: '家长休息区、储物柜、饮水区', equipment: '感统训练器材、平衡评估设备、体态评估仪', booking: '小程序线上预约 / 电话预约',
+    gallery: ['/assets/service-brain.png', '/assets/cat-brain.png', '/assets/banner-training.png'], coachIds: [2, 3], serviceIds: [1, 3] },
 ]
 
 export const products = [
