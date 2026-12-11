@@ -12,8 +12,8 @@ const messages = reactive([
   },
   {
     id: 2, t: '服务到期提醒', icon: 'clock', tone: 'orange', unread: true, go: 'orderDetail',
-    query: { id: 4, no: 'LF202611020018', kind: 'service' },
-    d: '尊敬的张女士，您的膝关节运动康复将于2027年02月28日到期，当前剩余2次。为避免权益失效，请尽快到店使用！',
+    query: { no: 'SV2026110403' },
+    d: '尊敬的林间微光，您的膝关节运动康复将于2027年02月28日到期，当前剩余1次。为避免权益失效，请尽快到店使用！',
   },
   {
     id: 3, t: '康复复测提醒', icon: 'file', tone: 'blue', unread: false, go: 'rehabRecord',
