@@ -60,7 +60,8 @@ function pay() {
       </button>
 
       <section class="card card-pad item">
-        <div class="grow">
+        <span class="thumb cover"><img :src="s.img" :alt="s.name" /></span>
+        <div class="grow item-body">
           <b class="t-14">{{ s.name }}</b>
           <span class="t-12 muted block">{{ s.time }} · {{ s.tag }} · 购买后预约</span>
           <span class="price"><small>¥</small>{{ unit }}</span>
@@ -105,6 +106,9 @@ function pay() {
 .store, .item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
 .ico { display: grid; place-items: center; width: 36px; height: 36px; color: #fff; background: var(--c-primary); border-radius: 12px; }
 .block { display: block; margin: 4px 0; }
+.cover { flex: none; width: 76px; height: 76px; overflow: hidden; border-radius: 12px; }
+.cover img { width: 100%; height: 100%; object-fit: cover; }
+.item-body { min-width: 0; }
 .stepper { display: flex; align-items: center; gap: 10px; }
 .stepper button { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px #e2e6ec; }
 .stepper button:disabled { opacity: 0.4; }

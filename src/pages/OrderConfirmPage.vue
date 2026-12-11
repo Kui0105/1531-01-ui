@@ -34,40 +34,73 @@ const couponOff = computed(() => (useCoupon.value && goodsTotal.value >= 199 ? 2
 const payable = computed(() => goodsTotal.value - memberOff.value - couponOff.value + freight.value)
 
 const delivery = ref('express')
-const pay = ref('wechat')
+const splitService = ref(false)
+const pickupStore = '静安运动康复中心'
+const pickupName = ref('')
+const pickupPhone = ref('')
 const remark = ref('')
 
 const submit = () => {
-  nav.toast('订单提交成功，正在调起支付')
+  if (delivery.value === 'pickup') {
+    if (!pickupName.value) return nav.toast('请填写提货人姓名')
+    if (!/^1\d{10}$/.test(pickupPhone.value)) return nav.toast('请填写正确的手机号')
+  }
+  nav.toast('订单提交成功，正在调起微信支付')
 }
 </script>
 
 <template>
   <AppScreen title="提交订单" bg="plain">
     <div class="pad stack">
-      <section class="card seg-wrap" aria-label="配送方式">
-        <div class="seg">
-          <button :class="{ on: delivery === 'express' }" @click="delivery = 'express'">快递配送</button>
-          <button :class="{ on: delivery === 'pickup' }" @click="delivery = 'pickup'">门店自提</button>
+      <section class="card card-pad dv" aria-label="配送方式">
+        <div class="between">
+          <b class="t-14">配送方式</b>
+          <span class="t-12 muted">{{ delivery === 'pickup' ? '到店自提' : '配送到家' }}</span>
         </div>
+        <div class="dv-opts" role="group" aria-label="配送方式">
+          <button :class="{ on: delivery === 'express' }" :aria-pressed="delivery === 'express'" @click="delivery = 'express'">快递配送</button>
+          <button :class="{ on: delivery === 'pickup' }" :aria-pressed="delivery === 'pickup'" @click="delivery = 'pickup'">门店自提</button>
+        </div>
+
+        <template v-if="delivery === 'pickup'">
+          <button class="pk-store" @click="nav.go('storeList')">
+            <span class="grow pk-copy">
+              <small class="t-12 muted">自提门店</small>
+              <b class="t-14">{{ pickupStore }}</b>
+            </span>
+            <Icon name="right" :size="16" class="muted" />
+          </button>
+          <div class="pk-fields">
+            <label class="pk-field">
+              <span class="t-12 muted">提货人</span>
+              <input v-model.trim="pickupName" maxlength="20" placeholder="填写提货人姓名" />
+            </label>
+            <label class="pk-field">
+              <span class="t-12 muted">联系方式</span>
+              <input v-model.trim="pickupPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="填写手机号" />
+            </label>
+          </div>
+        </template>
+        <template v-else>
+          <label class="split">
+            <input v-model="splitService" type="checkbox" />
+            <span class="grow split-copy">
+              <b class="t-14">分装服务</b>
+              <small class="t-12 muted">选择后按商品分装发货</small>
+            </span>
+            <span class="t-13" :class="splitService ? 't-orange' : 'muted'">{{ splitService ? '是' : '否' }}</span>
+          </label>
+          <p class="split-note t-12">选择分装服务后，商品拆分包装不支持售后。</p>
+        </template>
       </section>
 
-      <button v-if="delivery === 'express'" class="card addr" @click="nav.toast('选择收货地址')">
-        <span class="addr-ico"><Icon name="pin" :size="18" /></span>
+      <section v-if="delivery === 'express'" class="card addr">
         <span class="grow addr-body">
-          <span class="row t-14"><b>王妈妈</b><span class="muted num">138****6621</span><span class="tag tag-blue">默认</span></span>
+          <b class="t-14">王妈妈 <span class="num">138****6621</span></b>
           <span class="t-13 addr-text">上海市静安区南京西路 1266 号恒隆广场 2 座 1801 室</span>
         </span>
-        <Icon name="right" :size="16" class="muted" />
-      </button>
-      <button v-else class="card addr" @click="nav.go('storeList')">
-        <span class="addr-ico"><Icon name="home" :size="18" /></span>
-        <span class="grow addr-body">
-          <b class="t-14">静安运动康复中心</b>
-          <span class="t-13 addr-text">静安区南京西路 1266 号恒隆广场 5F · 营业 09:00-21:00</span>
-        </span>
-        <Icon name="right" :size="16" class="muted" />
-      </button>
+        <button class="t-13 t-blue addr-change" @click="nav.toast('选择收货地址')">更换<Icon name="right" :size="14" /></button>
+      </section>
 
       <section class="card">
         <div class="shop between">
@@ -112,17 +145,6 @@ const submit = () => {
         </button>
       </section>
 
-      <section class="card cells" aria-label="支付方式">
-        <button class="cell" role="radio" :aria-checked="pay === 'wechat'" @click="pay = 'wechat'">
-          <span class="cell-label row"><span class="pay-ico wx"><Icon name="wechat" :size="16" /></span>微信支付</span>
-          <span class="check" :class="{ on: pay === 'wechat' }"><Icon name="check" :size="13" :stroke="3" /></span>
-        </button>
-        <button class="cell" role="radio" :aria-checked="pay === 'balance'" @click="pay = 'balance'">
-          <span class="cell-label row"><span class="pay-ico bal"><Icon name="wallet" :size="16" /></span>余额支付<span class="t-12 muted">可用 ¥268</span></span>
-          <span class="check" :class="{ on: pay === 'balance' }"><Icon name="check" :size="13" :stroke="3" /></span>
-        </button>
-      </section>
-
       <section class="card card-pad sum stack">
         <div class="between t-13"><span class="muted">商品金额</span><span class="num">¥{{ goodsTotal }}</span></div>
         <div class="between t-13"><span class="muted">会员折扣</span><span class="num t-orange">-¥{{ memberOff }}</span></div>
@@ -142,13 +164,24 @@ const submit = () => {
 </template>
 
 <style scoped>
-.seg-wrap { padding: 6px; }
-.seg-wrap .seg { width: 100%; }
-.seg-wrap .seg button { flex: 1; }
+.dv { display: flex; flex-direction: column; gap: 12px; }
+.dv-opts { display: flex; gap: 10px; }
+.dv-opts button { flex: 1; height: 40px; font-size: 14px; color: #4a5263; background: #f5f7fa; border-radius: 12px; box-shadow: inset 0 0 0 1px transparent; }
+.dv-opts button.on { font-weight: 600; color: var(--c-primary-deep); background: #fff5ec; box-shadow: inset 0 0 0 1.5px var(--c-primary); }
+.pk-store { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px; text-align: left; background: #f8f9fb; border-radius: 12px; }
+.pk-copy { display: flex; flex-direction: column; gap: 2px; }
+.pk-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pk-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pk-field input { width: 100%; height: 40px; padding: 0 12px; font-size: 14px; background: #f8f9fb; border: 0; border-radius: 10px; outline: none; }
+.pk-field input:focus { box-shadow: inset 0 0 0 1.5px var(--c-primary); }
+.split { display: flex; align-items: center; gap: 10px; padding: 12px; background: #f8f9fb; border-radius: 12px; }
+.split input { flex: none; width: 18px; height: 18px; accent-color: var(--c-primary); }
+.split-copy { display: flex; flex-direction: column; gap: 2px; }
+.split-note { margin: -4px 2px 0; color: #c2660a; line-height: 1.5; }
 .addr { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; text-align: left; }
-.addr-ico { display: grid; place-items: center; flex: none; width: 36px; height: 36px; color: #fff; background: linear-gradient(135deg, var(--c-primary), var(--c-primary-deep)); border-radius: 12px; }
 .addr-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .addr-text { color: #4a5263; line-height: 1.5; }
+.addr-change { display: flex; flex: none; align-items: center; gap: 2px; }
 .shop { padding: 14px 14px 4px; }
 .it { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
 .it-img { width: 76px; height: 76px; }
@@ -160,9 +193,6 @@ const submit = () => {
 .cell-value { margin-left: auto; text-align: right; }
 .cells :deep(svg) { flex: none; }
 .remark input { min-width: 0; font-size: 13px; text-align: right; background: none; border: 0; outline: none; }
-.pay-ico { display: grid; place-items: center; width: 24px; height: 24px; color: #fff; border-radius: 8px; }
-.pay-ico.wx { background: #22b35e; }
-.pay-ico.bal { background: var(--c-blue, #185eaf); }
 .sum { gap: 10px; }
 .total { display: flex; align-items: baseline; justify-content: flex-end; gap: 4px; }
 .total .price { font-size: 22px; }
