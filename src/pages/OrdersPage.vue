@@ -28,7 +28,7 @@ const tone = {
   已完成: 'muted',
   已取消: 'muted',
 }
-const { pendingCancel, run, confirmCancel, cancelMessage, kind } = useOrderActions(nav)
+const { pendingCancel, pendingReceive, run, confirmCancel, confirmReceive, cancelMessage, kind } = useOrderActions(nav)
 const open = (o) => nav.go('orderDetail', { no: o.no, id: o.sid, kind: kind(o) })
 </script>
 
@@ -77,6 +77,15 @@ const open = (o) => nav.go('orderDetail', { no: o.no, id: o.sid, kind: kind(o) }
       danger
       @confirm="confirmCancel"
       @cancel="pendingCancel = null"
+    />
+    <ConfirmDialog
+      :open="!!pendingReceive"
+      title="确认收货？"
+      message="请确认已收到商品且商品完好，确认后订单将完成。"
+      confirm-text="确认收货"
+      cancel-text="再想想"
+      @confirm="confirmReceive"
+      @cancel="pendingReceive = null"
     />
   </AppScreen>
 </template>

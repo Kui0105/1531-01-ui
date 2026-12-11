@@ -34,6 +34,15 @@ const kind = (o) => (o.type === '评估订单' ? 'assess' : 'service')
 
 export function useOrderActions(nav) {
   const pendingCancel = ref(null)
+  const pendingReceive = ref(null)
+
+  function confirmReceive() {
+    const o = pendingReceive.value
+    if (!o) return
+    o.status = '已完成'
+    pendingReceive.value = null
+    nav.toast('已确认收货')
+  }
 
   const handlers = {
     cancel: (o) => (pendingCancel.value = o),
@@ -51,10 +60,7 @@ export function useOrderActions(nav) {
     review: (o) => nav.go('reviewForm', { name: o.name, spec: o.desc }),
     comment: (o) => nav.go('reviewForm', { name: o.name, spec: o.desc }),
     logistics: (o) => nav.go('logisticsDetail', { no: o.no }),
-    confirmReceived: (o) => {
-      o.status = '已完成'
-      nav.toast('已确认收货')
-    },
+    confirmReceived: (o) => (pendingReceive.value = o),
     rebuy: (o) => (o.type === '商品订单' ? nav.go('productDetail', { id: o.pid }) : nav.go('serviceDetail', { id: o.sid })),
   }
 
@@ -73,5 +79,5 @@ export function useOrderActions(nav) {
   const cancelMessage = (o) =>
     !o ? '' : o.status === '待付款' ? '取消后订单将关闭，优惠券与积分将退回账户。' : `取消后订单将关闭，实付 ¥${o.price} 将原路退回。`
 
-  return { pendingCancel, run, confirmCancel, cancelMessage, kind }
+  return { pendingCancel, pendingReceive, run, confirmCancel, confirmReceive, cancelMessage, kind }
 }

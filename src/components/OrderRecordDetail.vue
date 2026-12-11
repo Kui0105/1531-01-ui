@@ -4,11 +4,17 @@ import AppScreen from './AppScreen.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
 import Icon from './Icon.vue'
 import { orderActions, useOrderActions } from '../orderActions.js'
-import { logisticsOf } from '../orders.js'
+import { logisticsOf, totalUses, remainingUses } from '../orders.js'
 
 const props = defineProps({ order: { type: Object, required: true } })
 const nav = inject('nav')
-const { pendingCancel, run, confirmCancel, cancelMessage } = useOrderActions(nav)
+const { pendingCancel, pendingReceive, run, confirmCancel, confirmReceive, cancelMessage } = useOrderActions(nav)
+
+const active = computed(() => ['待评估', '待服务', '服务中'].includes(o.value.status))
+const isService = computed(() => o.value.type === '服务订单')
+const isAssess = computed(() => o.value.type === '评估订单')
+const records = computed(() => [...(o.value.redemptions || [])].reverse())
+const expiry = computed(() => o.value.expiry || '2027-02-28')
 
 const o = computed(() => props.order)
 const goods = computed(() => o.value.type === '商品订单')
@@ -73,7 +79,44 @@ const latestTrack = computed(() => logisticsOf(o.value).tracks[0])
         <p class="t-13 muted">到店核销码</p>
         <span class="qr-ph" aria-hidden="true"><Icon name="qr" :size="96" :stroke="1.4" /></span>
         <b class="num code-no">8826 4410 3317</b>
-        <span class="t-12 muted">请向员工出示此码完成到店核销 · 有效期至 2027-02-28</span>
+        <span class="t-12 muted">请向员工出示此码完成到店核销 · 有效期至 <span class="num">{{ expiry }}</span></span>
+      </section>
+
+      <template v-if="isService && active">
+        <section class="card card-pad">
+          <h3 class="sec-t">服务次数</h3>
+          <div class="counts">
+            <div><small>总次数</small><b class="num">{{ totalUses(o) }}</b></div>
+            <div><small>已核销</small><b class="num">{{ (o.redemptions || []).length }}</b></div>
+            <div class="hl"><small>剩余次数</small><b class="num">{{ remainingUses(o) }}</b></div>
+          </div>
+          <p class="t-12 muted">购买 {{ totalUses(o) }} 份 · 每份 1 次 · 有效期至 <span class="num">{{ expiry }}</span></p>
+        </section>
+        <section class="card card-pad">
+          <h3 class="sec-t">核销记录</h3>
+          <ol v-if="records.length" class="records">
+            <li v-for="(r, i) in records" :key="r.time">
+              <div class="between">
+                <b class="t-14">第 {{ records.length - i }} 次核销</b>
+                <span class="tag-ok t-12">已核销</span>
+              </div>
+              <span class="t-12 muted">{{ o.name }}</span>
+              <span class="t-12 muted">{{ r.store }} · {{ r.coach }}</span>
+              <time class="t-12 muted num">{{ r.time }}</time>
+            </li>
+          </ol>
+          <p v-else class="t-13 muted empty-rec">暂无核销记录</p>
+        </section>
+      </template>
+
+      <section v-if="isAssess && active" class="card cells">
+        <h3 class="sec-t cell-head">核销信息</h3>
+        <div class="cell"><span class="cell-label">核销状态</span><span class="cell-value" :class="{ ok: o.redeemed }">{{ o.redeemed ? '已核销' : '未核销' }}</span></div>
+        <div class="cell"><span class="cell-label">核销时间</span><span class="cell-value num">{{ o.redeemed?.time || '—' }}</span></div>
+        <template v-if="o.redeemed">
+          <div class="cell"><span class="cell-label">评估门店</span><span class="cell-value">{{ o.redeemed.store }}</span></div>
+          <div class="cell"><span class="cell-label">评估康复师</span><span class="cell-value">{{ o.redeemed.coach }}</span></div>
+        </template>
       </section>
 
       <section class="card cells">
@@ -90,6 +133,7 @@ const latestTrack = computed(() => logisticsOf(o.value).tracks[0])
         <div class="cell"><span class="cell-label">支付时间</span><span class="cell-value num">{{ unpaid ? '待支付' : o.status === '已取消' ? '—' : o.date + ' 10:19' }}</span></div>
         <div class="cell"><span class="cell-label">支付方式</span><span class="cell-value">{{ unpaid || o.status === '已取消' ? '—' : '微信支付' }}</span></div>
         <div v-if="goods" class="cell"><span class="cell-label">配送方式</span><span class="cell-value">快递配送</span></div>
+        <div v-if="!goods && active" class="cell"><span class="cell-label">有效期</span><span class="cell-value num">{{ expiry }}</span></div>
       </section>
     </div>
 
@@ -102,6 +146,15 @@ const latestTrack = computed(() => logisticsOf(o.value).tracks[0])
       danger
       @confirm="confirmCancel"
       @cancel="pendingCancel = null"
+    />
+    <ConfirmDialog
+      :open="!!pendingReceive"
+      title="确认收货？"
+      message="请确认已收到商品且商品完好，确认后订单将完成。"
+      confirm-text="确认收货"
+      cancel-text="再想想"
+      @confirm="confirmReceive"
+      @cancel="pendingReceive = null"
     />
   </AppScreen>
 </template>
@@ -123,4 +176,17 @@ const latestTrack = computed(() => logisticsOf(o.value).tracks[0])
 .code p { margin: 0; }
 .qr-ph { display: grid; place-items: center; width: 150px; height: 150px; color: var(--c-ink); background: #f5f7fa; border-radius: 14px; }
 .code-no { font-size: 18px; letter-spacing: 0.1em; }
+.sec-t { margin: 0 0 12px; font-size: 15px; font-weight: 700; }
+.cell-head { margin: 0; padding: 14px 16px 4px; }
+.counts { display: flex; gap: 8px; margin-bottom: 10px; }
+.counts div { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 4px; padding: 12px 0; background: #f5f7fa; border-radius: 12px; }
+.counts small { font-size: 12px; color: var(--c-muted, #8a8f96); }
+.counts b { font-size: 20px; }
+.counts .hl { color: var(--c-primary-deep); background: var(--c-primary-soft, #fff1e4); }
+.records { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.records li { display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-top: 1px solid #eef0f3; }
+.records li:first-child { padding-top: 0; border-top: 0; }
+.tag-ok { padding: 2px 8px; color: var(--c-blue); background: var(--c-blue-soft); border-radius: 999px; }
+.ok { color: var(--c-blue); font-weight: 600; }
+.empty-rec { margin: 0; padding: 8px 0; text-align: center; }
 </style>
