@@ -156,9 +156,8 @@ function saveRest() {
       </section>
 
       <template v-else>
-        <div class="between toolbar">
-          <span><b class="t-15">预约服务</b><span class="t-12 muted num"> · 12 月 {{ active }} 日 周{{ activeDay.w }}</span></span>
-          <button class="add t-12" @click="nav.toast('已打开代客下单')">＋ 代客下单</button>
+        <div class="toolbar">
+          <b class="t-15">预约服务</b><span class="t-12 muted num"> · 12 月 {{ active }} 日 周{{ activeDay.w }}</span>
         </div>
         <div class="chips" role="tablist" aria-label="预约状态">
           <button v-for="f in filters" :key="f" role="tab" class="chip" :class="{ on: filter === f }" :aria-selected="filter === f" @click="filter = f">
@@ -173,6 +172,14 @@ function saveRest() {
     </div>
 
     <template #overlay>
+      <div class="fab">
+        <button class="fab-btn" @click="nav.go('managerAttendance', { d: active })">
+          <span aria-hidden="true">☷</span>出勤列表
+        </button>
+        <button class="fab-btn primary" @click="nav.toast('已打开代客下单')">
+          <span aria-hidden="true">＋</span>代客下单
+        </button>
+      </div>
       <ScanRedeemSheet :appointment="scanFor" @close="scanFor = null" @confirm="confirmRedeem" />
       <ConfirmDialog
         :open="!!slotConfirm"
@@ -234,7 +241,12 @@ function saveRest() {
 .rest, i.rest { color: #9aa1ad; background: #f1f3f6; }
 .empty { margin: 0; padding: 30px 0; text-align: center; }
 .toolbar { padding: 4px 2px 0; }
-.add { padding: 6px 12px; font-weight: 700; color: var(--c-primary-deep); background: var(--c-primary-soft); border-radius: 999px; }
+.pad { padding-bottom: 72px; }
+.fab { position: absolute; right: 16px; bottom: 112px; z-index: 20; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.fab-btn { display: flex; align-items: center; gap: 6px; padding: 10px 16px; font-size: 13px; font-weight: 700; color: var(--c-ink); background: #fff; border-radius: 999px; box-shadow: 0 6px 18px rgba(30, 42, 66, 0.16); }
+.fab-btn span { font-size: 14px; color: var(--c-primary); }
+.fab-btn.primary { color: #fff; background: linear-gradient(135deg, #ff9b3d, var(--c-primary)); box-shadow: 0 8px 20px rgba(255, 128, 24, 0.35); }
+.fab-btn.primary span { color: #fff; }
 .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; padding: 6px 12px; font-size: 12px; color: #6b7383; background: #fff; border-radius: 999px; }

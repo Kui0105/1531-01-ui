@@ -86,6 +86,7 @@ export const pageGroups = [
     pages: [
       page('工作台', 'managerWorkbench', () => import('./pages/ManagerWorkbenchPage.vue')),
       page('排班', 'managerSchedule', () => import('./pages/ManagerSchedulePage.vue')),
+      page('出勤列表', 'managerAttendance', () => import('./pages/ManagerAttendancePage.vue')),
       page('客户', 'managerCustomers', () => import('./pages/ManagerCustomersPage.vue')),
       page('消息', 'managerMessages', () => import('./pages/ManagerMessagesPage.vue')),
       page('优惠券发放', 'managerCoupons', () => import('./pages/ManagerCouponsPage.vue')),

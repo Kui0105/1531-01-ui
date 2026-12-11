@@ -120,8 +120,8 @@ function logout() {
 </template>
 
 <style scoped>
-.bk-list { display: flex; flex-direction: column; gap: 16px; margin-top: 14px; }
-.bk-list > :deep(.bk + .bk) { padding-top: 16px; box-shadow: inset 0 1px 0 var(--c-line); }
+.bk-list { display: flex; flex-direction: column; gap: 22px; margin-top: 14px; }
+.bk-list :deep(.acts) { padding-top: 0; box-shadow: none; }
 .me { display: flex; align-items: center; gap: 12px; }
 .ava { width: 48px; height: 48px; object-fit: cover; object-position: center 15%; border-radius: 50%; background: var(--c-blue-soft); }
 .rk-ava { flex: none; width: 40px; height: 40px; object-fit: cover; object-position: center 15%; border-radius: 50%; background: #eef3fa; }
