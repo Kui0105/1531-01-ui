@@ -2,7 +2,7 @@
 import { actionLabel, recordLabel, statusTag } from '../useAppointmentFlow.js'
 
 defineProps({ a: { type: Object, required: true }, date: { type: String, default: '' } })
-const emit = defineEmits(['archive', 'start', 'record', 'scan'])
+const emit = defineEmits(['archive', 'start', 'record', 'scan', 'copy', 'upload'])
 </script>
 
 <template>
@@ -19,6 +19,10 @@ const emit = defineEmits(['archive', 'start', 'record', 'scan'])
       <template v-if="a.status === '待服务'">
         <button class="btn btn-line btn-sm" @click="emit('archive', a)">查看档案</button>
         <button class="btn btn-ghost btn-sm" @click="emit('start', a)">{{ actionLabel(a) }}</button>
+      </template>
+      <template v-else-if="a.status === '服务中' && a.isNutrition">
+        <button class="btn btn-line btn-sm" @click="emit('copy', a)">复制链接</button>
+        <button class="btn btn-ghost btn-sm" @click="emit('upload', a)">上传评估报告</button>
       </template>
       <button v-else-if="a.status === '服务中'" class="btn btn-ghost btn-sm" @click="emit('record', a)">{{ recordLabel(a) }}</button>
       <button v-if="!a.redeemed" class="btn btn-primary btn-sm" @click="emit('scan', a)">核销订单</button>

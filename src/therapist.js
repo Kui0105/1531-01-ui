@@ -69,6 +69,23 @@ export const appointments = reactive([
   appt({ id: 'SO2026111501', d: 15, time: '16:00', name: '王女士', customerId: 'C003', svc: '颈肩腰放松疗程', dur: '50 分钟', img: '/assets/service-back.png', total: 10, used: 6 }),
 ])
 
+export const iiStores = ['静安运动康复中心', '徐汇运动康复中心', '浦东运动康复中心']
+
+export const iiAppointments = reactive([
+  appt({ id: 'SO2026110300', d: 10, time: '09:00', name: '陈先生', customerId: 'C004', svc: '体重管理', dur: '45 分钟', img: '/assets/service-back.png', total: 4, used: 2, status: '已完成', redeemed: true }),
+  appt({ id: 'SO2026110301', d: 10, time: '09:30', name: '赵同学', customerId: 'C001', svc: '青少年儿童营养评估', dur: '45 分钟', img: '/assets/service-nutrition.png', total: 1, used: 0, status: '服务中', isNutrition: true }),
+  appt({ id: 'SO2026110302', d: 10, time: '11:00', name: '刘女士', customerId: 'C003', svc: '体态纠正', dur: '50 分钟', img: '/assets/service-back.png', total: 10, used: 9, status: '服务中', needSummary: true }),
+  appt({ id: 'SO2026110303', d: 10, time: '14:00', name: '李先生', customerId: 'C002', svc: '成人运动脑科学评估', dur: '60 分钟', img: '/assets/service-brain.png', total: 1, used: 0, status: '服务中' }),
+  appt({ id: 'SO2026110304', d: 10, time: '16:00', name: '王女士', customerId: 'C003', svc: '睡眠压力管理', dur: '50 分钟', img: '/assets/service-back.png', total: 6, used: 2 }),
+  appt({ id: 'SO2026110305', d: 10, time: '17:30', name: '张女士', customerId: 'C001', svc: '运动表现提升', dur: '60 分钟', img: '/assets/service-knee.png', total: 8, used: 3 }),
+  appt({ id: 'SO2026110401', d: 11, time: '10:00', name: '张女士', customerId: 'C001', svc: '肌骨关节养护', dur: '50 分钟', img: '/assets/service-knee.png', total: 6, used: 1 }),
+  appt({ id: 'SO2026110402', d: 12, time: '15:00', name: '李先生', customerId: 'C002', svc: '专注力提升', dur: '45 分钟', img: '/assets/service-brain.png', total: 5, used: 0 }),
+])
+
+const shiftDefault = (d) => (d >= 7 && d <= 20 ? iiStores[Math.floor((d - 7) / 2) % iiStores.length] : '未安排')
+export const iiShifts = reactive({})
+export const iiShiftOf = (d) => iiShifts[d] ?? shiftDefault(d)
+
 export const findCustomer = (id) => customers.find((c) => c.id === id)
 export function findOrder(orderId) {
   for (const c of customers) {

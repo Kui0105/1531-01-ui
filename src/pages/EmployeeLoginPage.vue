@@ -54,10 +54,6 @@ function confirm() {
         </span>
       </section>
 
-      <section class="card card-pad roles" aria-label="可识别的员工身份">
-        <span v-for="r in ['康复师', '普通店长', '技术型店长', '康复师Ⅱ']" :key="r" class="role-chip">{{ r }}</span>
-      </section>
-
       <div class="actions">
         <label class="agree t-12">
           <button class="check" :class="{ on: agreed }" role="checkbox" :aria-checked="agreed" aria-label="同意协议" @click="agreed = !agreed">
@@ -81,7 +77,7 @@ function confirm() {
       </BottomSheet>
 
       <BottomSheet :open="chooserOpen" title="选择微信手机号" @close="chooserOpen = false">
-        <p class="t-12 muted">“乐凡乐享”申请获取你的手机号，请选择用于登录的号码</p>
+        <p class="t-12 muted">“了凡乐享”申请获取你的手机号，请选择用于登录的号码</p>
         <div class="phones" role="radiogroup" aria-label="微信绑定手机号">
           <button
             v-for="p in employeePhones"

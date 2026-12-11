@@ -78,11 +78,6 @@ function next() {
           </span>
         </button>
       </div>
-
-      <p class="tip t-12 muted">
-        <Icon name="info" :size="14" />
-        身份可在「我的 - 设置」中随时切换
-      </p>
     </div>
 
     <template #footer>

@@ -2,52 +2,71 @@
 import { computed, inject, ref } from 'vue'
 import AppScreen from '../components/AppScreen.vue'
 import Icon from '../components/Icon.vue'
-import BottomSheet from '../components/BottomSheet.vue'
-import ConfirmDialog from '../components/ConfirmDialog.vue'
 import AppointmentCard from '../components/AppointmentCard.vue'
-import ScanRedeemSheet from '../components/ScanRedeemSheet.vue'
+import AppointmentFlowOverlays from '../components/AppointmentFlowOverlays.vue'
 import { currentTherapist, logoutEmployee } from '../employee.js'
-import { appointments } from '../therapist.js'
+import { appointments, iiAppointments } from '../therapist.js'
 import { useAppointmentFlow } from '../useAppointmentFlow.js'
 
 const nav = inject('nav')
 const me = computed(() => currentTherapist())
 const isII = computed(() => me.value.kind === '康复师Ⅱ')
 
+const iiToday = computed(() => iiAppointments.filter((a) => a.d === 10))
 const stats = computed(() =>
   isII.value
-    ? [{ v: '6', l: '今日预约' }, { v: '1', l: '今日完成' }]
+    ? [{ v: String(iiToday.value.length), l: '今日预约' }, { v: String(iiToday.value.filter((a) => a.status === '已完成').length), l: '今日完成' }]
     : [{ v: '11', l: '今日预约' }, { v: '0', l: '今日完成' }, { v: '100/120', l: '服务人次/目标' }, { v: 'A', l: '上月绩效' }],
 )
-const baseTodos = [
+const baseTodos = ref([
   { t: '康复纪要待填写', n: 2 },
   { t: '康复小结待填写', n: 1 },
   { t: '评估资料待填写', n: 1 },
-]
-const todos = ref(isII.value ? [...baseTodos.map((t) => ({ ...t })), { t: '营养评估报告待上传', n: 1, view: true }] : baseTodos.map((t) => ({ ...t })))
-
-const iiBookings = ref([
-  { id: 'SO2026110301', name: '赵同学', customerId: 'C001', svc: '青少年儿童营养评估', dur: '45 分钟', time: '09:30', img: '/assets/service-nutrition.png', isEval: true, status: '待服务', redeemed: false, total: 1, used: 0 },
-  { id: 'SO2026110302', name: '刘女士', customerId: 'C003', svc: '颈肩腰放松疗程', dur: '50 分钟', time: '11:00', img: '/assets/service-back.png', isEval: false, status: '待服务', redeemed: false, total: 10, used: 4 },
 ])
-const bookings = computed(() => (isII.value ? iiBookings.value : appointments.filter((a) => a.d === 10)))
+const iiPending = computed(() => iiAppointments.filter((a) => a.status === '服务中'))
+const iiMatchers = {
+  note: (a) => !a.isEval && !a.isNutrition,
+  summary: (a) => !a.isEval && a.needSummary && !a.summaryDone,
+  assess: (a) => a.isEval && !a.isNutrition,
+  nutrition: (a) => a.isNutrition,
+}
+const iiTodos = computed(() => [
+  { t: '康复纪要待填写', k: 'note', btn: '填写' },
+  { t: '康复小结待填写', k: 'summary', btn: '填写' },
+  { t: '评估资料待填写', k: 'assess', btn: '填写' },
+  { t: '营养评估报告待上传', k: 'nutrition', btn: '查看' },
+].map((t) => ({ ...t, n: iiPending.value.filter(iiMatchers[t.k]).length })))
+const todos = computed(() => (isII.value ? iiTodos.value : baseTodos.value))
+
+const bookings = computed(() =>
+  isII.value ? iiToday.value.filter((a) => a.status !== '已完成').slice(0, 3) : appointments.filter((a) => a.d === 10),
+)
 const rank = [
   { n: 1, name: '林教练', lv: '首席康复师', store: '静安运动康复中心', v: 118, img: '/assets/coach-lin.png' },
   { n: 2, name: '赵教练', lv: '高级康复师', store: '静安运动康复中心', v: 106, img: '/assets/coach-zhao.png' },
   { n: 3, name: '陈教练', lv: '高级康复师', store: '徐汇运动康复中心', v: 94, img: '/assets/coach-chen.png' },
 ]
 
-function fill(t) {
-  if (t.view) return nav.toast('已打开营养评估报告上传')
-  if (t.n > 0) t.n--
-  nav.toast(`已打开${t.t.replace('待填写', '')}表单`)
-}
-const { dialog, scanFor, noteFor, note, askStart, confirmDialog, openScan, confirmRedeem, fillRecord, submitNote } = useAppointmentFlow(nav, {
+const flow = useAppointmentFlow(nav, {
   onNoteSubmitted: () => {
-    const todo = todos.value.find((t) => t.t === '康复纪要待填写')
+    if (isII.value) return
+    const todo = baseTodos.value.find((t) => t.t === '康复纪要待填写')
     if (todo && todo.n > 0) todo.n--
   },
 })
+const { askStart, openScan, fillRecord, fillSummary, copyLink, openUpload } = flow
+function fill(t) {
+  if (!isII.value) {
+    if (t.n > 0) t.n--
+    return nav.toast(`已打开${t.t.replace('待填写', '')}表单`)
+  }
+  const a = iiPending.value.find(iiMatchers[t.k])
+  if (!a) return nav.toast('当前没有对应待办')
+  if (t.k === 'note') return fillRecord(a)
+  if (t.k === 'summary') return fillSummary(a)
+  if (t.k === 'assess') return nav.go('assessmentForm', { order: a.id })
+  openUpload(a)
+}
 const openArchive = (b) => nav.go('therapistCustomerOrders', { id: b.customerId })
 function logout() {
   logoutEmployee()
@@ -89,7 +108,8 @@ function logout() {
         <div v-for="t in todos" :key="t.t" class="row todo">
           <span class="ti"><Icon name="file" :size="16" /></span>
           <span class="grow"><b class="t-14">{{ t.t }}</b><span class="t-12 muted block">{{ t.n }} 项待处理</span></span>
-          <button class="btn btn-ghost btn-sm" :disabled="!t.n" @click="fill(t)">{{ !t.n ? '已完成' : t.view ? '查看' : '填写' }}</button>
+          <button v-if="isII" class="btn btn-ghost btn-sm" @click="fill(t)">{{ t.btn }}</button>
+          <button v-else class="btn btn-ghost btn-sm" :disabled="!t.n" @click="fill(t)">{{ !t.n ? '已完成' : '填写' }}</button>
         </div>
       </section>
 
@@ -105,7 +125,10 @@ function logout() {
           @start="askStart"
           @record="fillRecord"
           @scan="openScan"
+          @copy="copyLink"
+          @upload="openUpload"
         />
+        <p v-if="!bookings.length" class="t-13 muted empty">今日暂无待处理预约</p>
       </section>
 
       <template v-if="!isII">
@@ -122,27 +145,7 @@ function logout() {
     </div>
 
     <template #overlay>
-      <ConfirmDialog
-        :open="!!dialog"
-        :title="dialog?.title"
-        :message="dialog?.message"
-        :confirm-text="dialog?.confirmText"
-        @cancel="dialog = null"
-        @confirm="confirmDialog"
-      />
-      <ScanRedeemSheet :appointment="scanFor" @close="scanFor = null" @confirm="confirmRedeem" />
-      <BottomSheet :open="!!noteFor" title="填写康复纪要" @close="noteFor = null">
-        <p v-if="noteFor" class="t-12 muted">{{ noteFor.name }} · {{ noteFor.svc }} · {{ noteFor.dur }}</p>
-        <label class="field">
-          <span class="t-13"><b>本次康复内容</b> <span class="t-orange">*</span></span>
-          <textarea v-model="note.content" rows="3" maxlength="300" placeholder="记录本次手法、训练动作与客户反馈"></textarea>
-        </label>
-        <label class="field">
-          <span class="t-13"><b>居家训练建议</b></span>
-          <textarea v-model="note.advice" rows="2" maxlength="200" placeholder="选填，同步至客户康复档案"></textarea>
-        </label>
-        <button class="btn btn-primary btn-block" @click="submitNote">提交康复纪要</button>
-      </BottomSheet>
+      <AppointmentFlowOverlays :flow="flow" :toast="nav.toast" />
     </template>
   </AppScreen>
 </template>
@@ -171,4 +174,5 @@ function logout() {
 .field textarea:focus { outline: 2px solid var(--c-primary-soft); }
 .peer svg { color: #b0b6c0; }
 button:disabled { opacity: 0.5; }
+.empty { margin: 0; padding: 20px 0 4px; text-align: center; }
 </style>
