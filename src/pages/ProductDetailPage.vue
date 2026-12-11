@@ -24,9 +24,11 @@ function setQty(v) {
     <div class="body pad stack">
       <section class="card card-pad basic">
         <h1>{{ p.name }}</h1>
-        <span class="price big"><small>¥</small>{{ p.price }}<span class="price-del">¥{{ p.old }}</span></span>
-        <p class="t-13 muted">会员价 · 已售 {{ p.sold }} · 库存充足</p>
-        <div class="between line">
+        <div class="between price-row">
+          <span class="price big"><small>¥</small>{{ p.price }}<span class="price-del">¥{{ p.old }}</span></span>
+          <span class="t-13 muted">已售 {{ p.sold }}</span>
+        </div>
+        <div class="between line no-line">
           <span class="t-14">规格</span>
           <button class="chip on-blue" aria-pressed="true">{{ spec }}</button>
         </div>
@@ -76,6 +78,8 @@ function setQty(v) {
 .basic p { margin: 0; }
 .price.big { font-size: 26px; }
 .line { padding-top: 10px; border-top: 1px solid #f0f2f5; }
+.line.no-line { border-top: 0; }
+.price-row { align-items: baseline; }
 .stepper { display: flex; align-items: center; gap: 4px; padding: 3px; background: #f2f4f7; border-radius: 999px; }
 .stepper button { display: grid; place-items: center; width: 28px; height: 28px; background: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(27, 34, 48, 0.1); }
 .stepper button:disabled { opacity: 0.4; }
