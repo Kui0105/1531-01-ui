@@ -10,7 +10,7 @@ const props = defineProps({ order: { type: Object, required: true } })
 const nav = inject('nav')
 const { pendingCancel, pendingReceive, run, confirmCancel, confirmReceive, cancelMessage } = useOrderActions(nav)
 
-const active = computed(() => ['待评估', '待服务', '服务中'].includes(o.value.status))
+const active = computed(() => ['待评估', '待服务', '服务中', '已完成'].includes(o.value.status))
 const isService = computed(() => o.value.type === '服务订单')
 const isAssess = computed(() => o.value.type === '评估订单')
 const records = computed(() => [...(o.value.redemptions || [])].reverse())
@@ -110,8 +110,8 @@ const latestTrack = computed(() => logisticsOf(o.value).tracks[0])
       </template>
 
       <section v-if="isAssess && active" class="card cells">
-        <h3 class="sec-t cell-head">核销信息</h3>
-        <div class="cell"><span class="cell-label">核销状态</span><span class="cell-value" :class="{ ok: o.redeemed }">{{ o.redeemed ? '已核销' : '未核销' }}</span></div>
+        <h3 class="sec-t cell-head">{{ o.redeemed ? '核销记录' : '核销信息' }}</h3>
+        <div class="cell"><span class="cell-label">核销状态</span><span class="cell-value" :class="{ ok: o.redeemed }">{{ o.redeemed ? '已核销' : '待核销' }}</span></div>
         <div class="cell"><span class="cell-label">核销时间</span><span class="cell-value num">{{ o.redeemed?.time || '—' }}</span></div>
         <template v-if="o.redeemed">
           <div class="cell"><span class="cell-label">评估门店</span><span class="cell-value">{{ o.redeemed.store }}</span></div>

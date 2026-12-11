@@ -37,8 +37,8 @@ export const remainingUses = (o) => Math.max(0, totalUses(o) - (o.redemptions ||
 export const orders = reactive([
   { no: 'EV2026110401', type: '评估订单', status: '待付款', name: '运动损伤精准评估', desc: '60 分钟 · 评估服务', price: 398, date: '2026-11-04', left: '14:19', sid: 2, img: '/assets/service-injury.png' },
   { no: 'EV2026110402', type: '评估订单', status: '待评估', name: '青少年运动脑科学评估', desc: '90 分钟 · 评估服务', price: 598, date: '2026-11-03', sid: 1, img: '/assets/service-brain.png', expiry: '2027-02-28' },
-  { no: 'EV2026110403', type: '评估订单', status: '服务中', name: '青少年儿童营养评估', desc: '45 分钟 · 评估服务', price: 298, date: '2026-11-02', sid: 3, img: '/assets/service-nutrition.png', expiry: '2027-02-28', redeemed: { time: '2026-11-02 15:20', store: '静安运动康复中心', coach: '陈教练' } },
-  { no: 'EV2026110404', type: '评估订单', status: '已完成', name: '运动损伤精准评估', desc: '60 分钟 · 评估服务', price: 398, date: '2026-10-29', sid: 2, img: '/assets/service-injury.png' },
+  { no: 'EV2026110403', type: '评估订单', status: '服务中', name: '青少年儿童营养评估', desc: '45 分钟 · 评估服务', price: 298, date: '2026-11-02', sid: 3, img: '/assets/service-nutrition.png', expiry: '2027-02-28' },
+  { no: 'EV2026110404', type: '评估订单', status: '已完成', name: '运动损伤精准评估', desc: '60 分钟 · 评估服务', price: 398, date: '2026-10-29', sid: 2, img: '/assets/service-injury.png', expiry: '2027-01-29', redeemed: { time: '2026-10-30 15:20', store: '静安运动康复中心', coach: '陈教练' } },
   { no: 'EV2026110406', type: '评估订单', status: '已取消', name: '青少年儿童营养评估', desc: '45 分钟 · 评估服务', price: 298, date: '2026-10-25', sid: 3, img: '/assets/service-nutrition.png' },
   { no: 'SV2026110401', type: '服务订单', status: '待付款', name: '颈肩腰放松疗程', desc: '45 分钟 · 到店康复', price: 268, date: '2026-11-04', left: '14:19', sid: 5, img: '/assets/service-back.png' },
   { no: 'SV2026110402', type: '服务订单', status: '待服务', name: '筋膜放松体验卡', desc: '3 次卡 · 待服务', price: 699, date: '2026-11-03', sid: 5, img: '/assets/service-back.png', quantity: 3, redemptions: [], expiry: '2027-02-28' },
@@ -46,7 +46,10 @@ export const orders = reactive([
     { time: '2026-11-02 14:50', store: '静安运动康复中心', coach: '林教练' },
     { time: '2026-11-09 10:30', store: '徐汇运动康复中心', coach: '赵教练' },
   ] },
-  { no: 'SV2026110404', type: '服务订单', status: '已完成', name: '膝关节运动康复', desc: '50 分钟 · 林教练', price: 328, date: '2026-10-29', sid: 4, img: '/assets/service-knee.png' },
+  { no: 'SV2026110404', type: '服务订单', status: '已完成', name: '膝关节运动康复', desc: '50 分钟 · 购买 2 份', price: 656, date: '2026-10-29', sid: 4, img: '/assets/service-knee.png', quantity: 2, expiry: '2027-01-29', redemptions: [
+    { time: '2026-10-30 10:00', store: '静安运动康复中心', coach: '林教练' },
+    { time: '2026-11-06 16:30', store: '静安运动康复中心', coach: '林教练' },
+  ] },
   { no: 'SV2026110405', type: '服务订单', status: '售后中', name: '颈肩腰放松疗程', desc: '45 分钟 · 售后处理中', price: 268, date: '2026-10-27', sid: 5, img: '/assets/service-back.png' },
   { no: 'SV2026110406', type: '服务订单', status: '已取消', name: '膝关节运动康复', desc: '50 分钟 · 到店康复', price: 328, date: '2026-10-25', sid: 4, img: '/assets/service-knee.png' },
   { no: 'GD2026110401', type: '商品订单', status: '待付款', name: '运动恢复筋膜球', desc: '标准款 × 1', price: 59, date: '2026-11-04', left: '28:40', pid: 5, img: '/assets/product-ball.png' },
