@@ -2,7 +2,9 @@
 import { computed, inject, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AppScreen from '../components/AppScreen.vue'
-import { orders, orderTypes, paidStatus, statusesByType } from '../orders.js'
+import ConfirmDialog from '../components/ConfirmDialog.vue'
+import { orders, orderTypes, statusesByType } from '../orders.js'
+import { orderActions, useOrderActions } from '../orderActions.js'
 
 const nav = inject('nav')
 const route = useRoute()
@@ -26,35 +28,8 @@ const tone = {
   已完成: 'muted',
   已取消: 'muted',
 }
-const isAssess = (o) => o.type === '评估订单'
-const isGoods = (o) => o.type === '商品订单'
-const kind = (o) => (isAssess(o) ? 'assess' : 'service')
-
-function open(o) {
-  if (isGoods(o)) return nav.go('productDetail', { id: o.pid })
-  nav.go('orderDetail', { id: o.sid, no: o.no, kind: kind(o) })
-}
-const book = (o) => nav.go('booking', { id: o.sid, no: o.no, kind: kind(o) })
-const startNow = (o) => nav.go('booking', { id: o.sid, no: o.no, kind: kind(o), mode: 'now' })
-const rebuy = (o) => (isGoods(o) ? nav.go('productDetail', { id: o.pid }) : nav.go('serviceDetail', { id: o.sid }))
-
-function cancel(o) {
-  o.status = '已取消'
-  o.left = ''
-  nav.toast('订单已取消')
-}
-function pay(o) {
-  o.status = paidStatus[o.type]
-  o.left = ''
-  nav.toast('支付成功')
-}
-function confirmReceived(o) {
-  o.status = '已完成'
-  nav.toast('已确认收货')
-}
-function logistics(o) {
-  nav.toast(o.status === '待发货' ? '商家正在备货，暂无物流信息' : '顺丰速运 SF1428 · 运输中')
-}
+const { pendingCancel, run, confirmCancel, cancelMessage, kind } = useOrderActions(nav)
+const open = (o) => nav.go('orderDetail', { no: o.no, id: o.sid, kind: kind(o) })
 </script>
 
 <template>
@@ -86,39 +61,23 @@ function logistics(o) {
             <template v-if="o.left"> · 剩余 <span class="t-orange num">{{ o.left }}</span></template>
           </p>
           <div class="acts">
-            <template v-if="o.status === '待付款'">
-              <button class="btn btn-line btn-sm" @click="cancel(o)">取消订单</button>
-              <button class="btn btn-primary btn-sm" @click="pay(o)">立即支付</button>
-            </template>
-            <template v-else-if="o.status === '待评估' || o.status === '待服务'">
-              <button class="btn btn-ghost btn-sm" @click="book(o)">{{ isAssess(o) ? '预约评估' : '预约服务' }}</button>
-              <button class="btn btn-primary btn-sm" @click="startNow(o)">{{ isAssess(o) ? '立即评估' : '立即服务' }}</button>
-            </template>
-            <template v-else-if="o.status === '待发货' || o.status === '待收货'">
-              <button class="btn btn-line btn-sm" @click="logistics(o)">查看物流</button>
-              <button v-if="o.status === '待收货'" class="btn btn-primary btn-sm" @click="confirmReceived(o)">确认收货</button>
-            </template>
-            <template v-else-if="o.status === '服务中' && !isAssess(o)">
-              <button class="btn btn-line btn-sm" @click="nav.go('myBookings')">查看预约</button>
-              <button class="btn btn-ghost btn-sm" @click="nav.go('rehabRecord')">查看档案</button>
-            </template>
-            <template v-else-if="o.status === '已完成'">
-              <template v-if="isGoods(o)">
-                <button class="btn btn-line btn-sm" @click="nav.go('afterSale', { no: o.no })">申请售后</button>
-                <button class="btn btn-ghost btn-sm" @click="rebuy(o)">再次购买</button>
-              </template>
-              <template v-else>
-                <button v-if="!isAssess(o)" class="btn btn-line btn-sm" @click="nav.go('rehabRecord')">查看档案</button>
-                <button class="btn btn-ghost btn-sm" @click="nav.go('reviewForm', { name: o.name })">评价服务</button>
-              </template>
-            </template>
-            <button v-else-if="o.status === '售后中'" class="btn btn-line btn-sm" @click="nav.go('afterSaleDetail', { no: o.no })">售后详情</button>
-            <button v-else-if="o.status === '已取消'" class="btn btn-line btn-sm" @click="rebuy(o)">再次购买</button>
+            <button v-for="a in orderActions(o)" :key="a.key" class="btn btn-sm" :class="'btn-' + a.style" @click="run(o, a.key)">{{ a.label }}</button>
           </div>
         </div>
       </article>
       <p v-if="!list.length" class="empty t-13 muted">当前状态暂无订单</p>
     </div>
+
+    <ConfirmDialog
+      :open="!!pendingCancel"
+      title="确认取消订单？"
+      :message="cancelMessage(pendingCancel)"
+      confirm-text="确认取消"
+      cancel-text="再想想"
+      danger
+      @confirm="confirmCancel"
+      @cancel="pendingCancel = null"
+    />
   </AppScreen>
 </template>
 
@@ -130,7 +89,8 @@ function logistics(o) {
 .cover { flex: none; width: 72px; height: 72px; border-radius: 14px; }
 .info { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 .info b { max-width: 100%; }
-.foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; box-shadow: inset 0 1px 0 var(--c-line); }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; box-shadow: inset 0 1px 0 var(--c-line); }
+.acts { margin-left: auto; }
 .sum { margin: 0; white-space: nowrap; }
 .sum b { color: var(--c-ink); }
 .acts { display: flex; justify-content: flex-end; gap: 8px; }

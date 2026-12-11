@@ -10,6 +10,27 @@ export const statusesByType = {
 
 export const paidStatus = { 评估订单: '待评估', 服务订单: '待服务', 商品订单: '待发货' }
 
+export function logisticsOf(o) {
+  const d = o.date
+  const base = [
+    { time: `${d} 10:25`, title: '商品正在打包', content: '商家已完成订单拣货，正在为商品打包。' },
+    { time: `${d} 09:40`, title: '商家已接单', content: '订单已支付成功，等待商家安排发货。' },
+  ]
+  if (o.status === '待发货') return { carrier: '商家配送', stage: '待揽收', trackingNo: '待商家发货后生成', tracks: base }
+  const shipped = [
+    { time: `${d} 18:20`, title: '运输中', content: '快件已到达【上海静安集散中心】，正在派往下一站。' },
+    { time: `${d} 14:05`, title: '已揽收', content: '顺丰速运快递员已揽收，物流单号已生成。' },
+    ...base,
+  ]
+  if (o.status === '待收货') return { carrier: '顺丰速运', stage: '运输中', trackingNo: 'SF1428 0963 2210', tracks: shipped }
+  return {
+    carrier: '顺丰速运',
+    stage: '已签收',
+    trackingNo: 'SF1428 0963 2210',
+    tracks: [{ time: `${d} 次日 11:32`, title: '已签收', content: '快件已由本人签收，感谢使用顺丰速运。' }, ...shipped],
+  }
+}
+
 export const orders = reactive([
   { no: 'EV2026110401', type: '评估订单', status: '待付款', name: '运动损伤精准评估', desc: '60 分钟 · 评估服务', price: 398, date: '2026-11-04', left: '14:19', sid: 2, img: '/assets/service-injury.png' },
   { no: 'EV2026110402', type: '评估订单', status: '待评估', name: '青少年运动脑科学评估', desc: '90 分钟 · 评估服务', price: 598, date: '2026-11-03', sid: 1, img: '/assets/service-brain.png' },

@@ -3,7 +3,9 @@ import { computed, inject } from 'vue'
 import { useRoute } from 'vue-router'
 import AppScreen from '../components/AppScreen.vue'
 import Icon from '../components/Icon.vue'
+import OrderRecordDetail from '../components/OrderRecordDetail.vue'
 import { services } from '../data.js'
+import { orders } from '../orders.js'
 
 const nav = inject('nav')
 const route = useRoute()
@@ -25,10 +27,12 @@ const stepOn = fresh ? 1 : 2
 const kind = assess ? 'assess' : 'service'
 const book = () => nav.go('booking', { id: s.value.id, no, kind })
 const startNow = () => nav.go('booking', { id: s.value.id, no, kind, mode: 'now' })
+const record = computed(() => orders.find((x) => x.no === route.query.no))
 </script>
 
 <template>
-  <AppScreen title="订单详情">
+  <OrderRecordDetail v-if="record" :order="record" />
+  <AppScreen v-else title="订单详情">
     <template #footer>
       <button class="btn btn-line" @click="nav.go('afterSale', { no })">售后</button>
       <button class="btn btn-ghost grow" @click="book">{{ assess ? '预约评估' : '预约服务' }}</button>

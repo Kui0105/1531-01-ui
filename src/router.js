@@ -32,6 +32,7 @@ export const pageGroups = [
       page('服务订单提交', 'serviceCheckout', () => import('./pages/ServiceCheckoutPage.vue')),
       page('我的订单', 'orders', () => import('./pages/OrdersPage.vue')),
       page('订单详情', 'orderDetail', () => import('./pages/OrderDetailPage.vue')),
+      page('物流详情', 'logisticsDetail', () => import('./pages/LogisticsDetailPage.vue')),
       page('售后/退款', 'afterSaleOrders', () => import('./pages/AfterSaleOrdersPage.vue')),
       page('售后详情', 'afterSaleDetail', () => import('./pages/AfterSaleDetailPage.vue')),
       page('申请售后', 'afterSale', () => import('./pages/AfterSalePage.vue')),
