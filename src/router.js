@@ -106,7 +106,21 @@ const routes = [
   ...allPages.map((p) => ({ path: p.path, name: p.key, component: p.component, meta: { title: p.label } })),
 ]
 
-export default createRouter({
+const router = createRouter({
   history: createWebHistory(),
   routes,
 })
+
+// A dev hot-reload or redeploy can invalidate a lazily imported page; reload once to fetch the fresh module.
+const RELOAD_KEY = 'lflx_chunk_reload'
+router.onError((error, to) => {
+  const isChunkError = /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(error?.message || '')
+  if (!isChunkError) return
+  const target = to?.fullPath || location.pathname
+  if (sessionStorage.getItem(RELOAD_KEY) === target) return
+  sessionStorage.setItem(RELOAD_KEY, target)
+  location.assign(target)
+})
+router.afterEach(() => sessionStorage.removeItem(RELOAD_KEY))
+
+export default router
