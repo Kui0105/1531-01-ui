@@ -1,6 +1,6 @@
 {
   "name": "lefan-lexiang-app",
-  "version": "0.9.6",
+  "version": "0.9.7",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.3.4",

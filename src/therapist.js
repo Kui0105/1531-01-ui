@@ -1,0 +1,69 @@
+import { reactive } from 'vue'
+
+export const peers = reactive([
+  { id: 'PE001', name: '赵教练', title: '高级康复师', avatar: '/assets/coach-zhao.png', status: '待评价', score: 0, comment: '' },
+  { id: 'PE002', name: '陈教练', title: '运动康复师', avatar: '/assets/coach-chen.png', status: '待评价', score: 0, comment: '' },
+  { id: 'PE003', name: '前台小周', title: '门店前台', avatar: '/assets/coach-lin.png', status: '已评价', score: 8.5, comment: '沟通及时，服务交接清晰。' },
+])
+
+export const PEER_MAX = 10
+
+const store = '静安运动康复中心'
+
+export const customers = [
+  {
+    id: 'C001', name: '张女士', type: '复购', info: '小张 · 女 · 138****5678', phone: '138****5678',
+    orders: [
+      { id: 'SO202610280012', name: '膝关节运动康复', img: '/assets/service-knee.png', total: 10, used: 3, expiry: '2027-04-28',
+        records: [
+          { store, coach: '林教练', service: '膝关节运动康复 · 第 3 次', time: '2026-11-25 10:00' },
+          { store, coach: '林教练', service: '膝关节运动康复 · 第 2 次', time: '2026-10-28 10:00' },
+          { store, coach: '赵教练', service: '膝关节运动康复 · 第 1 次', time: '2026-10-21 14:00' },
+        ] },
+      { id: 'SO202610200031', name: '运动损伤评估', img: '/assets/service-injury.png', total: 1, used: 1, expiry: '2027-01-20',
+        records: [{ store, coach: '林教练', service: '运动损伤评估', time: '2026-10-20 16:10' }] },
+      { id: 'SO202609150008', name: '颈肩腰放松疗程', img: '/assets/service-back.png', total: 5, used: 5, expiry: '2026-12-15',
+        records: [{ store, coach: '陈教练', service: '颈肩腰放松疗程 · 第 5 次', time: '2026-11-10 19:00' }] },
+      { id: 'SO202611020017', name: '运动营养评估', img: '/assets/service-nutrition.png', total: 1, used: 0, expiry: '2027-05-02', records: [] },
+    ],
+  },
+  {
+    id: 'C002', name: '李先生', type: '新客', info: 'Leo · 男 · 139****6789', phone: '139****6789',
+    orders: [
+      { id: 'SO202612010005', name: '运动损伤评估', img: '/assets/service-injury.png', total: 2, used: 0, expiry: '2027-06-01', records: [] },
+      { id: 'SO202612010006', name: '膝关节运动康复', img: '/assets/service-knee.png', total: 8, used: 1, expiry: '2027-06-01',
+        records: [{ store, coach: '林教练', service: '膝关节运动康复 · 第 1 次', time: '2026-12-03 15:30' }] },
+      { id: 'SO202612010007', name: '颈肩腰放松疗程', img: '/assets/service-back.png', total: 5, used: 0, expiry: '2027-06-01', records: [] },
+      { id: 'SO202612010008', name: '运动营养评估', img: '/assets/service-nutrition.png', total: 1, used: 0, expiry: '2027-06-01', records: [] },
+      { id: 'SO202612010009', name: '青少年运动脑科学评估', img: '/assets/service-brain.png', total: 1, used: 0, expiry: '2027-06-01', records: [] },
+    ],
+  },
+  {
+    id: 'C003', name: '王女士', type: '沉睡', info: '王女士 · 女 · 136****7890', phone: '136****7890',
+    orders: [
+      { id: 'SO202605120021', name: '颈肩腰放松疗程', img: '/assets/service-back.png', total: 10, used: 6, expiry: '2026-12-31',
+        records: [{ store, coach: '林教练', service: '颈肩腰放松疗程 · 第 6 次', time: '2026-08-02 18:00' }] },
+      { id: 'SO202605120022', name: '运动损伤评估', img: '/assets/service-injury.png', total: 1, used: 1, expiry: '2026-11-12',
+        records: [{ store, coach: '赵教练', service: '运动损伤评估', time: '2026-05-12 11:00' }] },
+    ],
+  },
+  {
+    id: 'C004', name: '陈先生', type: '复购', info: '阿陈 · 男 · 137****8901', phone: '137****8901',
+    orders: [
+      { id: 'SO202611180040', name: '膝关节运动康复', img: '/assets/service-knee.png', total: 6, used: 2, expiry: '2027-05-18',
+        records: [
+          { store, coach: '林教练', service: '膝关节运动康复 · 第 2 次', time: '2026-12-06 09:30' },
+          { store, coach: '林教练', service: '膝关节运动康复 · 第 1 次', time: '2026-11-29 09:30' },
+        ] },
+    ],
+  },
+]
+
+export const findCustomer = (id) => customers.find((c) => c.id === id)
+export function findOrder(orderId) {
+  for (const c of customers) {
+    const o = c.orders.find((x) => x.id === orderId)
+    if (o) return { customer: c, order: o }
+  }
+  return null
+}

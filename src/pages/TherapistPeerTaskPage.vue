@@ -1,62 +1,43 @@
 <script setup>
-import { inject, ref } from 'vue'
+import { computed, inject } from 'vue'
 import AppScreen from '../components/AppScreen.vue'
+import { peers } from '../therapist.js'
 
 const nav = inject('nav')
-const people = ref([
-  { name: '赵教练', role: '高级康复师', done: false },
-  { name: '陈教练', role: '运动康复师', done: false },
-  { name: '前台小周', role: '门店前台', done: true },
-])
-const current = ref(null)
-const score = ref(0)
-
-function open(p) {
-  if (p.done) return nav.toast('已完成评价')
-  current.value = p
-  score.value = 0
-}
-function submit() {
-  if (!score.value) return nav.toast('请选择协作评分')
-  current.value.done = true
-  nav.toast(`已提交对${current.value.name}的评价`)
-  current.value = null
-}
+const doneCount = computed(() => peers.filter((p) => p.status === '已评价').length)
 </script>
 
 <template>
   <AppScreen title="门店协作互评">
-    <template #overlay>
-      <div v-if="current" class="mask" @click.self="current = null">
-        <div class="sheet" role="dialog" :aria-label="`评价${current.name}`">
-          <b class="t-16">评价 {{ current.name }}</b>
-          <span class="t-12 muted">请从协作配合、专业支持、沟通效率综合评分</span>
-          <div class="stars" role="radiogroup" aria-label="协作评分">
-            <button v-for="n in 5" :key="n" role="radio" :aria-checked="score === n" class="st num" :class="{ on: n <= score }" @click="score = n">{{ n }}</button>
-          </div>
-          <button class="btn btn-primary btn-block" @click="submit">提交评价</button>
-        </div>
-      </div>
-    </template>
     <div class="pad stack">
-      <section class="card card-pad">
+      <section class="card card-pad head">
         <b class="t-16">2026 年 10 月门店协作互评</b>
-        <span class="t-12 muted block">评价周期 11月01日-11月10日 · 评价对象 {{ people.length }} 人</span>
+        <span class="t-12 muted block">评价周期 11月01日-11月10日 · 评价对象 {{ peers.length }} 人</span>
+        <div class="prog" aria-hidden="true"><i :style="{ width: `${(doneCount / peers.length) * 100}%` }"></i></div>
+        <span class="t-12 muted num">已完成 {{ doneCount }} / {{ peers.length }}</span>
       </section>
-      <button v-for="p in people" :key="p.name" class="card card-pad between per" @click="open(p)">
-        <span><b class="t-14">{{ p.name }}</b> <span class="t-12 muted">{{ p.role }}</span></span>
-        <span class="tag" :class="{ 'tag-gray': p.done }">{{ p.done ? '已评价' : '待评价' }}</span>
+      <button v-for="p in peers" :key="p.id" class="card card-pad per" @click="nav.go('therapistPeerReview', { id: p.id })">
+        <img class="cover" :src="p.avatar" :alt="p.name" />
+        <span class="grow info">
+          <b class="t-15">{{ p.name }}</b>
+          <span class="t-12 muted">{{ p.title }}</span>
+          <span v-if="p.status === '已评价'" class="t-12 num t-orange">互评 {{ p.score.toFixed(1) }} 分</span>
+        </span>
+        <span class="tag" :class="{ 'tag-gray': p.status === '已评价' }">{{ p.status }}</span>
+        <span class="chev muted" aria-hidden="true">›</span>
       </button>
     </div>
   </AppScreen>
 </template>
 
 <style scoped>
-.block { display: block; margin-top: 4px; }
-.per { width: 100%; text-align: left; }
-.mask { position: absolute; inset: 0; z-index: 40; display: flex; align-items: flex-end; background: rgba(15, 25, 40, 0.45); }
-.sheet { display: flex; flex-direction: column; gap: 12px; width: 100%; padding: 20px 16px 34px; background: #fff; border-radius: 22px 22px 0 0; }
-.stars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-.st { height: 40px; font-size: 15px; color: #6b7383; background: #f5f7fa; border-radius: 10px; }
-.st.on { font-weight: 700; color: #fff; background: var(--c-primary); }
+.head { display: flex; flex-direction: column; gap: 6px; }
+.block { display: block; }
+.prog { height: 6px; margin-top: 6px; overflow: hidden; background: #f1f3f6; border-radius: 3px; }
+.prog i { display: block; height: 100%; background: var(--c-primary); border-radius: 3px; transition: width 0.3s; }
+.per { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; transition: transform 0.15s; }
+.per:active { transform: scale(0.98); }
+.cover { flex: none; width: 56px; height: 56px; object-fit: cover; object-position: top; background: var(--c-blue-soft); border-radius: 14px; }
+.info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.chev { font-size: 18px; }
 </style>

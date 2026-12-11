@@ -22,8 +22,8 @@ const legend = [
   { k: 'free', t: '空闲' }, { k: 'busy', t: '忙碌' }, { k: 'used', t: '占用' }, { k: 'rest', t: '休息' },
 ]
 const label = Object.fromEntries(legend.map((l) => [l.k, l.t]))
-const occupied = ref({})
-const bookedMap = { '10:00': 'busy', '14:00': 'busy', '15:30': 'busy', '11:30': 'used' }
+const occupied = ref({ '10-11:30': true })
+const bookedMap = { '10:00': 'busy', '14:00': 'busy', '15:30': 'busy' }
 const slots = computed(() =>
   Array.from({ length: 24 }, (_, i) => {
     const t = `${String(9 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`
