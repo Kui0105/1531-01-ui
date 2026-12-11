@@ -11,7 +11,8 @@ const messages = reactive([
     d: '预约的膝关节运动康复将于11月05日 14:00 在静安运动康复中心开始。请提前10分钟到店，如需改约/取消请提前1小时在我的订单内进行处理。期待为您服务！',
   },
   {
-    id: 2, t: '服务到期提醒', icon: 'clock', tone: 'orange', unread: true, go: 'cards',
+    id: 2, t: '服务到期提醒', icon: 'clock', tone: 'orange', unread: true, go: 'orderDetail',
+    query: { id: 4, no: 'LF202611020018', kind: 'service' },
     d: '尊敬的张女士，您的膝关节运动康复将于2027年02月28日到期，当前剩余2次。为避免权益失效，请尽快到店使用！',
   },
   {
@@ -38,7 +39,7 @@ function readAll() {
 
 function open(m) {
   m.unread = false
-  nav.go(m.go)
+  nav.go(m.go, m.query)
 }
 </script>
 
