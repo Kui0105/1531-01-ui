@@ -7,12 +7,6 @@ import { staffPerformance } from '../managerPerformance.js'
 const nav = inject('nav')
 const months = ['2026-12', '2026-11', '2026-10']
 const month = ref(0)
-const store = [
-  { v: '460', l: '服务人次' },
-  { v: '4.9', l: '平均满意度' },
-  { v: '2', l: '投诉扣分' },
-  { v: '96%', l: '目标完成率' },
-]
 </script>
 
 <template>
@@ -21,12 +15,6 @@ const store = [
       <section class="card card-pad head">
         <span class="grow"><b class="t-16">静安运动康复中心</b><span class="t-12 muted block">门店人员 {{ staffPerformance.length }} 人</span></span>
         <button class="t-12 muted month" aria-label="切换统计月份" @click="month = (month + 1) % months.length">统计月份<b class="num">{{ months[month].replace('-', ' 年 ') }} 月 ›</b></button>
-      </section>
-      <section class="card card-pad">
-        <h2 class="sec-title">门店概览</h2>
-        <div class="grid4">
-          <div v-for="m in store" :key="m.l" class="m"><b class="num">{{ m.v }}</b><span class="t-12 muted">{{ m.l }}</span></div>
-        </div>
       </section>
       <section class="card card-pad">
         <h2 class="sec-title">人员绩效</h2>

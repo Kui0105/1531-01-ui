@@ -1,5 +1,6 @@
 <script setup>
-import { computed, inject, ref } from 'vue'
+import { computed, inject } from 'vue'
+import { managerBookings, sortByTime } from '../managerBookings.js'
 import AppScreen from '../components/AppScreen.vue'
 import Icon from '../components/Icon.vue'
 import BookingCard from '../components/ManagerBookingCard.vue'
@@ -19,25 +20,30 @@ const goals = [
 ]
 const me = computed(() => currentManager())
 const technical = computed(() => me.value.kind === '技术型店长')
-const todos = computed(() => [
-  { t: '订单待核销', n: 1, go: 'managerSchedule', q: { tab: '预约服务', status: '待核销' } },
-  { t: '客户复测待处理', n: pendingRetests(), go: 'managerRetest' },
-  ...(technical.value
-    ? [
-        { t: '康复纪要待填写', n: 1, go: 'managerMessages' },
-        { t: '评估资料待填写', n: 1, go: 'managerMessages' },
-      ]
-    : []),
-])
-const bookings = ref([
-  { id: 'SO2026102501', name: '张女士', svc: '膝关节运动康复 · 50 分钟', time: '10:00', coach: '林教练', status: '待服务', img: '/assets/service-knee.png' },
-  { id: 'SO2026110202', name: '李先生', svc: '运动损伤评估 · 60 分钟', time: '14:00', coach: '林教练', status: '待服务', img: '/assets/service-injury.png' },
-  { id: 'SO2026110203', name: '李先生', svc: '运动损伤评估 · 60 分钟', time: '15:30', coach: '赵教练', status: '待服务', img: '/assets/service-injury.png' },
-])
-const myBookings = ref([
-  { id: 'SO2025091803', name: '王女士', svc: '颈肩腰放松疗程 · 50 分钟', time: '17:30', coach: '周店长', status: '待服务', img: '/assets/service-back.png' },
-  { id: 'SO2026102502', name: '张女士', svc: '膝关节运动康复 · 50 分钟', time: '15:00', coach: '周店长', status: '待核销', img: '/assets/service-knee.png' },
-])
+const TODAY = 10
+const today = computed(() => managerBookings.filter((b) => b.d === TODAY))
+const isMine = (b) => technical.value && b.coach === me.value.name
+const scheduleQuery = (status) => ({ tab: '预约服务', d: TODAY, status })
+const todos = computed(() => {
+  const mine = today.value.filter(isMine)
+  const list = [
+    { t: '订单待核销', desc: '服务已完成，待扫码核销订单', n: today.value.filter((b) => b.status === '待核销').length, btn: '核销', go: 'managerSchedule', q: scheduleQuery('待核销') },
+    { t: '客户复测待处理', desc: '客户已到复测节点，请提醒预约复测', n: pendingRetests(), btn: '查看', go: 'managerRetest' },
+  ]
+  if (technical.value) {
+    list.push(
+      { t: '康复纪要待填写', desc: '我服务中的订单，需填写本次康复纪要', n: mine.filter((b) => b.status === '服务中' && !b.isEval).length, btn: '填写', go: 'managerSchedule', q: scheduleQuery('服务中') },
+      { t: '评估资料待填写', desc: '我服务中的评估订单，需填写评估资料', n: mine.filter((b) => b.status === '服务中' && b.isEval).length, btn: '填写', go: 'managerSchedule', q: scheduleQuery('服务中') },
+      { t: '待开始服务', desc: '今日分配给我的预约，到店后开始服务', n: mine.filter((b) => b.status === '待服务').length, btn: '查看', go: 'managerSchedule', q: scheduleQuery('待服务') },
+    )
+  }
+  return list
+})
+const todoTotal = computed(() => todos.value.reduce((a, t) => a + t.n, 0))
+const bookings = computed(() => {
+  const open = sortByTime(today.value.filter((b) => b.status !== '已完成'))
+  return [...open.filter(isMine), ...open.filter((b) => !isMine(b))].slice(0, technical.value ? 5 : 3)
+})
 const rank = [
   { n: 1, name: '林教练', lv: '高级康复师Ⅲ', store: '静安运动康复中心', v: 118, img: '/assets/coach-lin.png' },
   { n: 2, name: '赵教练', lv: '高级康复师Ⅱ', store: '静安运动康复中心', v: 106, img: '/assets/coach-zhao.png' },
@@ -90,21 +96,23 @@ function logout() {
       </button>
 
       <section class="card card-pad">
-        <div class="between"><h2 class="sec-title">待办事项</h2><span class="t-12 muted">{{ todos.reduce((a, t) => a + t.n, 0) }} 项待处理</span></div>
-        <div v-for="t in todos" :key="t.t" class="between todo">
-          <span><b class="t-14">{{ t.t }}</b><span class="t-12 muted block">{{ t.n }} 项待处理</span></span>
-          <button class="btn btn-ghost btn-sm" @click="nav.go(t.go, t.q)">查看</button>
+        <div class="between"><h2 class="sec-title">待办事项</h2><span class="t-12 muted">{{ todoTotal }} 项待处理</span></div>
+        <div v-for="t in todos" :key="t.t" class="todo">
+          <span class="grow">
+            <span class="todo-t"><b class="t-14">{{ t.t }}</b><span class="cnt num" :class="{ zero: !t.n }">{{ t.n }}</span></span>
+            <span class="t-12 muted block">{{ t.desc }}</span>
+          </span>
+          <button class="btn btn-ghost btn-sm" :disabled="!t.n" @click="nav.go(t.go, t.q)">{{ t.n ? t.btn : '已完成' }}</button>
         </div>
       </section>
 
       <section class="card card-pad">
-        <div class="between"><h2 class="sec-title">服务预约</h2><button class="t-12 muted" @click="nav.go('managerSchedule')">查看全部 ›</button></div>
-        <div class="bk-list"><BookingCard v-for="b in bookings" :key="b.id" :booking="b" /></div>
-      </section>
-
-      <section v-if="technical" class="card card-pad">
-        <div class="between"><h2 class="sec-title">我的服务预约</h2><span class="tag tag-blue">技术型店长</span></div>
-        <div class="bk-list"><BookingCard v-for="b in myBookings" :key="b.id" :booking="b" /></div>
+        <div class="between"><h2 class="sec-title">服务预约</h2><button class="t-12 muted" @click="nav.go('managerSchedule', { tab: '预约服务' })">查看全部 ›</button></div>
+        <p v-if="technical" class="t-12 muted hint">标有「我的」的预约由你本人服务，可直接开始服务、填写纪要与核销</p>
+        <div class="bk-list">
+          <BookingCard v-for="b in bookings" :key="b.id" :booking="b" />
+          <p v-if="!bookings.length" class="t-13 muted">今日暂无待处理的预约</p>
+        </div>
       </section>
 
       <section class="card card-pad">
@@ -139,7 +147,12 @@ function logout() {
 .ico { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; color: var(--c-primary-deep); background: #fff1e4; border-radius: 12px; }
 .ico.blue { color: var(--c-blue); background: var(--c-blue-soft); }
 .ico.gray { color: #6b7383; background: #f1f3f6; }
-.todo { padding: 10px 0; box-shadow: inset 0 -1px 0 var(--c-line); }
+.todo { display: flex; align-items: center; gap: 12px; padding: 12px 0; box-shadow: inset 0 -1px 0 var(--c-line); }
+.todo-t { display: flex; align-items: center; gap: 6px; }
+.cnt { min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; line-height: 18px; text-align: center; color: #fff; background: var(--c-primary); border-radius: 9px; }
+.cnt.zero { color: #8a93a3; background: #eef1f5; }
+.todo .btn:disabled { opacity: 0.5; }
+.hint { margin-top: 6px; line-height: 1.5; }
 .todo:last-child { box-shadow: none; padding-bottom: 0; }
 .rk { gap: 10px; padding: 10px 0; }
 .no { display: grid; place-items: center; flex: none; width: 22px; height: 22px; font-size: 12px; color: #6b7383; background: #f1f3f6; border-radius: 8px; }

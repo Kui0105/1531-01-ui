@@ -5,9 +5,8 @@ import BottomSheet from '../components/BottomSheet.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import { useRoute } from 'vue-router'
 import BookingCard from '../components/ManagerBookingCard.vue'
-import ScanRedeemSheet from '../components/ScanRedeemSheet.vue'
 import { currentManager } from '../employee.js'
-import { managerBookings } from '../managerBookings.js'
+import { managerBookings, sortByTime } from '../managerBookings.js'
 
 const nav = inject('nav')
 const route = useRoute()
@@ -38,20 +37,11 @@ const label = Object.fromEntries(legend.map((l) => [l.k, l.t]))
 const occupied = ref({})
 
 const dayBookings = computed(() =>
-  managerBookings.filter((b) => b.d === active.value && (staff.value === '全部康复师' || b.coach === staff.value)),
+  sortByTime(managerBookings.filter((b) => b.d === active.value && (staff.value === '全部康复师' || b.coach === staff.value))),
 )
 const filterCount = (f) => (f === '全部' ? dayBookings.value.length : dayBookings.value.filter((b) => b.status === f).length)
 const shownBookings = computed(() => (filter.value === '全部' ? dayBookings.value : dayBookings.value.filter((b) => b.status === filter.value)))
 const dateText = computed(() => `2026-12-${String(active.value).padStart(2, '0')}`)
-const scanFor = ref(null)
-function confirmRedeem() {
-  const b = scanFor.value
-  b.redeemed = true
-  if (b.used < b.total) b.used++
-  if (b.status === '待核销') b.status = '已完成'
-  scanFor.value = null
-  nav.toast(`订单 ${b.id} 已核销`)
-}
 const slots = computed(() => {
   const busy = new Set(dayBookings.value.map((b) => b.time))
   return Array.from({ length: 24 }, (_, i) => {
@@ -157,7 +147,7 @@ function saveRest() {
             {{ f }}<span v-if="filterCount(f)" class="num"> {{ filterCount(f) }}</span>
           </button>
         </div>
-        <BookingCard v-for="b in shownBookings" :key="b.id" class="card card-pad" :booking="b" :date="dateText" @scan="scanFor = b" />
+        <BookingCard v-for="b in shownBookings" :key="b.id" class="card card-pad" :booking="b" :date="dateText" />
         <p v-if="!shownBookings.length" class="card empty t-13 muted">
           {{ activeDay.rest ? '休息日暂无预约' : filter === '全部' ? '所选日期暂无预约服务' : `暂无${filter}的预约` }}
         </p>
@@ -173,7 +163,6 @@ function saveRest() {
           <span aria-hidden="true">＋</span>代客下单
         </button>
       </div>
-      <ScanRedeemSheet :appointment="scanFor" @close="scanFor = null" @confirm="confirmRedeem" />
       <ConfirmDialog
         :open="!!slotConfirm"
         :title="slotWillOccupy ? '确认设为占用' : '确认取消占用'"
