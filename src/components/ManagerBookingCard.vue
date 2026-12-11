@@ -49,7 +49,15 @@ function confirm() {
 
 <template>
   <article ref="root" class="bk">
-    <div class="main">
+    <div
+      class="main"
+      role="button"
+      tabindex="0"
+      style="cursor: pointer"
+      :aria-label="`查看${booking.name}的${booking.svc}订单详情`"
+      @click="nav.go('staffOrderDetail', { id: booking.id, src: 'm' })"
+      @keydown.enter="nav.go('staffOrderDetail', { id: booking.id, src: 'm' })"
+    >
       <img class="cover" :src="booking.img || '/assets/service-knee.png'" :alt="booking.svc" />
       <span class="info">
         <span class="top">

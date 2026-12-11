@@ -79,6 +79,7 @@ export const pageGroups = [
       page('同事评价', 'therapistPeerReview', () => import('./pages/TherapistPeerReviewPage.vue')),
       page('客户服务订单', 'therapistCustomerOrders', () => import('./pages/TherapistCustomerOrdersPage.vue')),
       page('服务记录', 'therapistServiceHistory', () => import('./pages/TherapistServiceHistoryPage.vue')),
+      page('订单详情', 'staffOrderDetail', () => import('./pages/StaffOrderDetailPage.vue')),
     ],
   },
   {

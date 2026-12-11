@@ -23,7 +23,14 @@ const active = (o) => o.used < o.total
       </section>
 
       <article v-for="o in customer.orders" :key="o.id" class="card card-pad order">
-        <div class="top">
+        <div
+          class="top"
+          role="button"
+          tabindex="0"
+          :aria-label="`查看${o.name}订单详情`"
+          @click="nav.go('staffOrderDetail', { order: o.id })"
+          @keydown.enter="nav.go('staffOrderDetail', { order: o.id })"
+        >
           <img class="cover" :src="o.img" :alt="o.name" />
           <span class="grow info">
             <span class="between"><b class="t-14 ellipsis">{{ o.name }}</b><span class="tag" :class="active(o) ? '' : 'tag-gray'">{{ active(o) ? '使用中' : '已完成' }}</span></span>
@@ -48,7 +55,7 @@ const active = (o) => o.used < o.total
 .ava img { object-fit: contain; }
 .block { display: block; margin-top: 3px; }
 .order { display: flex; flex-direction: column; gap: 10px; }
-.top { display: flex; gap: 12px; }
+.top { display: flex; gap: 12px; cursor: pointer; }
 .cover { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 12px; }
 .info { display: flex; flex-direction: column; justify-content: space-between; gap: 3px; min-width: 0; }
 .bar { height: 4px; overflow: hidden; background: #f1f3f6; border-radius: 2px; }

@@ -112,6 +112,7 @@ function logout() {
           :key="b.id"
           class="bk"
           :a="b"
+          :src="isII ? 'ii' : 't'"
           date="2026-12-10"
           @archive="openArchive"
           @start="askStart"

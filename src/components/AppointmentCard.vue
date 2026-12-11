@@ -1,13 +1,17 @@
 <script setup>
 import { actionLabel, recordLabel, statusTag } from '../useAppointmentFlow.js'
 
-defineProps({ a: { type: Object, required: true }, date: { type: String, default: '' } })
+import { inject } from 'vue'
+
+const props = defineProps({ a: { type: Object, required: true }, date: { type: String, default: '' }, src: { type: String, default: 't' } })
 const emit = defineEmits(['archive', 'start', 'record', 'scan', 'copy', 'upload'])
+const nav = inject('nav')
+const openDetail = () => nav.go('staffOrderDetail', { id: props.a.id, src: props.src })
 </script>
 
 <template>
   <article class="ac">
-    <div class="main">
+    <div class="main" role="button" tabindex="0" :aria-label="`查看${a.name}的${a.svc}订单详情`" @click="openDetail" @keydown.enter="openDetail">
       <img class="cover" :src="a.img" :alt="a.svc" />
       <span class="info">
         <span class="top"><b class="t-14">{{ a.name }}</b><span class="tag" :class="statusTag[a.status]">{{ a.status }}</span></span>
@@ -32,7 +36,7 @@ const emit = defineEmits(['archive', 'start', 'record', 'scan', 'copy', 'upload'
 
 <style scoped>
 .ac { display: flex; flex-direction: column; gap: 10px; }
-.main { display: flex; gap: 12px; }
+.main { display: flex; gap: 12px; cursor: pointer; }
 .cover { flex: none; width: 72px; height: 72px; object-fit: cover; border-radius: 12px; }
 .info { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: 2px; min-width: 0; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

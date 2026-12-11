@@ -176,6 +176,7 @@ function saveRest() {
           :key="a.id"
           class="card card-pad"
           :a="a"
+          :src="isII ? 'ii' : 't'"
           :date="dateText"
           @archive="openArchive"
           @start="askStart"
