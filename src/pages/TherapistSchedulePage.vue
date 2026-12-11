@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import AppScreen from '../components/AppScreen.vue'
 import BottomSheet from '../components/BottomSheet.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
@@ -10,6 +11,7 @@ import { appointments, iiAppointments, iiStores, iiShifts, iiShiftOf } from '../
 import { useAppointmentFlow } from '../useAppointmentFlow.js'
 
 const nav = inject('nav')
+const route = useRoute()
 const me = computed(() => currentTherapist())
 const isII = computed(() => me.value.kind === '康复师Ⅱ')
 const labels = ['一', '二', '三', '四', '五', '六', '日']
@@ -22,11 +24,11 @@ const days = computed(() =>
   isII.value ? iiWeeks[week.value].map((d) => ({ ...d, off: iiShiftOf(d.d) === '休息' })) : weeks.value[week.value],
 )
 const rangeText = computed(() => `12/${days.value[0].d} - 12/${days.value[6].d}`)
-const active = ref(10)
+const active = ref(Number(route.query.d) || 10)
 const activeDay = computed(() => days.value.find((d) => d.d === active.value) || days.value[0])
 const shift = computed(() => iiShiftOf(active.value))
 const dayTag = (d) => (isII.value ? (iiShiftOf(d.d) === '未安排' ? '待排班' : '已排班') : d.off ? '休息' : '上班')
-const tab = ref('预约时段')
+const tab = ref(route.query.tab === '预约服务' ? '预约服务' : '预约时段')
 
 const legend = [
   { k: 'free', t: '空闲' }, { k: 'busy', t: '忙碌' }, { k: 'used', t: '占用' }, { k: 'rest', t: '休息' },
@@ -57,7 +59,7 @@ const slots = computed(() =>
   }),
 )
 const filters = ['全部', '待服务', '服务中', '待核销', '已完成']
-const filter = ref('全部')
+const filter = ref(filters.includes(route.query.status) ? route.query.status : '全部')
 const filterCount = (f) => (f === '全部' ? dayAppointments.value.length : dayAppointments.value.filter((a) => a.status === f).length)
 const shownAppointments = computed(() => (filter.value === '全部' ? dayAppointments.value : dayAppointments.value.filter((a) => a.status === filter.value)))
 const dateText = computed(() => `2026-12-${String(active.value).padStart(2, '0')}`)

@@ -18,11 +18,8 @@ const stats = computed(() =>
     ? [{ v: String(iiToday.value.length), l: '今日预约' }, { v: String(iiToday.value.filter((a) => a.status === '已完成').length), l: '今日完成' }]
     : [{ v: '11', l: '今日预约' }, { v: '0', l: '今日完成' }, { v: '100/120', l: '服务人次/目标' }, { v: 'A', l: '上月绩效' }],
 )
-const baseTodos = ref([
-  { t: '康复纪要待填写', n: 2 },
-  { t: '康复小结待填写', n: 1 },
-  { t: '评估资料待填写', n: 1 },
-])
+const TODAY = 10
+const todayList = computed(() => (isII.value ? iiToday.value : appointments.filter((a) => a.d === TODAY)))
 const iiPending = computed(() => iiAppointments.filter((a) => a.status === '服务中'))
 const iiMatchers = {
   note: (a) => !a.isEval && !a.isNutrition,
@@ -30,13 +27,25 @@ const iiMatchers = {
   assess: (a) => a.isEval && !a.isNutrition,
   nutrition: (a) => a.isNutrition,
 }
-const iiTodos = computed(() => [
-  { t: '康复纪要待填写', k: 'note', btn: '填写' },
-  { t: '康复小结待填写', k: 'summary', btn: '填写' },
-  { t: '评估资料待填写', k: 'assess', btn: '填写' },
-  { t: '营养评估报告待上传', k: 'nutrition', btn: '查看' },
-].map((t) => ({ ...t, n: iiPending.value.filter(iiMatchers[t.k]).length })))
-const todos = computed(() => (isII.value ? iiTodos.value : baseTodos.value))
+const baseCounts = { note: 2, summary: 1, assess: 1 }
+const todoDefs = [
+  { t: '康复纪要待填写', k: 'note', desc: '我服务中的订单，需填写本次康复纪要', btn: '填写', status: '服务中' },
+  { t: '康复小结待填写', k: 'summary', desc: '客户已完成阶段服务次数，需填写康复小结', btn: '填写', status: '服务中' },
+  { t: '评估资料待填写', k: 'assess', desc: '我服务中的评估订单，需填写评估资料', btn: '填写', status: '服务中' },
+  { t: '营养评估报告待上传', k: 'nutrition', desc: '营养评估订单，需上传评估报告', btn: '上传', status: '服务中', iiOnly: true },
+  { t: '订单待核销', k: 'verify', desc: '服务已完成，待扫码核销订单', btn: '核销', status: '待核销' },
+]
+const todos = computed(() =>
+  todoDefs
+    .filter((t) => isII.value || !t.iiOnly)
+    .map((t) => {
+      let n
+      if (t.k === 'verify') n = todayList.value.filter((a) => a.status === '待核销').length
+      else n = isII.value ? iiPending.value.filter(iiMatchers[t.k]).length : baseCounts[t.k]
+      return { ...t, n }
+    }),
+)
+const goTodo = (t) => nav.go('therapistSchedule', { tab: '预约服务', d: TODAY, status: t.status })
 
 const bookings = computed(() =>
   isII.value ? iiToday.value.filter((a) => a.status !== '已完成').slice(0, 3) : appointments.filter((a) => a.d === 10),
@@ -47,26 +56,8 @@ const rank = [
   { n: 3, name: '陈教练', lv: '高级康复师', store: '徐汇运动康复中心', v: 94, img: '/assets/coach-chen.png' },
 ]
 
-const flow = useAppointmentFlow(nav, {
-  onNoteSubmitted: () => {
-    if (isII.value) return
-    const todo = baseTodos.value.find((t) => t.t === '康复纪要待填写')
-    if (todo && todo.n > 0) todo.n--
-  },
-})
-const { askStart, openScan, fillRecord, fillSummary, copyLink, openUpload } = flow
-function fill(t) {
-  if (!isII.value) {
-    if (t.n > 0) t.n--
-    return nav.toast(`已打开${t.t.replace('待填写', '')}表单`)
-  }
-  const a = iiPending.value.find(iiMatchers[t.k])
-  if (!a) return nav.toast('当前没有对应待办')
-  if (t.k === 'note') return fillRecord(a)
-  if (t.k === 'summary') return fillSummary(a)
-  if (t.k === 'assess') return nav.go('assessmentForm', { order: a.id })
-  openUpload(a)
-}
+const flow = useAppointmentFlow(nav)
+const { askStart, openScan, fillRecord, copyLink, openUpload } = flow
 const openArchive = (b) => nav.go('therapistCustomerOrders', { id: b.customerId })
 function logout() {
   logoutEmployee()
@@ -104,12 +95,13 @@ function logout() {
       </section>
 
       <section class="card card-pad">
-        <div class="between"><h2 class="sec-title">待办事项</h2><span class="tag">{{ todos.reduce((a, t) => a + t.n, 0) }} 项</span></div>
-        <div v-for="t in todos" :key="t.t" class="row todo">
-          <span class="ti"><Icon name="file" :size="16" /></span>
-          <span class="grow"><b class="t-14">{{ t.t }}</b><span class="t-12 muted block">{{ t.n }} 项待处理</span></span>
-          <button v-if="isII" class="btn btn-ghost btn-sm" @click="fill(t)">{{ t.btn }}</button>
-          <button v-else class="btn btn-ghost btn-sm" :disabled="!t.n" @click="fill(t)">{{ !t.n ? '已完成' : '填写' }}</button>
+        <div class="between"><h2 class="sec-title">待办事项</h2><span class="t-12 muted">{{ todos.reduce((a, t) => a + t.n, 0) }} 项待处理</span></div>
+        <div v-for="t in todos" :key="t.t" class="todo">
+          <span class="grow todo-main">
+            <span class="todo-t"><b class="t-14">{{ t.t }}</b><span class="cnt num" :class="{ zero: !t.n }">{{ t.n }}</span></span>
+            <span class="t-12 muted block todo-desc">{{ t.desc }}</span>
+          </span>
+          <button class="btn btn-ghost btn-sm" :disabled="!t.n" @click="goTodo(t)">{{ t.n ? t.btn : '已完成' }}</button>
         </div>
       </section>
 
@@ -158,7 +150,14 @@ function logout() {
 .stat { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; background: #f7f9fc; border-radius: 12px; }
 .stat b { font-size: 17px; }
 .stat span { font-size: 11px; }
-.todo { gap: 10px; padding: 10px 0; box-shadow: inset 0 -1px 0 var(--c-line); }
+.todo { display: flex; align-items: center; gap: 12px; padding: 12px 0; box-shadow: inset 0 -1px 0 var(--c-line); }
+.todo-main { min-width: 0; }
+.todo-t { display: flex; align-items: center; gap: 6px; }
+.todo-desc { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cnt { min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; line-height: 18px; text-align: center; color: #fff; background: var(--c-primary); border-radius: 9px; }
+.cnt.zero { color: #8a93a3; background: #eef1f5; }
+.todo .btn { flex: none; }
+.todo .btn:disabled { opacity: 0.5; }
 .todo:last-child { box-shadow: none; padding-bottom: 0; }
 .ti { display: grid; place-items: center; flex: none; width: 32px; height: 32px; color: var(--c-blue); background: var(--c-blue-soft); border-radius: 10px; }
 .bk { padding: 12px 0; box-shadow: inset 0 -1px 0 var(--c-line); }

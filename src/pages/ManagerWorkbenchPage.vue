@@ -34,7 +34,7 @@ const todos = computed(() => {
     list.push(
       { t: '康复纪要待填写', desc: '我服务中的订单，需填写本次康复纪要', n: mine.filter((b) => b.status === '服务中' && !b.isEval).length, btn: '填写', go: 'managerSchedule', q: scheduleQuery('服务中') },
       { t: '评估资料待填写', desc: '我服务中的评估订单，需填写评估资料', n: mine.filter((b) => b.status === '服务中' && b.isEval).length, btn: '填写', go: 'managerSchedule', q: scheduleQuery('服务中') },
-      { t: '康复小结待填写', desc: '客户已完成阶段服务次数，需填写阶段康复小结', n: 1, btn: '填写', go: 'managerSchedule', q: scheduleQuery('服务中') },
+      { t: '康复小结待填写', desc: '客户已完成阶段服务次数，需填写康复小结', n: 1, btn: '填写', go: 'managerSchedule', q: scheduleQuery('服务中') },
     )
   }
   return list
@@ -98,9 +98,9 @@ function logout() {
       <section class="card card-pad">
         <div class="between"><h2 class="sec-title">待办事项</h2><span class="t-12 muted">{{ todoTotal }} 项待处理</span></div>
         <div v-for="t in todos" :key="t.t" class="todo">
-          <span class="grow">
+          <span class="grow todo-main">
             <span class="todo-t"><b class="t-14">{{ t.t }}</b><span class="cnt num" :class="{ zero: !t.n }">{{ t.n }}</span></span>
-            <span class="t-12 muted block">{{ t.desc }}</span>
+            <span class="t-12 muted block todo-desc">{{ t.desc }}</span>
           </span>
           <button class="btn btn-ghost btn-sm" :disabled="!t.n" @click="nav.go(t.go, t.q)">{{ t.n ? t.btn : '已完成' }}</button>
         </div>
@@ -151,7 +151,10 @@ function logout() {
 .todo-t { display: flex; align-items: center; gap: 6px; }
 .cnt { min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; line-height: 18px; text-align: center; color: #fff; background: var(--c-primary); border-radius: 9px; }
 .cnt.zero { color: #8a93a3; background: #eef1f5; }
+.todo .btn { flex: none; }
 .todo .btn:disabled { opacity: 0.5; }
+.todo-main { min-width: 0; }
+.todo-desc { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .hint { margin-top: 6px; line-height: 1.5; }
 .todo:last-child { box-shadow: none; padding-bottom: 0; }
 .rk { gap: 10px; padding: 10px 0; }
