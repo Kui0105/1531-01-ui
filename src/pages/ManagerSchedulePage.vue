@@ -7,6 +7,7 @@ import { useRoute } from 'vue-router'
 import BookingCard from '../components/ManagerBookingCard.vue'
 import ScanRedeemSheet from '../components/ScanRedeemSheet.vue'
 import { currentManager } from '../employee.js'
+import { managerBookings } from '../managerBookings.js'
 
 const nav = inject('nav')
 const route = useRoute()
@@ -21,9 +22,10 @@ const weeks = ref({
   本周: [7, 8, 9, 10, 11, 12, 13].map((d, i) => ({ d, w: labels[i], rest: i === 6 })),
   下周: [14, 15, 16, 17, 18, 19, 20].map((d, i) => ({ d, w: labels[i], rest: i >= 5 })),
 })
-const week = ref('本周')
+const initialDay = Number(route.query.d) || 10
+const week = ref(initialDay >= 14 ? '下周' : '本周')
 const days = computed(() => weeks.value[week.value])
-const active = ref(10)
+const active = ref(initialDay)
 const activeDay = computed(() => days.value.find((d) => d.d === active.value) || days.value[0])
 const tab = ref(showSlots.value && route.query.tab !== '预约服务' ? '预约时段' : '预约服务')
 const filters = ['全部', '待服务', '服务中', '待核销', '已完成']
@@ -35,17 +37,8 @@ const legend = [
 const label = Object.fromEntries(legend.map((l) => [l.k, l.t]))
 const occupied = ref({})
 
-const bookings = ref([
-  { d: 10, id: 'SO2026102501', name: '张女士', svc: '膝关节运动康复', dur: '50 分钟', used: 2, total: 10, time: '10:00', coach: '林教练', status: '待服务', img: '/assets/service-knee.png' },
-  { d: 10, id: 'SO2026110202', name: '李先生', svc: '运动损伤评估', dur: '60 分钟', used: 2, total: 10, time: '14:00', coach: '林教练', status: '待服务', img: '/assets/service-injury.png' },
-  { d: 10, id: 'SO2026110203', name: '李先生', svc: '运动损伤评估', dur: '60 分钟', used: 2, total: 10, time: '15:30', coach: '赵教练', status: '待服务', img: '/assets/service-injury.png' },
-  { d: 10, id: 'SO2026110205', name: '王女士', svc: '颈肩腰放松疗程', dur: '50 分钟', used: 2, total: 10, time: '16:00', coach: '陈教练', status: '服务中', img: '/assets/service-back.png' },
-  { d: 10, id: 'SO2026110207', name: '张女士', svc: '膝关节运动康复', dur: '50 分钟', used: 2, total: 10, time: '17:30', coach: '林教练', status: '待核销', img: '/assets/service-knee.png' },
-  { d: 11, id: 'SO2026110208', name: '赵同学', svc: '青少年运动脑科学评估', dur: '90 分钟', used: 2, total: 10, time: '10:00', coach: '赵教练', status: '待服务', img: '/assets/service-brain.png' },
-  { d: 15, id: 'SO2026110209', name: '刘女士', svc: '青少年儿童营养评估', dur: '45 分钟', used: 2, total: 10, time: '11:00', coach: '陈教练', status: '待服务', img: '/assets/service-nutrition.png' },
-])
 const dayBookings = computed(() =>
-  bookings.value.filter((b) => b.d === active.value && (staff.value === '全部康复师' || b.coach === staff.value)),
+  managerBookings.filter((b) => b.d === active.value && (staff.value === '全部康复师' || b.coach === staff.value)),
 )
 const filterCount = (f) => (f === '全部' ? dayBookings.value.length : dayBookings.value.filter((b) => b.status === f).length)
 const shownBookings = computed(() => (filter.value === '全部' ? dayBookings.value : dayBookings.value.filter((b) => b.status === filter.value)))
@@ -176,7 +169,7 @@ function saveRest() {
         <button class="fab-btn" @click="nav.go('managerAttendance', { d: active })">
           <span aria-hidden="true">☷</span>出勤列表
         </button>
-        <button class="fab-btn primary" @click="nav.toast('已打开代客下单')">
+        <button class="fab-btn primary" @click="nav.go('managerBooking')">
           <span aria-hidden="true">＋</span>代客下单
         </button>
       </div>
