@@ -30,6 +30,38 @@ const days = Array.from({ length: 11 }, (_, i) => {
   const d = TODAY + i
   return { d, w: weekLabels[new Date(`2026-12-${String(d).padStart(2, '0')}T12:00:00`).getDay()], rest: restDays.includes(d) }
 })
+const drag = { el: null, id: 0, x: 0, left: 0, moved: false }
+function onDatesDown(e) {
+  if (e.pointerType !== 'mouse' || e.button !== 0) return
+  Object.assign(drag, { el: e.currentTarget, id: e.pointerId, x: e.clientX, left: e.currentTarget.scrollLeft, moved: false })
+}
+function onDatesMove(e) {
+  if (!drag.el || e.pointerId !== drag.id) return
+  const dx = e.clientX - drag.x
+  if (!drag.moved && Math.abs(dx) > 4) {
+    drag.moved = true
+    drag.el.setPointerCapture(e.pointerId)
+    drag.el.classList.add('dragging')
+  }
+  if (drag.moved) drag.el.scrollLeft = drag.left - dx
+}
+function onDatesUp() {
+  if (!drag.el) return
+  drag.el.classList.remove('dragging')
+  drag.el = null
+}
+function onDatesClickCapture(e) {
+  if (drag.moved) { e.stopPropagation(); e.preventDefault(); drag.moved = false }
+}
+function onDatesWheel(e) {
+  const el = e.currentTarget
+  if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || el.scrollWidth <= el.clientWidth) return
+  const max = el.scrollWidth - el.clientWidth
+  if ((e.deltaY < 0 && el.scrollLeft <= 0) || (e.deltaY > 0 && el.scrollLeft >= max)) return
+  e.preventDefault()
+  el.scrollLeft += e.deltaY
+}
+
 const slots = computed(() => (coach.value && day.value ? bookingSlots(day.value, coach.value) : []))
 const freeCount = computed(() => slots.value.filter((s) => s.available).length)
 
@@ -189,7 +221,11 @@ function confirmBooking() {
       <section class="card card-pad step" :class="{ off: !coach }" aria-labelledby="s4">
         <h2 id="s4" class="t-14"><span class="no num">4</span>选择预约日期</h2>
         <p v-if="!coach" class="hint t-12 muted">请先选择康复师</p>
-        <div v-else class="dates">
+        <div
+          v-else class="dates" role="group" aria-label="可预约日期，可左右滑动"
+          @pointerdown="onDatesDown" @pointermove="onDatesMove" @pointerup="onDatesUp" @pointercancel="onDatesUp"
+          @click.capture="onDatesClickCapture" @wheel="onDatesWheel"
+        >
           <button
             v-for="x in days" :key="x.d" class="date" :class="{ on: day === x.d }" :disabled="x.rest"
             :aria-pressed="day === x.d" :aria-label="`12 月 ${x.d} 日 周${x.w}${x.rest ? ' 休息' : ''}`" @click="day = x.d"
@@ -276,7 +312,9 @@ function confirmBooking() {
 .chip { padding: 8px 16px; font-size: 13px; font-weight: 600; color: var(--c-ink); background: #f6f8fb; border: 1.5px solid transparent; border-radius: 999px; }
 .chip.on { color: var(--c-primary); background: #fff6ee; border-color: var(--c-primary); }
 .chip small { font-weight: 400; color: var(--c-sub); }
-.dates { display: flex; gap: 8px; margin: 12px -16px 0; padding: 0 16px 2px; overflow-x: auto; scrollbar-width: none; }
+.dates { display: flex; gap: 8px; margin: 12px -16px 0; padding: 0 16px 2px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x pan-y; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; cursor: grab; user-select: none; }
+.dates.dragging { cursor: grabbing; }
+.dates.dragging .date { pointer-events: none; }
 .dates::-webkit-scrollbar { display: none; }
 .date { display: flex; flex: none; flex-direction: column; align-items: center; gap: 2px; width: 52px; padding: 8px 0; background: #f6f8fb; border-radius: 12px; }
 .date small { font-size: 11px; color: var(--c-sub); }
