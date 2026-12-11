@@ -5,6 +5,7 @@ import AppScreen from '../components/AppScreen.vue'
 import Icon from '../components/Icon.vue'
 import { products, stores } from '../data.js'
 import { addressBook, checkout, coupons, POINTS_BALANCE, POINTS_PER_YUAN } from '../checkout.js'
+import { orders } from '../orders.js'
 
 const nav = inject('nav')
 const route = useRoute()
@@ -72,7 +73,22 @@ const submit = () => {
   } else if (!address.value) {
     return nav.toast('请选择收货地址')
   }
-  nav.toast('订单提交成功，正在调起微信支付')
+  const first = lines.value[0]
+  const now = new Date()
+  const pad = (n) => String(n).padStart(2, '0')
+  orders.unshift({
+    no: `GD${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`,
+    type: '商品订单',
+    status: checkout.delivery === 'pickup' ? '待收货' : '待发货',
+    name: lines.value.length > 1 ? `${first.p.name} 等 ${count.value} 件` : first.p.name,
+    desc: lines.value.map((l) => `${l.spec} × ${l.qty}`).join('；'),
+    price: payable.value,
+    date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+    pid: first.p.id,
+    img: first.p.img,
+  })
+  nav.toast('支付成功')
+  nav.replace('orders', { type: '商品订单' })
 }
 </script>
 
