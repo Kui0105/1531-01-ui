@@ -60,6 +60,12 @@ function logout() {
         <button class="t-12 muted" @click="logout">退出</button>
       </section>
 
+      <button class="card card-pad entry" @click="nav.go('therapistPeerTask')">
+        <span class="ico gray"><Icon name="user" :size="18" /></span>
+        <span class="grow"><b class="t-14">互评任务</b> <span class="tag">2 人待评</span><span class="t-12 muted block">2026 年 10 月门店协作互评</span></span>
+        <Icon name="right" :size="14" />
+      </button>
+
       <section class="card card-pad">
         <div class="between"><h2 class="sec-title">数据概览</h2><span class="t-12 muted num">2026-12-09</span></div>
         <div class="stats">
@@ -79,11 +85,6 @@ function logout() {
       <button class="card card-pad entry" @click="nav.go('managerComplaints')">
         <span class="ico blue"><Icon name="message" :size="18" /></span>
         <span class="grow"><b class="t-14">投诉反馈</b> <span class="tag tag-blue">2 项待处理</span><span class="t-12 muted block">张女士 · 服务体验 · 待受理</span></span>
-        <Icon name="right" :size="14" />
-      </button>
-      <button class="card card-pad entry" @click="nav.go('therapistPeerTask')">
-        <span class="ico gray"><Icon name="user" :size="18" /></span>
-        <span class="grow"><b class="t-14">互评任务</b><span class="t-12 muted block">2026 年 10 月门店协作互评 · 2 人待评</span></span>
         <Icon name="right" :size="14" />
       </button>
 

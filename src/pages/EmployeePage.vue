@@ -2,6 +2,8 @@
 import { computed, inject, ref } from 'vue'
 import AppScreen from '../components/AppScreen.vue'
 import Icon from '../components/Icon.vue'
+import BottomSheet from '../components/BottomSheet.vue'
+import ConfirmDialog from '../components/ConfirmDialog.vue'
 import { currentTherapist, logoutEmployee } from '../employee.js'
 
 const nav = inject('nav')
@@ -43,12 +45,55 @@ function fill(t) {
   if (t.n > 0) t.n--
   nav.toast(`已打开${t.t.replace('待填写', '')}表单`)
 }
-function start(b) {
-  nav.toast(`${b.name} · ${b.action}`)
+bookings.value.forEach((b) => Object.assign(b, { status: '待服务', redeemed: false, isEval: b.action === '开始评估' }))
+
+const statusTag = { 待服务: '', 服务中: 'tag-blue', 待核销: '', 已完成: 'tag-gray' }
+const recordLabel = (b) => (b.isEval ? '填写评估资料' : '填写康复纪要')
+
+const dialog = ref(null)
+function askStart(b) {
+  dialog.value = {
+    title: `确认${b.action}`,
+    message: `${b.name} · ${b.svc}\n确认客户已到店，开始后将记录${b.isEval ? '评估' : '服务'}开始时间。`,
+    confirmText: b.action,
+    run: () => {
+      b.status = '服务中'
+      nav.toast(`${b.isEval ? '评估' : '服务'}已开始，完成后请${recordLabel(b)}`)
+    },
+  }
 }
-function verify(b) {
-  b.done = true
-  nav.toast(`订单 ${b.id} 已核销`)
+function askVerify(b) {
+  dialog.value = {
+    title: '确认核销订单',
+    message: `订单号 ${b.id}\n核销后订单不可撤回，请确认客户已出示核销码。`,
+    confirmText: '确认核销',
+    run: () => {
+      b.redeemed = true
+      if (b.status === '待核销') b.status = '已完成'
+      nav.toast(`订单 ${b.id} 已核销`)
+    },
+  }
+}
+function confirmDialog() {
+  dialog.value?.run()
+  dialog.value = null
+}
+
+const noteFor = ref(null)
+const note = ref({ content: '', advice: '' })
+function fillRecord(b) {
+  if (b.isEval) return nav.go('assessmentForm', { order: b.id })
+  note.value = { content: '', advice: '' }
+  noteFor.value = b
+}
+function submitNote() {
+  if (!note.value.content.trim()) return nav.toast('请填写本次康复内容')
+  const b = noteFor.value
+  b.status = b.redeemed ? '已完成' : '待核销'
+  const todo = todos.value.find((t) => t.t === '康复纪要待填写')
+  if (todo && todo.n > 0) todo.n--
+  noteFor.value = null
+  nav.toast(b.redeemed ? '康复纪要已提交，服务已完成' : '康复纪要已提交，请核销订单')
 }
 function logout() {
   logoutEmployee()
@@ -68,6 +113,12 @@ function logout() {
         </span>
         <button class="t-12 muted" @click="logout">退出</button>
       </section>
+
+      <button v-if="!isII" class="card card-pad peer" @click="nav.go('therapistPeerTask')">
+        <span class="ti"><Icon name="user" :size="16" /></span>
+        <span class="grow"><b class="t-14">互评任务</b> <span class="tag">3 人待评</span><span class="t-12 muted block">2026 年 10 月门店协作互评</span></span>
+        <Icon name="right" :size="14" />
+      </button>
 
       <section class="card card-pad">
         <div class="between">
@@ -94,15 +145,18 @@ function logout() {
           <div class="row bk-main">
             <img class="cover" :src="b.img" :alt="b.svc" />
             <span class="grow bk-info">
-              <span class="between"><b class="t-14">{{ b.name }}</b><span class="tag" :class="{ 'tag-gray': b.done }">{{ b.done ? '已核销' : '待服务' }}</span></span>
+              <span class="between"><b class="t-14">{{ b.name }}</b><span class="tag" :class="statusTag[b.status]">{{ b.status }}</span></span>
               <span class="t-13 ellipsis">{{ b.svc }} · {{ b.dur }}</span>
-              <span class="t-12 muted num">2026-12-10 {{ b.time }}</span>
+              <span class="t-12 muted num">2026-12-10 {{ b.time }}<template v-if="b.redeemed"> · 已核销</template></span>
             </span>
           </div>
-          <span class="row acts">
-            <button class="btn btn-line btn-sm" @click="nav.go('therapistCustomers')">查看档案</button>
-            <button class="btn btn-ghost btn-sm" :disabled="b.done" @click="start(b)">{{ b.action }}</button>
-            <button class="btn btn-primary btn-sm" :disabled="b.done" @click="verify(b)">核销订单</button>
+          <span v-if="b.status !== '已完成'" class="row acts">
+            <template v-if="b.status === '待服务'">
+              <button class="btn btn-line btn-sm" @click="nav.go('therapistCustomers')">查看档案</button>
+              <button class="btn btn-ghost btn-sm" @click="askStart(b)">{{ b.action }}</button>
+            </template>
+            <button v-else-if="b.status === '服务中'" class="btn btn-ghost btn-sm" @click="fillRecord(b)">{{ recordLabel(b) }}</button>
+            <button v-if="!b.redeemed" class="btn btn-primary btn-sm" @click="askVerify(b)">核销订单</button>
           </span>
         </article>
       </section>
@@ -117,13 +171,31 @@ function logout() {
             <b class="num t-orange">{{ r.v }}<small class="muted"> 人次</small></b>
           </div>
         </section>
-
-        <button class="card card-pad peer" @click="nav.go('therapistPeerTask')">
-          <span class="grow"><b class="t-14">互评任务</b><span class="t-12 muted block">2026 年 10 月门店协作互评 · 评价对象 3 人</span></span>
-          <Icon name="right" :size="14" />
-        </button>
       </template>
     </div>
+
+    <template #overlay>
+      <ConfirmDialog
+        :open="!!dialog"
+        :title="dialog?.title"
+        :message="dialog?.message"
+        :confirm-text="dialog?.confirmText"
+        @cancel="dialog = null"
+        @confirm="confirmDialog"
+      />
+      <BottomSheet :open="!!noteFor" title="填写康复纪要" @close="noteFor = null">
+        <p v-if="noteFor" class="t-12 muted">{{ noteFor.name }} · {{ noteFor.svc }} · {{ noteFor.dur }}</p>
+        <label class="field">
+          <span class="t-13"><b>本次康复内容</b> <span class="t-orange">*</span></span>
+          <textarea v-model="note.content" rows="3" maxlength="300" placeholder="记录本次手法、训练动作与客户反馈"></textarea>
+        </label>
+        <label class="field">
+          <span class="t-13"><b>居家训练建议</b></span>
+          <textarea v-model="note.advice" rows="2" maxlength="200" placeholder="选填，同步至客户康复档案"></textarea>
+        </label>
+        <button class="btn btn-primary btn-block" @click="submitNote">提交康复纪要</button>
+      </BottomSheet>
+    </template>
   </AppScreen>
 </template>
 
@@ -149,7 +221,10 @@ function logout() {
 .no { display: grid; place-items: center; flex: none; width: 22px; height: 22px; font-size: 12px; color: #6b7383; background: #f1f3f6; border-radius: 7px; }
 .no.n1 { color: #fff; background: var(--c-primary); }
 .no.n2 { color: #fff; background: var(--c-blue); }
-.peer { display: flex; align-items: center; width: 100%; text-align: left; }
+.peer { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field textarea { width: 100%; padding: 10px 12px; font: inherit; font-size: 13px; line-height: 1.5; color: var(--c-ink); background: #f7f9fc; border: 0; border-radius: 12px; resize: none; }
+.field textarea:focus { outline: 2px solid var(--c-primary-soft); }
 .peer svg { color: #b0b6c0; }
 button:disabled { opacity: 0.5; }
 </style>

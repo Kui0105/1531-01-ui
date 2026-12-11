@@ -2,6 +2,7 @@
 import { computed, inject, ref } from 'vue'
 import AppScreen from '../components/AppScreen.vue'
 import BottomSheet from '../components/BottomSheet.vue'
+import ConfirmDialog from '../components/ConfirmDialog.vue'
 import BookingCard from '../components/ManagerBookingCard.vue'
 import { currentManager } from '../employee.js'
 
@@ -65,7 +66,15 @@ function chooseStaff(s) {
 function toggleSlot(s) {
   if (s.k === 'busy') return
   if (s.k === 'rest') return nav.toast('休息日不可调整时段')
+  slotConfirm.value = s
+}
+const slotConfirm = ref(null)
+const dayLabel = computed(() => `12月${active.value}日 周${activeDay.value.w}`)
+const slotWillOccupy = computed(() => !!slotConfirm.value && !occupied.value[slotConfirm.value.key])
+function confirmSlot() {
+  const s = slotConfirm.value
   occupied.value = { ...occupied.value, [s.key]: !occupied.value[s.key] }
+  slotConfirm.value = null
   nav.toast(`${s.t} 已${occupied.value[s.key] ? '设为占用' : '恢复空闲'}`)
 }
 
@@ -139,6 +148,14 @@ function saveRest() {
     </div>
 
     <template #overlay>
+      <ConfirmDialog
+        :open="!!slotConfirm"
+        :title="slotWillOccupy ? '确认设为占用' : '确认取消占用'"
+        :message="slotConfirm ? `${dayLabel} ${slotConfirm.t}\n${slotWillOccupy ? '设为占用后，客户将无法预约该时段。' : '取消占用后，该时段将恢复为空闲，客户可预约。'}` : ''"
+        :confirm-text="slotWillOccupy ? '设为占用' : '取消占用'"
+        @cancel="slotConfirm = null"
+        @confirm="confirmSlot"
+      />
       <BottomSheet :open="staffOpen" title="切换康复师" @close="staffOpen = false">
         <div class="staff">
           <button v-for="s in staffList" :key="s" class="opt" :class="{ on: staff === s }" :aria-pressed="staff === s" @click="chooseStaff(s)">{{ s }}</button>

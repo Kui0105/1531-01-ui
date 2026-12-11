@@ -2,6 +2,7 @@
 import { computed, inject, ref } from 'vue'
 import AppScreen from '../components/AppScreen.vue'
 import BottomSheet from '../components/BottomSheet.vue'
+import ConfirmDialog from '../components/ConfirmDialog.vue'
 import { currentTherapist } from '../employee.js'
 
 const nav = inject('nav')
@@ -50,7 +51,15 @@ function selectWeek(w) {
 function toggleSlot(s) {
   if (s.k === 'busy') return
   if (s.k === 'rest') return nav.toast('休息日不可调整时段')
+  slotConfirm.value = s
+}
+const slotConfirm = ref(null)
+const dayLabel = computed(() => `12月${active.value}日 周${activeDay.value.w}`)
+const slotWillOccupy = computed(() => !!slotConfirm.value && !occupied.value[slotConfirm.value.key])
+function confirmSlot() {
+  const s = slotConfirm.value
   occupied.value = { ...occupied.value, [s.key]: !occupied.value[s.key] }
+  slotConfirm.value = null
   nav.toast(`${s.t} 已${occupied.value[s.key] ? '设为占用' : '恢复空闲'}`)
 }
 
@@ -107,7 +116,7 @@ function saveRest() {
             {{ s.t }}<small>{{ label[s.k] }}</small>
           </button>
         </div>
-        <p class="t-12 muted tip">点击空闲时段可设为占用，再次点击恢复空闲；忙碌时段已有客户预约。</p>
+        <p class="t-12 muted tip">点击空闲时段可设为占用，点击占用时段可恢复空闲，操作前需二次确认；忙碌时段已有客户预约。</p>
       </section>
 
       <section v-else class="card card-pad">
@@ -125,6 +134,14 @@ function saveRest() {
     </div>
 
     <template #overlay>
+      <ConfirmDialog
+        :open="!!slotConfirm"
+        :title="slotWillOccupy ? '确认设为占用' : '确认取消占用'"
+        :message="slotConfirm ? `${dayLabel} ${slotConfirm.t}\n${slotWillOccupy ? '设为占用后，客户将无法预约该时段。' : '取消占用后，该时段将恢复为空闲，客户可预约。'}` : ''"
+        :confirm-text="slotWillOccupy ? '设为占用' : '取消占用'"
+        @cancel="slotConfirm = null"
+        @confirm="confirmSlot"
+      />
       <BottomSheet :open="restOpen" title="设定下周休息日" @close="restOpen = false">
         <p class="t-12 muted">每月最多设置 5 天休息日，已选 {{ draft.length }} 天</p>
         <div class="days">
