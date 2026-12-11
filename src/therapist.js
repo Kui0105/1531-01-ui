@@ -59,6 +59,16 @@ export const customers = [
   },
 ]
 
+const appt = (a) => ({ status: '待服务', redeemed: false, isEval: a.svc.includes('评估'), ...a })
+
+export const appointments = reactive([
+  appt({ id: 'SO2026102501', d: 10, time: '10:00', name: '张女士', customerId: 'C001', svc: '膝关节运动康复', dur: '50 分钟', img: '/assets/service-knee.png', total: 10, used: 3 }),
+  appt({ id: 'SO2026110202', d: 10, time: '14:00', name: '李先生', customerId: 'C002', svc: '运动损伤评估', dur: '60 分钟', img: '/assets/service-injury.png', total: 1, used: 0 }),
+  appt({ id: 'SO2026110203', d: 10, time: '15:30', name: '李先生', customerId: 'C002', svc: '运动损伤评估', dur: '60 分钟', img: '/assets/service-injury.png', total: 1, used: 0 }),
+  appt({ id: 'SO2026110301', d: 11, time: '09:30', name: '赵同学', customerId: 'C001', svc: '青少年运动脑科学评估', dur: '90 分钟', img: '/assets/service-brain.png', total: 1, used: 0 }),
+  appt({ id: 'SO2026111501', d: 15, time: '16:00', name: '王女士', customerId: 'C003', svc: '颈肩腰放松疗程', dur: '50 分钟', img: '/assets/service-back.png', total: 10, used: 6 }),
+])
+
 export const findCustomer = (id) => customers.find((c) => c.id === id)
 export function findOrder(orderId) {
   for (const c of customers) {

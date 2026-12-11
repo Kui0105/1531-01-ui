@@ -3,7 +3,11 @@ import { computed, inject, ref } from 'vue'
 import AppScreen from '../components/AppScreen.vue'
 import BottomSheet from '../components/BottomSheet.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
+import AppointmentCard from '../components/AppointmentCard.vue'
+import ScanRedeemSheet from '../components/ScanRedeemSheet.vue'
 import { currentTherapist } from '../employee.js'
+import { appointments } from '../therapist.js'
+import { useAppointmentFlow } from '../useAppointmentFlow.js'
 
 const nav = inject('nav')
 const me = computed(() => currentTherapist())
@@ -35,14 +39,14 @@ const slots = computed(() =>
     return { t, k, key }
   }),
 )
-const appointments = [
-  { d: 10, time: '10:00', name: '张女士', svc: '膝关节运动康复 · 50 分钟', img: '/assets/service-knee.png', status: '待服务' },
-  { d: 10, time: '14:00', name: '李先生', svc: '运动损伤评估 · 60 分钟', img: '/assets/service-injury.png', status: '待服务' },
-  { d: 10, time: '15:30', name: '李先生', svc: '运动损伤评估 · 60 分钟', img: '/assets/service-injury.png', status: '待服务' },
-  { d: 11, time: '09:30', name: '赵同学', svc: '青少年运动脑科学评估 · 90 分钟', img: '/assets/service-brain.png', status: '待服务' },
-  { d: 15, time: '16:00', name: '王女士', svc: '颈肩腰放松疗程 · 50 分钟', img: '/assets/service-back.png', status: '待服务' },
-]
 const dayAppointments = computed(() => appointments.filter((a) => a.d === active.value))
+const filters = ['全部', '待服务', '服务中', '待核销', '已完成']
+const filter = ref('全部')
+const filterCount = (f) => (f === '全部' ? dayAppointments.value.length : dayAppointments.value.filter((a) => a.status === f).length)
+const shownAppointments = computed(() => (filter.value === '全部' ? dayAppointments.value : dayAppointments.value.filter((a) => a.status === filter.value)))
+const dateText = computed(() => `2026-12-${String(active.value).padStart(2, '0')}`)
+const { dialog, scanFor, noteFor, note, askStart, confirmDialog, openScan, confirmRedeem, fillRecord, submitNote } = useAppointmentFlow(nav)
+const openArchive = (a) => nav.go('therapistCustomerOrders', { id: a.customerId })
 
 function selectWeek(w) {
   week.value = w
@@ -119,18 +123,27 @@ function saveRest() {
         <p class="t-12 muted tip">点击空闲时段可设为占用，点击占用时段可恢复空闲，操作前需二次确认；忙碌时段已有客户预约。</p>
       </section>
 
-      <section v-else class="card card-pad">
-        <div class="between"><b class="t-14 num">12 月 {{ active }} 日预约</b><span class="t-12 muted">共 {{ dayAppointments.length }} 单</span></div>
-        <article v-for="a in dayAppointments" :key="a.time + a.name" class="ap">
-          <img class="cover" :src="a.img" :alt="a.svc" />
-          <span class="ap-info">
-            <span class="between"><b class="t-14">{{ a.name }}</b><span class="tag">{{ a.status }}</span></span>
-            <span class="t-13 ellipsis">{{ a.svc }}</span>
-            <span class="between"><span class="t-12 muted num">{{ a.time }}</span><button class="t-12 t-blue" @click="nav.go('therapistCustomers')">查看档案 ›</button></span>
-          </span>
-        </article>
-        <p v-if="!dayAppointments.length" class="empty t-13 muted">{{ activeDay.off ? '休息日暂无预约' : '当日暂无预约' }}</p>
-      </section>
+      <template v-else>
+        <div class="chips" role="tablist" aria-label="预约状态">
+          <button v-for="f in filters" :key="f" role="tab" class="chip" :class="{ on: filter === f }" :aria-selected="filter === f" @click="filter = f">
+            {{ f }}<span v-if="filterCount(f)" class="num"> {{ filterCount(f) }}</span>
+          </button>
+        </div>
+        <AppointmentCard
+          v-for="a in shownAppointments"
+          :key="a.id"
+          class="card card-pad"
+          :a="a"
+          :date="dateText"
+          @archive="openArchive"
+          @start="askStart"
+          @record="fillRecord"
+          @scan="openScan"
+        />
+        <p v-if="!shownAppointments.length" class="card empty t-13 muted">
+          {{ activeDay.off ? '休息日暂无预约' : filter === '全部' ? '所选日期暂无预约服务' : `暂无${filter}的预约` }}
+        </p>
+      </template>
     </div>
 
     <template #overlay>
@@ -142,6 +155,27 @@ function saveRest() {
         @cancel="slotConfirm = null"
         @confirm="confirmSlot"
       />
+      <ConfirmDialog
+        :open="!!dialog"
+        :title="dialog?.title"
+        :message="dialog?.message"
+        :confirm-text="dialog?.confirmText"
+        @cancel="dialog = null"
+        @confirm="confirmDialog"
+      />
+      <ScanRedeemSheet :appointment="scanFor" @close="scanFor = null" @confirm="confirmRedeem" />
+      <BottomSheet :open="!!noteFor" title="填写康复纪要" @close="noteFor = null">
+        <p v-if="noteFor" class="t-12 muted">{{ noteFor.name }} · {{ noteFor.svc }} · {{ noteFor.dur }}</p>
+        <label class="field">
+          <span class="t-13"><b>本次康复内容</b> <span class="t-orange">*</span></span>
+          <textarea v-model="note.content" rows="3" maxlength="300" placeholder="记录本次手法、训练动作与客户反馈"></textarea>
+        </label>
+        <label class="field">
+          <span class="t-13"><b>居家训练建议</b></span>
+          <textarea v-model="note.advice" rows="2" maxlength="200" placeholder="选填，同步至客户康复档案"></textarea>
+        </label>
+        <button class="btn btn-primary btn-block" @click="submitNote">提交康复纪要</button>
+      </BottomSheet>
       <BottomSheet :open="restOpen" title="设定下周休息日" @close="restOpen = false">
         <p class="t-12 muted">每月最多设置 5 天休息日，已选 {{ draft.length }} 天</p>
         <div class="days">
@@ -186,9 +220,12 @@ function saveRest() {
 .busy, i.busy { color: var(--c-primary-deep); background: var(--c-primary-soft); }
 .used, i.used { color: #fff; background: var(--c-primary); }
 .rest, i.rest { color: #9aa1ad; background: #f1f3f6; }
-.ap { display: flex; gap: 12px; padding: 12px 0; box-shadow: inset 0 -1px 0 var(--c-line); }
-.ap:last-of-type { box-shadow: none; padding-bottom: 0; }
-.cover { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 12px; }
-.ap-info { display: flex; flex: 1; flex-direction: column; justify-content: space-between; min-width: 0; }
-.empty { padding: 30px 0; text-align: center; }
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; padding: 6px 12px; font-size: 12px; color: #6b7383; background: #fff; border-radius: 999px; }
+.chip.on { font-weight: 700; color: var(--c-primary-deep); background: var(--c-primary-soft); }
+.empty { margin: 0; padding: 30px 0; text-align: center; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field textarea { width: 100%; padding: 10px 12px; font: inherit; font-size: 13px; line-height: 1.5; color: var(--c-ink); background: #f7f9fc; border: 0; border-radius: 12px; resize: none; }
+.field textarea:focus { outline: 2px solid var(--c-primary-soft); }
 </style>

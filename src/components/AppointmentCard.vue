@@ -1,0 +1,37 @@
+<script setup>
+import { actionLabel, recordLabel, statusTag } from '../useAppointmentFlow.js'
+
+defineProps({ a: { type: Object, required: true }, date: { type: String, default: '' } })
+const emit = defineEmits(['archive', 'start', 'record', 'scan'])
+</script>
+
+<template>
+  <article class="ac">
+    <div class="main">
+      <img class="cover" :src="a.img" :alt="a.svc" />
+      <span class="info">
+        <span class="top"><b class="t-14">{{ a.name }}</b><span class="tag" :class="statusTag[a.status]">{{ a.status }}</span></span>
+        <span class="t-13 ellipsis">{{ a.svc }} · {{ a.dur }}</span>
+        <span class="t-12 muted num ellipsis">{{ date }} {{ a.time }} · {{ a.id }}<template v-if="a.redeemed"> · 已核销</template></span>
+      </span>
+    </div>
+    <div v-if="a.status !== '已完成'" class="acts">
+      <template v-if="a.status === '待服务'">
+        <button class="btn btn-line btn-sm" @click="emit('archive', a)">查看档案</button>
+        <button class="btn btn-ghost btn-sm" @click="emit('start', a)">{{ actionLabel(a) }}</button>
+      </template>
+      <button v-else-if="a.status === '服务中'" class="btn btn-ghost btn-sm" @click="emit('record', a)">{{ recordLabel(a) }}</button>
+      <button v-if="!a.redeemed" class="btn btn-primary btn-sm" @click="emit('scan', a)">核销订单</button>
+    </div>
+  </article>
+</template>
+
+<style scoped>
+.ac { display: flex; flex-direction: column; gap: 10px; }
+.main { display: flex; gap: 12px; }
+.cover { flex: none; width: 72px; height: 72px; object-fit: cover; border-radius: 12px; }
+.info { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: 2px; min-width: 0; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.acts { display: flex; justify-content: flex-end; gap: 8px; }
+.tag-gold { color: #a26a00; background: #fff4d6; }
+</style>

@@ -4,7 +4,11 @@ import AppScreen from '../components/AppScreen.vue'
 import Icon from '../components/Icon.vue'
 import BottomSheet from '../components/BottomSheet.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
+import AppointmentCard from '../components/AppointmentCard.vue'
+import ScanRedeemSheet from '../components/ScanRedeemSheet.vue'
 import { currentTherapist, logoutEmployee } from '../employee.js'
+import { appointments } from '../therapist.js'
+import { useAppointmentFlow } from '../useAppointmentFlow.js'
 
 const nav = inject('nav')
 const me = computed(() => currentTherapist())
@@ -22,18 +26,11 @@ const baseTodos = [
 ]
 const todos = ref(isII.value ? [...baseTodos.map((t) => ({ ...t })), { t: '营养评估报告待上传', n: 1, view: true }] : baseTodos.map((t) => ({ ...t })))
 
-const bookings = ref(
-  isII.value
-    ? [
-        { id: 'SO2026110301', name: '赵同学', svc: '青少年儿童营养评估', dur: '45 分钟', time: '09:30', action: '开始评估', img: '/assets/service-nutrition.png', done: false },
-        { id: 'SO2026110302', name: '刘女士', svc: '颈肩腰放松疗程', dur: '50 分钟', time: '11:00', action: '开始服务', img: '/assets/service-back.png', done: false },
-      ]
-    : [
-        { id: 'SO2026102501', name: '张女士', svc: '膝关节运动康复', dur: '50 分钟', time: '10:00', action: '开始服务', img: '/assets/service-knee.png', done: false },
-        { id: 'SO2026110202', name: '李先生', svc: '运动损伤评估', dur: '60 分钟', time: '14:00', action: '开始评估', img: '/assets/service-injury.png', done: false },
-        { id: 'SO2026110203', name: '李先生', svc: '运动损伤评估', dur: '60 分钟', time: '15:30', action: '开始评估', img: '/assets/service-injury.png', done: false },
-      ],
-)
+const iiBookings = ref([
+  { id: 'SO2026110301', name: '赵同学', customerId: 'C001', svc: '青少年儿童营养评估', dur: '45 分钟', time: '09:30', img: '/assets/service-nutrition.png', isEval: true, status: '待服务', redeemed: false, total: 1, used: 0 },
+  { id: 'SO2026110302', name: '刘女士', customerId: 'C003', svc: '颈肩腰放松疗程', dur: '50 分钟', time: '11:00', img: '/assets/service-back.png', isEval: false, status: '待服务', redeemed: false, total: 10, used: 4 },
+])
+const bookings = computed(() => (isII.value ? iiBookings.value : appointments.filter((a) => a.d === 10)))
 const rank = [
   { n: 1, name: '林教练', lv: '首席康复师', store: '静安运动康复中心', v: 118, img: '/assets/coach-lin.png' },
   { n: 2, name: '赵教练', lv: '高级康复师', store: '静安运动康复中心', v: 106, img: '/assets/coach-zhao.png' },
@@ -45,56 +42,13 @@ function fill(t) {
   if (t.n > 0) t.n--
   nav.toast(`已打开${t.t.replace('待填写', '')}表单`)
 }
-bookings.value.forEach((b) => Object.assign(b, { status: '待服务', redeemed: false, isEval: b.action === '开始评估' }))
-
-const statusTag = { 待服务: '', 服务中: 'tag-blue', 待核销: '', 已完成: 'tag-gray' }
-const recordLabel = (b) => (b.isEval ? '填写评估资料' : '填写康复纪要')
-
-const dialog = ref(null)
-function askStart(b) {
-  dialog.value = {
-    title: `确认${b.action}`,
-    message: `${b.name} · ${b.svc}\n确认客户已到店，开始后将记录${b.isEval ? '评估' : '服务'}开始时间。`,
-    confirmText: b.action,
-    run: () => {
-      b.status = '服务中'
-      nav.toast(`${b.isEval ? '评估' : '服务'}已开始，完成后请${recordLabel(b)}`)
-    },
-  }
-}
-function askVerify(b) {
-  dialog.value = {
-    title: '确认核销订单',
-    message: `订单号 ${b.id}\n核销后订单不可撤回，请确认客户已出示核销码。`,
-    confirmText: '确认核销',
-    run: () => {
-      b.redeemed = true
-      if (b.status === '待核销') b.status = '已完成'
-      nav.toast(`订单 ${b.id} 已核销`)
-    },
-  }
-}
-function confirmDialog() {
-  dialog.value?.run()
-  dialog.value = null
-}
-
-const noteFor = ref(null)
-const note = ref({ content: '', advice: '' })
-function fillRecord(b) {
-  if (b.isEval) return nav.go('assessmentForm', { order: b.id })
-  note.value = { content: '', advice: '' }
-  noteFor.value = b
-}
-function submitNote() {
-  if (!note.value.content.trim()) return nav.toast('请填写本次康复内容')
-  const b = noteFor.value
-  b.status = b.redeemed ? '已完成' : '待核销'
-  const todo = todos.value.find((t) => t.t === '康复纪要待填写')
-  if (todo && todo.n > 0) todo.n--
-  noteFor.value = null
-  nav.toast(b.redeemed ? '康复纪要已提交，服务已完成' : '康复纪要已提交，请核销订单')
-}
+const { dialog, scanFor, noteFor, note, askStart, confirmDialog, openScan, confirmRedeem, fillRecord, submitNote } = useAppointmentFlow(nav, {
+  onNoteSubmitted: () => {
+    const todo = todos.value.find((t) => t.t === '康复纪要待填写')
+    if (todo && todo.n > 0) todo.n--
+  },
+})
+const openArchive = (b) => nav.go('therapistCustomerOrders', { id: b.customerId })
 function logout() {
   logoutEmployee()
   nav.toast('已退出员工端')
@@ -141,24 +95,17 @@ function logout() {
 
       <section class="card card-pad">
         <div class="between"><h2 class="sec-title">服务预约</h2><button class="t-12 muted" @click="nav.go('therapistSchedule')">查看全部 ›</button></div>
-        <article v-for="b in bookings" :key="b.id" class="bk">
-          <div class="row bk-main">
-            <img class="cover" :src="b.img" :alt="b.svc" />
-            <span class="grow bk-info">
-              <span class="between"><b class="t-14">{{ b.name }}</b><span class="tag" :class="statusTag[b.status]">{{ b.status }}</span></span>
-              <span class="t-13 ellipsis">{{ b.svc }} · {{ b.dur }}</span>
-              <span class="t-12 muted num">2026-12-10 {{ b.time }}<template v-if="b.redeemed"> · 已核销</template></span>
-            </span>
-          </div>
-          <span v-if="b.status !== '已完成'" class="row acts">
-            <template v-if="b.status === '待服务'">
-              <button class="btn btn-line btn-sm" @click="nav.go('therapistCustomers')">查看档案</button>
-              <button class="btn btn-ghost btn-sm" @click="askStart(b)">{{ b.action }}</button>
-            </template>
-            <button v-else-if="b.status === '服务中'" class="btn btn-ghost btn-sm" @click="fillRecord(b)">{{ recordLabel(b) }}</button>
-            <button v-if="!b.redeemed" class="btn btn-primary btn-sm" @click="askVerify(b)">核销订单</button>
-          </span>
-        </article>
+        <AppointmentCard
+          v-for="b in bookings"
+          :key="b.id"
+          class="bk"
+          :a="b"
+          date="2026-12-10"
+          @archive="openArchive"
+          @start="askStart"
+          @record="fillRecord"
+          @scan="openScan"
+        />
       </section>
 
       <template v-if="!isII">
@@ -183,6 +130,7 @@ function logout() {
         @cancel="dialog = null"
         @confirm="confirmDialog"
       />
+      <ScanRedeemSheet :appointment="scanFor" @close="scanFor = null" @confirm="confirmRedeem" />
       <BottomSheet :open="!!noteFor" title="填写康复纪要" @close="noteFor = null">
         <p v-if="noteFor" class="t-12 muted">{{ noteFor.name }} · {{ noteFor.svc }} · {{ noteFor.dur }}</p>
         <label class="field">
@@ -210,12 +158,8 @@ function logout() {
 .todo { gap: 10px; padding: 10px 0; box-shadow: inset 0 -1px 0 var(--c-line); }
 .todo:last-child { box-shadow: none; padding-bottom: 0; }
 .ti { display: grid; place-items: center; flex: none; width: 32px; height: 32px; color: var(--c-blue); background: var(--c-blue-soft); border-radius: 10px; }
-.bk { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; box-shadow: inset 0 -1px 0 var(--c-line); }
+.bk { padding: 12px 0; box-shadow: inset 0 -1px 0 var(--c-line); }
 .bk:last-child { box-shadow: none; padding-bottom: 0; }
-.bk-main { gap: 12px; align-items: stretch; }
-.cover { flex: none; width: 72px; height: 72px; object-fit: cover; border-radius: 12px; }
-.bk-info { display: flex; flex-direction: column; justify-content: space-between; gap: 2px; min-width: 0; }
-.acts { justify-content: flex-end; }
 .rk { gap: 10px; padding: 10px 0; }
 .rk-ava { flex: none; width: 40px; height: 40px; object-fit: cover; object-position: center 15%; border-radius: 50%; background: #eef3fa; }
 .no { display: grid; place-items: center; flex: none; width: 22px; height: 22px; font-size: 12px; color: #6b7383; background: #f1f3f6; border-radius: 7px; }
