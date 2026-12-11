@@ -107,6 +107,17 @@ const subCount = (s) => services.filter((x) => x.cat === cat.value && x.sub === 
   padding: 2px 14px 10px;
   background: linear-gradient(#f4f7fc 80%, rgba(244, 247, 252, 0));
 }
+/* 视图有 99px 顶部留白给透明导航栏，吸顶时需向上补齐背景，避免卡片从导航下方透出 */
+.filters::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 120px;
+  background: linear-gradient(180deg, #eef4fc, #f4f7fc);
+  pointer-events: none;
+}
 .cat-tabs { display: flex; justify-content: space-between; }
 .cat-tab {
   position: relative;
