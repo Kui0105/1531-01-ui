@@ -102,7 +102,7 @@ export const pageGroups = [
 export const allPages = pageGroups.flatMap((g) => g.pages)
 
 const routes = [
-  { path: '/', redirect: '/home' },
+  { path: '/', redirect: '/splash' },
   ...allPages.map((p) => ({ path: p.path, name: p.key, component: p.component, meta: { title: p.label } })),
 ]
 

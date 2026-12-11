@@ -7,8 +7,11 @@ const count = ref(3)
 let timer
 onMounted(() => {
   timer = setInterval(() => {
-    if (count.value > 0) count.value--
-    else clearInterval(timer)
+    count.value--
+    if (count.value <= 0) {
+      clearInterval(timer)
+      nav.go('role')
+    }
   }, 1000)
 })
 onBeforeUnmount(() => clearInterval(timer))
