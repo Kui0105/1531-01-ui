@@ -1,10 +1,7 @@
 <script setup>
-import { inject } from 'vue'
 import AppScreen from '../components/AppScreen.vue'
-import Icon from '../components/Icon.vue'
 import { coaches } from '../data.js'
 
-const nav = inject('nav')
 const score = 82
 const dims = [
   { t: '专注力', v: 76, lv: '良好', tip: '持续注意时长低于同龄均值 12%' },
@@ -78,10 +75,7 @@ const C = 2 * Math.PI * 52
       </section>
     </div>
 
-    <template #footer>
-      <button class="btn btn-line" @click="nav.toast('报告 PDF 已生成')"><Icon name="file" :size="16" />下载报告</button>
-      <button class="btn btn-primary grow" @click="nav.go('booking')">预约训练课程</button>
-    </template>
+
   </AppScreen>
 </template>
 
