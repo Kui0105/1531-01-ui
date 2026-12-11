@@ -64,7 +64,7 @@ const filterCount = (f) => (f === '全部' ? dayAppointments.value.length : dayA
 const shownAppointments = computed(() => (filter.value === '全部' ? dayAppointments.value : dayAppointments.value.filter((a) => a.status === filter.value)))
 const dateText = computed(() => `2026-12-${String(active.value).padStart(2, '0')}`)
 const flow = useAppointmentFlow(nav)
-const { askStart, openScan, fillRecord, copyLink, openUpload } = flow
+const { askStart, openScan, fillRecord, fillSummary, copyLink, openUpload } = flow
 const openArchive = (a) => nav.go('therapistCustomerOrders', { id: a.customerId })
 
 function selectWeek(w) {

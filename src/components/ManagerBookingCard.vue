@@ -78,7 +78,7 @@ function confirm() {
       </template>
       <template v-else>
         <button v-if="booking.status === '服务中' && booking.needSummary && !booking.summaryDone" class="btn btn-ghost btn-sm" @click="fillSummary(booking)">填写康复小结</button>
-        <button v-if="booking.status === '服务中'" class="btn btn-ghost btn-sm" @click="fillRecord(booking)">{{ recordLabel(booking) }}</button>
+        <button v-else-if="booking.status === '服务中' && !booking.needSummary" class="btn btn-ghost btn-sm" @click="fillRecord(booking)">{{ recordLabel(booking) }}</button>
         <button v-if="!booking.redeemed" class="btn btn-primary btn-sm" @click="openScan(booking)">核销订单</button>
       </template>
     </div>

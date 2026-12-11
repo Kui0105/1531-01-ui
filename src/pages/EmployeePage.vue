@@ -20,14 +20,13 @@ const stats = computed(() =>
 )
 const TODAY = 10
 const todayList = computed(() => (isII.value ? iiToday.value : appointments.filter((a) => a.d === TODAY)))
-const iiPending = computed(() => iiAppointments.filter((a) => a.status === '服务中'))
-const iiMatchers = {
-  note: (a) => !a.isEval && !a.isNutrition,
+const pending = computed(() => todayList.value.filter((a) => a.status === '服务中'))
+const matchers = {
+  note: (a) => !a.isEval && !a.isNutrition && !a.needSummary,
   summary: (a) => !a.isEval && a.needSummary && !a.summaryDone,
   assess: (a) => a.isEval && !a.isNutrition,
   nutrition: (a) => a.isNutrition,
 }
-const baseCounts = { note: 2, summary: 1, assess: 1 }
 const todoDefs = [
   { t: '康复纪要待填写', k: 'note', desc: '我服务中的订单，需填写本次康复纪要', btn: '填写', status: '服务中' },
   { t: '康复小结待填写', k: 'summary', desc: '客户已完成阶段服务次数，需填写康复小结', btn: '填写', status: '服务中' },
@@ -41,7 +40,7 @@ const todos = computed(() =>
     .map((t) => {
       let n
       if (t.k === 'verify') n = todayList.value.filter((a) => a.status === '待核销').length
-      else n = isII.value ? iiPending.value.filter(iiMatchers[t.k]).length : baseCounts[t.k]
+      else n = pending.value.filter(matchers[t.k]).length
       return { ...t, n }
     }),
 )

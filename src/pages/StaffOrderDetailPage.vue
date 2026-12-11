@@ -62,7 +62,7 @@ const actions = computed(() => {
     add('upload', '上传评估报告', 'ghost')
   } else if (a.status === '服务中') {
     if (a.needSummary && !a.summaryDone) add('summary', '填写康复小结', 'ghost')
-    add('record', recordLabel(a), 'ghost')
+    else if (!a.needSummary) add('record', recordLabel(a), 'ghost')
   }
   if (!a.redeemed) add('scan', '核销订单', 'primary')
   return list

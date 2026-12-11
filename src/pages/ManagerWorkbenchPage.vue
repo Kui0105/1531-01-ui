@@ -32,9 +32,9 @@ const todos = computed(() => {
   ]
   if (technical.value) {
     list.push(
-      { t: '康复纪要待填写', desc: '我服务中的订单，需填写本次康复纪要', n: mine.filter((b) => b.status === '服务中' && !b.isEval).length, btn: '填写', go: 'managerSchedule', q: scheduleQuery('服务中') },
+      { t: '康复纪要待填写', desc: '我服务中的订单，需填写本次康复纪要', n: mine.filter((b) => b.status === '服务中' && !b.isEval && !b.needSummary).length, btn: '填写', go: 'managerSchedule', q: scheduleQuery('服务中') },
       { t: '评估资料待填写', desc: '我服务中的评估订单，需填写评估资料', n: mine.filter((b) => b.status === '服务中' && b.isEval).length, btn: '填写', go: 'managerSchedule', q: scheduleQuery('服务中') },
-      { t: '康复小结待填写', desc: '客户已完成阶段服务次数，需填写康复小结', n: 1, btn: '填写', go: 'managerSchedule', q: scheduleQuery('服务中') },
+      { t: '康复小结待填写', desc: '客户已完成阶段服务次数，需填写康复小结', n: mine.filter((b) => b.status === '服务中' && b.needSummary && !b.summaryDone).length, btn: '填写', go: 'managerSchedule', q: scheduleQuery('服务中') },
     )
   }
   return list

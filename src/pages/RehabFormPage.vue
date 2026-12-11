@@ -19,26 +19,20 @@ const confirming = ref(false)
 const editable = computed(() => {
   const a = o.value?.raw
   if (!a || a.status !== '服务中') return false
-  return isSummary ? !a.summaryDone : true
+  return isSummary ? a.needSummary && !a.summaryDone : !a.needSummary
 })
 
 function askSubmit() {
   if (!text.value.trim()) return nav.toast(`请填写${cfg.label}`)
-  const a = o.value.raw
-  if (!isSummary && a.needSummary && !a.summaryDone) return nav.toast('本疗程已到小结节点，请先填写康复小结')
   confirming.value = true
 }
 
 function submit() {
   confirming.value = false
   const a = o.value.raw
-  if (isSummary) {
-    a.summaryDone = true
-    nav.toast('康复小结已提交，已同步至客户康复档案')
-  } else {
-    a.status = a.redeemed ? '已完成' : '待核销'
-    nav.toast(a.redeemed ? '康复纪要已提交，服务已完成' : '康复纪要已提交，请扫码核销订单')
-  }
+  if (isSummary) a.summaryDone = true
+  a.status = a.redeemed ? '已完成' : '待核销'
+  nav.toast(a.redeemed ? `${cfg.label}已提交，服务已完成` : `${cfg.label}已提交，请扫码核销订单`)
   setTimeout(() => nav.back(), 500)
 }
 </script>

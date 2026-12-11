@@ -30,7 +30,7 @@ const openDetail = () => nav.go('staffOrderDetail', { id: props.a.id, src: props
       </template>
       <template v-else-if="a.status === '服务中'">
         <button v-if="a.needSummary && !a.summaryDone" class="btn btn-ghost btn-sm" @click="emit('summary', a)">填写康复小结</button>
-        <button class="btn btn-ghost btn-sm" @click="emit('record', a)">{{ recordLabel(a) }}</button>
+        <button v-else-if="!a.needSummary" class="btn btn-ghost btn-sm" @click="emit('record', a)">{{ recordLabel(a) }}</button>
       </template>
       <button v-if="!a.redeemed" class="btn btn-primary btn-sm" @click="emit('scan', a)">核销订单</button>
     </div>

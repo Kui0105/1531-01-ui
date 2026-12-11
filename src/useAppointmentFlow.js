@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 
 export const actionLabel = (a) => (a.isEval ? '开始评估' : '开始服务')
-export const recordLabel = (a) => (a.isEval ? '填写评估资料' : '填写康复纪要')
+export const recordLabel = (a) => (a.isEval ? '填写评估资料' : a.needSummary ? '填写康复小结' : '填写康复纪要')
 export const statusTag = { 待服务: '', 服务中: 'tag-blue', 待核销: 'tag-gold', 已完成: 'tag-gray' }
 
 export function useAppointmentFlow(nav, { src } = {}) {
