@@ -33,6 +33,46 @@ const days = Array.from({ length: 11 }, (_, i) => {
 const slots = computed(() => (coach.value && day.value ? bookingSlots(day.value, coach.value) : []))
 const freeCount = computed(() => slots.value.filter((s) => s.available).length)
 
+const MAX_SHOWN = 20
+const inputEl = ref(null)
+const pickerOpen = ref(false)
+const query = ref('')
+const active = ref(0)
+const inputText = computed(() => (pickerOpen.value ? query.value : customer.value ? `${customer.value.name}  ${customer.value.phone}` : ''))
+const matched = computed(() => {
+  const kw = query.value.trim().toLowerCase()
+  if (!kw) return customers
+  return customers.filter((c) => [c.name, c.phone, c.phone.replace(/\*/g, ''), c.type].some((v) => v.toLowerCase().includes(kw)))
+})
+const shown = computed(() => matched.value.slice(0, MAX_SHOWN))
+
+function openPicker() {
+  query.value = ''
+  active.value = Math.max(0, shown.value.findIndex((c) => c.id === customerId.value))
+  pickerOpen.value = true
+}
+function onInput(e) {
+  query.value = e.target.value
+  active.value = 0
+  pickerOpen.value = true
+}
+function pickCustomer(c) {
+  customerId.value = c.id
+  pickerOpen.value = false
+  inputEl.value?.blur()
+}
+function clearCustomer() {
+  customerId.value = ''
+  inputEl.value?.focus()
+}
+function onKey(e) {
+  if (e.isComposing || e.keyCode === 229) return
+  if (e.key === 'ArrowDown') { e.preventDefault(); active.value = Math.min(active.value + 1, shown.value.length - 1) }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); active.value = Math.max(active.value - 1, 0) }
+  else if (e.key === 'Enter' && shown.value[active.value]) { e.preventDefault(); pickCustomer(shown.value[active.value]) }
+  else if (e.key === 'Escape') { pickerOpen.value = false; inputEl.value?.blur() }
+}
+
 watch(customerId, () => { orderId.value = '' })
 watch(orderId, () => { coach.value = '' })
 watch(coach, () => { day.value = 0 })
@@ -75,18 +115,45 @@ function confirmBooking() {
 
       <section class="card card-pad step" aria-labelledby="s1">
         <h2 id="s1" class="t-14"><span class="no num">1</span>选择客户</h2>
-        <div class="opts">
-          <button
-            v-for="c in customers" :key="c.id" class="row" :class="{ on: customerId === c.id }"
-            :aria-pressed="customerId === c.id" @click="customerId = c.id"
-          >
-            <span class="avatar" aria-hidden="true">{{ c.name.slice(0, 1) }}</span>
-            <span class="grow">
-              <b class="t-14">{{ c.name }}</b>
-              <span class="t-12 muted num block">{{ c.phone }}</span>
-            </span>
-            <span class="tag t-11">{{ c.type }}</span>
-          </button>
+        <div class="combo" :class="{ open: pickerOpen }">
+          <div class="cb-field">
+            <svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <input
+              ref="inputEl" :value="inputText" type="text" class="t-14" placeholder="输入姓名 / 手机号 / 客户类型搜索"
+              role="combobox" aria-autocomplete="list" aria-controls="customer-list" :aria-expanded="pickerOpen"
+              aria-labelledby="s1" autocomplete="off"
+              @focus="openPicker" @input="onInput" @blur="pickerOpen = false" @keydown="onKey"
+            >
+            <button v-if="customer && !pickerOpen" class="clear" aria-label="清除已选客户" @click="clearCustomer">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+            <svg v-else class="caret" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </div>
+          <div v-if="pickerOpen" id="customer-list" class="menu" role="listbox" aria-label="客户列表">
+            <p class="menu-meta t-11 muted">{{ query.trim() ? `匹配到 ${matched.length} 位客户` : `共 ${customers.length} 位客户，可输入关键词筛选` }}</p>
+            <button
+              v-for="(c, i) in shown" :key="c.id" class="row" role="option"
+              :class="{ on: customerId === c.id, hl: i === active }" :aria-selected="customerId === c.id"
+              @mousedown.prevent @click="pickCustomer(c)" @mouseenter="active = i"
+            >
+              <span class="avatar" aria-hidden="true">{{ c.name.slice(0, 1) }}</span>
+              <span class="grow">
+                <b class="t-14">{{ c.name }}</b>
+                <span class="t-12 muted num block">{{ c.phone }}</span>
+              </span>
+              <span class="tag t-11">{{ c.type }}</span>
+            </button>
+            <p v-if="!matched.length" class="empty t-12 muted">未找到匹配的客户</p>
+            <p v-else-if="matched.length > shown.length" class="empty t-11 muted">仅显示前 {{ shown.length }} 位，请输入更精确的关键词</p>
+          </div>
+        </div>
+        <div v-if="customer && !pickerOpen" class="picked">
+          <span class="avatar" aria-hidden="true">{{ customer.name.slice(0, 1) }}</span>
+          <span class="grow">
+            <b class="t-14">{{ customer.name }}</b>
+            <span class="t-12 muted num block">{{ customer.phone }} · 可预约服务 {{ orders.length }} 项</span>
+          </span>
+          <span class="tag t-11">{{ customer.type }}</span>
         </div>
       </section>
 
@@ -186,6 +253,23 @@ function confirmBooking() {
 .row.on { background: #fff6ee; border-color: var(--c-primary); }
 .row .grow { flex: 1; min-width: 0; }
 .row .block { margin-top: 2px; }
+.combo { margin-top: 12px; }
+.cb-field { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; color: var(--c-sub); background: #f6f8fb; border: 1.5px solid transparent; border-radius: 12px; transition: border-color 0.2s, background 0.2s; }
+.combo.open .cb-field { background: #fff; border-color: var(--c-primary); }
+.cb-field input { flex: 1; min-width: 0; height: 100%; color: var(--c-ink); background: transparent; border: 0; outline: none; }
+.cb-field input::placeholder { font-size: 13px; color: #a3adbb; }
+.ico, .caret { flex: none; }
+.combo.open .caret { transform: rotate(180deg); }
+.clear { display: grid; place-items: center; flex: none; width: 22px; height: 22px; color: #fff; background: #c9d1dc; border-radius: 50%; }
+.menu { display: flex; flex-direction: column; gap: 6px; max-height: 280px; margin-top: 8px; padding: 8px; overflow-y: auto; background: #fff; border: 1px solid #edf0f4; border-radius: 12px; box-shadow: 0 10px 24px rgba(30, 42, 66, 0.1); overscroll-behavior: contain; }
+.menu-meta { padding: 2px 4px 4px; }
+.menu .row { background: transparent; }
+.menu .row.hl { background: #f6f8fb; }
+.menu .row.on { background: #fff6ee; border-color: var(--c-primary); }
+.empty { padding: 12px 4px; text-align: center; }
+.picked { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 10px 12px; background: #fff6ee; border: 1.5px solid var(--c-primary); border-radius: 12px; }
+.picked .grow { flex: 1; min-width: 0; }
+.picked .block { margin-top: 2px; }
 .avatar { display: grid; place-items: center; flex: none; width: 36px; height: 36px; font-size: 14px; font-weight: 700; color: var(--c-primary); background: #ffeedd; border-radius: 50%; }
 .cover { flex: none; width: 44px; height: 44px; object-fit: cover; border-radius: 10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
