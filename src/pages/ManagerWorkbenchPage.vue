@@ -19,7 +19,7 @@ const goals = [
 const me = computed(() => currentManager())
 const technical = computed(() => me.value.kind === '技术型店长')
 const todos = ref([
-  { t: '订单待核销', n: 1, go: 'managerSchedule' },
+  { t: '订单待核销', n: 1, go: 'managerSchedule', q: { tab: '预约服务', status: '待核销' } },
   { t: '客户复测待处理', n: 2, go: 'managerCustomers' },
   ...(technical.value
     ? [
@@ -92,7 +92,7 @@ function logout() {
         <div class="between"><h2 class="sec-title">待办事项</h2><span class="t-12 muted">{{ todos.reduce((a, t) => a + t.n, 0) }} 项待处理</span></div>
         <div v-for="t in todos" :key="t.t" class="between todo">
           <span><b class="t-14">{{ t.t }}</b><span class="t-12 muted block">{{ t.n }} 项待处理</span></span>
-          <button class="btn btn-ghost btn-sm" @click="nav.go(t.go)">查看</button>
+          <button class="btn btn-ghost btn-sm" @click="nav.go(t.go, t.q)">查看</button>
         </div>
       </section>
 

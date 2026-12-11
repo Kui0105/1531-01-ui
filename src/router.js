@@ -91,6 +91,7 @@ export const pageGroups = [
       page('优惠券发放', 'managerCoupons', () => import('./pages/ManagerCouponsPage.vue')),
       page('投诉反馈', 'managerComplaints', () => import('./pages/ManagerComplaintsPage.vue')),
       page('绩效', 'managerPerformance', () => import('./pages/ManagerPerformancePage.vue')),
+      page('人员绩效详情', 'managerStaffPerformance', () => import('./pages/ManagerStaffPerformancePage.vue')),
     ],
   },
 ]

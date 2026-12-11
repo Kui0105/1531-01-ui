@@ -1,6 +1,7 @@
 <script setup>
 import { computed, inject, ref } from 'vue'
 import AppScreen from '../components/AppScreen.vue'
+import ConfirmDialog from '../components/ConfirmDialog.vue'
 
 const nav = inject('nav')
 const tab = ref('全部')
@@ -13,9 +14,18 @@ const shown = computed(() => list.value.filter((c) => tab.value === '全部' || 
 const tagCls = { 待受理: '', 处理中: 'tag-blue', 已处理: 'tag-gray' }
 const nextStep = { 待受理: ['受理', '处理中'], 处理中: ['处理完成', '已处理'] }
 
-function advance(c) {
+const confirmMsg = {
+  待受理: '受理后状态将变为「处理中」，并通知客户投诉已受理。',
+  处理中: '标记处理完成后将通知客户处理结果，且无法撤回。',
+}
+const pending = ref(null)
+const pendingLabel = computed(() => (pending.value ? nextStep[pending.value.status][0] : ''))
+
+function confirmAdvance() {
+  const c = pending.value
   const [label, to] = nextStep[c.status]
   c.status = to
+  pending.value = null
   nav.toast(`已${label}`)
 }
 </script>
@@ -30,11 +40,22 @@ function advance(c) {
         <p class="t-13 desc">{{ c.d }}</p>
         <span class="between">
           <span class="t-12 muted num">{{ c.who }}</span>
-          <button v-if="nextStep[c.status]" class="btn btn-primary btn-sm" @click="advance(c)">{{ nextStep[c.status][0] }}</button>
+          <button v-if="nextStep[c.status]" class="btn btn-primary btn-sm" @click="pending = c">{{ nextStep[c.status][0] }}</button>
         </span>
       </article>
       <p v-if="!shown.length" class="empty t-13 muted">暂无{{ tab }}的投诉</p>
     </div>
+
+    <template #overlay>
+      <ConfirmDialog
+        :open="!!pending"
+        :title="`确认${pendingLabel}`"
+        :message="pending ? `${pending.who}\n${pending.type} · ${pending.store}\n${confirmMsg[pending.status]}` : ''"
+        :confirm-text="pendingLabel"
+        @cancel="pending = null"
+        @confirm="confirmAdvance"
+      />
+    </template>
   </AppScreen>
 </template>
 

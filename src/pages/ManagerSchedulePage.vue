@@ -3,11 +3,15 @@ import { computed, inject, ref } from 'vue'
 import AppScreen from '../components/AppScreen.vue'
 import BottomSheet from '../components/BottomSheet.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
+import { useRoute } from 'vue-router'
 import BookingCard from '../components/ManagerBookingCard.vue'
+import ScanRedeemSheet from '../components/ScanRedeemSheet.vue'
 import { currentManager } from '../employee.js'
 
 const nav = inject('nav')
+const route = useRoute()
 const me = computed(() => currentManager())
+const showSlots = computed(() => me.value.kind === '技术型店长')
 const staffList = computed(() => ['全部康复师', '林教练', '赵教练', '陈教练', me.value.name])
 const staff = ref('全部康复师')
 const staffOpen = ref(false)
@@ -21,7 +25,9 @@ const week = ref('本周')
 const days = computed(() => weeks.value[week.value])
 const active = ref(10)
 const activeDay = computed(() => days.value.find((d) => d.d === active.value) || days.value[0])
-const tab = ref('预约时段')
+const tab = ref(showSlots.value && route.query.tab !== '预约服务' ? '预约时段' : '预约服务')
+const filters = ['全部', '待服务', '服务中', '待核销', '已完成']
+const filter = ref(filters.includes(route.query.status) ? route.query.status : '全部')
 
 const legend = [
   { k: 'free', t: '空闲' }, { k: 'busy', t: '忙碌' }, { k: 'used', t: '占用' }, { k: 'rest', t: '休息' },
@@ -30,17 +36,29 @@ const label = Object.fromEntries(legend.map((l) => [l.k, l.t]))
 const occupied = ref({})
 
 const bookings = ref([
-  { d: 10, id: 'SO2026102501', name: '张女士', svc: '膝关节运动康复 · 50 分钟', time: '10:00', coach: '林教练', status: '待服务', img: '/assets/service-knee.png' },
-  { d: 10, id: 'SO2026110202', name: '李先生', svc: '运动损伤评估 · 60 分钟', time: '14:00', coach: '林教练', status: '待服务', img: '/assets/service-injury.png' },
-  { d: 10, id: 'SO2026110203', name: '李先生', svc: '运动损伤评估 · 60 分钟', time: '15:30', coach: '赵教练', status: '待服务', img: '/assets/service-injury.png' },
-  { d: 10, id: 'SO2026110205', name: '王女士', svc: '颈肩腰放松疗程 · 50 分钟', time: '16:00', coach: '陈教练', status: '服务中', img: '/assets/service-back.png' },
-  { d: 10, id: 'SO2026110207', name: '张女士', svc: '膝关节运动康复 · 50 分钟', time: '17:30', coach: '林教练', status: '待核销', img: '/assets/service-knee.png' },
-  { d: 11, id: 'SO2026110208', name: '赵同学', svc: '青少年运动脑科学评估 · 90 分钟', time: '10:00', coach: '赵教练', status: '待服务', img: '/assets/service-brain.png' },
-  { d: 15, id: 'SO2026110209', name: '刘女士', svc: '青少年儿童营养评估 · 45 分钟', time: '11:00', coach: '陈教练', status: '待服务', img: '/assets/service-nutrition.png' },
+  { d: 10, id: 'SO2026102501', name: '张女士', svc: '膝关节运动康复', dur: '50 分钟', used: 2, total: 10, time: '10:00', coach: '林教练', status: '待服务', img: '/assets/service-knee.png' },
+  { d: 10, id: 'SO2026110202', name: '李先生', svc: '运动损伤评估', dur: '60 分钟', used: 2, total: 10, time: '14:00', coach: '林教练', status: '待服务', img: '/assets/service-injury.png' },
+  { d: 10, id: 'SO2026110203', name: '李先生', svc: '运动损伤评估', dur: '60 分钟', used: 2, total: 10, time: '15:30', coach: '赵教练', status: '待服务', img: '/assets/service-injury.png' },
+  { d: 10, id: 'SO2026110205', name: '王女士', svc: '颈肩腰放松疗程', dur: '50 分钟', used: 2, total: 10, time: '16:00', coach: '陈教练', status: '服务中', img: '/assets/service-back.png' },
+  { d: 10, id: 'SO2026110207', name: '张女士', svc: '膝关节运动康复', dur: '50 分钟', used: 2, total: 10, time: '17:30', coach: '林教练', status: '待核销', img: '/assets/service-knee.png' },
+  { d: 11, id: 'SO2026110208', name: '赵同学', svc: '青少年运动脑科学评估', dur: '90 分钟', used: 2, total: 10, time: '10:00', coach: '赵教练', status: '待服务', img: '/assets/service-brain.png' },
+  { d: 15, id: 'SO2026110209', name: '刘女士', svc: '青少年儿童营养评估', dur: '45 分钟', used: 2, total: 10, time: '11:00', coach: '陈教练', status: '待服务', img: '/assets/service-nutrition.png' },
 ])
 const dayBookings = computed(() =>
   bookings.value.filter((b) => b.d === active.value && (staff.value === '全部康复师' || b.coach === staff.value)),
 )
+const filterCount = (f) => (f === '全部' ? dayBookings.value.length : dayBookings.value.filter((b) => b.status === f).length)
+const shownBookings = computed(() => (filter.value === '全部' ? dayBookings.value : dayBookings.value.filter((b) => b.status === filter.value)))
+const dateText = computed(() => `2026-12-${String(active.value).padStart(2, '0')}`)
+const scanFor = ref(null)
+function confirmRedeem() {
+  const b = scanFor.value
+  b.redeemed = true
+  if (b.used < b.total) b.used++
+  if (b.status === '待核销') b.status = '已完成'
+  scanFor.value = null
+  nav.toast(`订单 ${b.id} 已核销`)
+}
 const slots = computed(() => {
   const busy = new Set(dayBookings.value.map((b) => b.time))
   return Array.from({ length: 24 }, (_, i) => {
@@ -119,7 +137,7 @@ function saveRest() {
         <p v-else class="t-12 muted note">本周排班仅查看，可切换至下周设置休息日。</p>
       </section>
 
-      <div class="tabs" role="tablist" aria-label="排班内容">
+      <div v-if="showSlots" class="tabs" role="tablist" aria-label="排班内容">
         <button v-for="t in ['预约时段', '预约服务']" :key="t" role="tab" :aria-selected="tab === t" :class="{ on: tab === t }" @click="tab = t">
           {{ t }}<em v-if="t === '预约服务' && dayBookings.length" class="cnt num">{{ dayBookings.length }}</em>
         </button>
@@ -137,17 +155,25 @@ function saveRest() {
         </div>
       </section>
 
-      <section v-else class="card card-pad">
-        <div class="between">
-          <b class="t-14 num">12 月 {{ active }} 日门店预约</b>
-          <button class="t-12 t-blue" @click="nav.toast('已打开代客下单')">＋ 代客下单</button>
+      <template v-else>
+        <div class="between toolbar">
+          <span><b class="t-15">预约服务</b><span class="t-12 muted num"> · 12 月 {{ active }} 日 周{{ activeDay.w }}</span></span>
+          <button class="add t-12" @click="nav.toast('已打开代客下单')">＋ 代客下单</button>
         </div>
-        <BookingCard v-for="b in dayBookings" :key="b.id" :booking="b" :date="`2026-12-${active}`" />
-        <p v-if="!dayBookings.length" class="empty t-13 muted">当日暂无预约</p>
-      </section>
+        <div class="chips" role="tablist" aria-label="预约状态">
+          <button v-for="f in filters" :key="f" role="tab" class="chip" :class="{ on: filter === f }" :aria-selected="filter === f" @click="filter = f">
+            {{ f }}<span v-if="filterCount(f)" class="num"> {{ filterCount(f) }}</span>
+          </button>
+        </div>
+        <BookingCard v-for="b in shownBookings" :key="b.id" class="card card-pad" :booking="b" :date="dateText" @scan="scanFor = b" />
+        <p v-if="!shownBookings.length" class="card empty t-13 muted">
+          {{ activeDay.rest ? '休息日暂无预约' : filter === '全部' ? '所选日期暂无预约服务' : `暂无${filter}的预约` }}
+        </p>
+      </template>
     </div>
 
     <template #overlay>
+      <ScanRedeemSheet :appointment="scanFor" @close="scanFor = null" @confirm="confirmRedeem" />
       <ConfirmDialog
         :open="!!slotConfirm"
         :title="slotWillOccupy ? '确认设为占用' : '确认取消占用'"
@@ -206,7 +232,13 @@ function saveRest() {
 .busy, i.busy { color: var(--c-primary-deep); background: var(--c-primary-soft); }
 .used, i.used { color: #fff; background: var(--c-primary); }
 .rest, i.rest { color: #9aa1ad; background: #f1f3f6; }
-.empty { padding: 30px 0; text-align: center; }
+.empty { margin: 0; padding: 30px 0; text-align: center; }
+.toolbar { padding: 4px 2px 0; }
+.add { padding: 6px 12px; font-weight: 700; color: var(--c-primary-deep); background: var(--c-primary-soft); border-radius: 999px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; padding: 6px 12px; font-size: 12px; color: #6b7383; background: #fff; border-radius: 999px; }
+.chip.on { font-weight: 700; color: var(--c-primary-deep); background: var(--c-primary-soft); }
 .staff { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .opt { padding: 12px; font-size: 14px; border: 1px solid var(--c-line); border-radius: 12px; background: #fff; }
 .opt.on { color: var(--c-primary-deep); border-color: var(--c-primary); background: #fff8f1; }
