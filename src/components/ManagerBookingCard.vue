@@ -38,11 +38,11 @@ function change(c) {
 </template>
 
 <style scoped>
-.bk { display: flex; flex-direction: column; gap: 10px; }
+.bk { display: flex; flex-direction: column; gap: 12px; }
 .main { display: flex; gap: 12px; }
-.cover { flex: none; width: 72px; height: 72px; object-fit: cover; border-radius: 12px; }
-.info { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: 2px; min-width: 0; }
+.cover { flex: none; width: 76px; height: 76px; object-fit: cover; border-radius: 12px; }
+.info { display: flex; flex: 1; flex-direction: column; gap: 5px; min-width: 0; line-height: 1.4; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.acts { display: flex; justify-content: flex-end; gap: 8px; padding-top: 10px; box-shadow: inset 0 1px 0 var(--c-line); }
+.acts { display: flex; justify-content: flex-end; gap: 8px; padding-top: 12px; box-shadow: inset 0 1px 0 var(--c-line); }
 .pick { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 </style>

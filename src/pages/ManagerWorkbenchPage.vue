@@ -98,12 +98,12 @@ function logout() {
 
       <section class="card card-pad">
         <div class="between"><h2 class="sec-title">服务预约</h2><button class="t-12 muted" @click="nav.go('managerSchedule')">查看全部 ›</button></div>
-        <BookingCard v-for="b in bookings" :key="b.id" :booking="b" />
+        <div class="bk-list"><BookingCard v-for="b in bookings" :key="b.id" :booking="b" /></div>
       </section>
 
       <section v-if="technical" class="card card-pad">
         <div class="between"><h2 class="sec-title">我的服务预约</h2><span class="tag tag-blue">技术型店长</span></div>
-        <BookingCard v-for="b in myBookings" :key="b.id" :booking="b" />
+        <div class="bk-list"><BookingCard v-for="b in myBookings" :key="b.id" :booking="b" /></div>
       </section>
 
       <section class="card card-pad">
@@ -120,6 +120,8 @@ function logout() {
 </template>
 
 <style scoped>
+.bk-list { display: flex; flex-direction: column; gap: 16px; margin-top: 14px; }
+.bk-list > :deep(.bk + .bk) { padding-top: 16px; box-shadow: inset 0 1px 0 var(--c-line); }
 .me { display: flex; align-items: center; gap: 12px; }
 .ava { width: 48px; height: 48px; object-fit: cover; object-position: center 15%; border-radius: 50%; background: var(--c-blue-soft); }
 .rk-ava { flex: none; width: 40px; height: 40px; object-fit: cover; object-position: center 15%; border-radius: 50%; background: #eef3fa; }
