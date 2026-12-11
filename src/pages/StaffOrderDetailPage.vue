@@ -11,7 +11,7 @@ import { actionLabel, recordLabel, useAppointmentFlow } from '../useAppointmentF
 
 const nav = inject('nav')
 const route = useRoute()
-const flow = useAppointmentFlow(nav)
+const flow = useAppointmentFlow(nav, { src: () => o.value?.src })
 
 const o = computed(() => resolveStaffOrder(route.query))
 const price = computed(() => (o.value ? unitPrice(o.value.svc) : 0))
@@ -60,7 +60,10 @@ const actions = computed(() => {
   if (a.status === '服务中' && a.isNutrition) {
     add('copy', '复制链接')
     add('upload', '上传评估报告', 'ghost')
-  } else if (a.status === '服务中') add('record', recordLabel(a), 'ghost')
+  } else if (a.status === '服务中') {
+    if (a.needSummary && !a.summaryDone) add('summary', '填写康复小结', 'ghost')
+    add('record', recordLabel(a), 'ghost')
+  }
   if (!a.redeemed) add('scan', '核销订单', 'primary')
   return list
 })
@@ -72,6 +75,7 @@ function run(key) {
   if (key === 'history') return nav.go('therapistServiceHistory', { order: x.id })
   if (key === 'start') return flow.askStart(a)
   if (key === 'record') return flow.fillRecord(a)
+  if (key === 'summary') return flow.fillSummary(a)
   if (key === 'scan') return flow.openScan(a)
   if (key === 'copy') return flow.copyLink(a)
   if (key === 'upload') return flow.openUpload(a)

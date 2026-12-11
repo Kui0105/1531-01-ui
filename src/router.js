@@ -80,6 +80,7 @@ export const pageGroups = [
       page('客户服务订单', 'therapistCustomerOrders', () => import('./pages/TherapistCustomerOrdersPage.vue')),
       page('服务记录', 'therapistServiceHistory', () => import('./pages/TherapistServiceHistoryPage.vue')),
       page('订单详情', 'staffOrderDetail', () => import('./pages/StaffOrderDetailPage.vue')),
+      page('康复纪要/小结', 'rehabForm', () => import('./pages/RehabFormPage.vue')),
     ],
   },
   {

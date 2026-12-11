@@ -49,34 +49,6 @@ function doSubmit() {
   />
   <ScanRedeemSheet :appointment="f.scanFor.value" @close="f.scanFor.value = null" @confirm="f.confirmRedeem" />
 
-  <BottomSheet :open="!!f.noteFor.value" title="填写康复纪要" @close="f.noteFor.value = null">
-    <p v-if="f.noteFor.value" class="t-12 muted">{{ f.noteFor.value.name }} · {{ f.noteFor.value.svc }} · {{ f.noteFor.value.dur }}</p>
-    <label class="field">
-      <span class="t-13"><b>本次康复内容</b> <span class="t-orange">*</span></span>
-      <textarea v-model="f.note.value.content" rows="3" maxlength="300" placeholder="记录本次手法、训练动作与客户反馈"></textarea>
-    </label>
-    <label class="field">
-      <span class="t-13"><b>居家训练建议</b></span>
-      <textarea v-model="f.note.value.advice" rows="2" maxlength="200" placeholder="选填，同步至客户康复档案"></textarea>
-    </label>
-    <button class="btn btn-primary btn-block" @click="f.submitNote">提交康复纪要</button>
-  </BottomSheet>
-
-  <BottomSheet :open="!!f.summaryFor.value" title="填写康复小结" @close="f.summaryFor.value = null">
-    <p v-if="f.summaryFor.value" class="t-12 muted">
-      {{ f.summaryFor.value.name }} · {{ f.summaryFor.value.svc }} · 已服务 {{ f.summaryFor.value.used }}/{{ f.summaryFor.value.total }} 次
-    </p>
-    <label class="field">
-      <span class="t-13"><b>阶段康复效果</b> <span class="t-orange">*</span></span>
-      <textarea v-model="f.summary.value.progress" rows="3" maxlength="300" placeholder="总结本阶段客户改善情况、功能恢复程度"></textarea>
-    </label>
-    <label class="field">
-      <span class="t-13"><b>后续康复计划</b></span>
-      <textarea v-model="f.summary.value.plan" rows="2" maxlength="200" placeholder="选填，建议后续疗程与训练重点"></textarea>
-    </label>
-    <button class="btn btn-primary btn-block" @click="f.submitSummary">提交康复小结</button>
-  </BottomSheet>
-
   <BottomSheet :open="!!f.uploadFor.value" title="上传评估报告" @close="f.uploadFor.value = null">
     <template v-if="f.uploadFor.value">
       <p class="t-12 muted">{{ f.uploadFor.value.name }} · {{ f.uploadFor.value.svc }} · 订单 {{ f.uploadFor.value.id }}</p>

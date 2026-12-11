@@ -18,7 +18,7 @@ const coaches = [
 
 const me = computed(() => currentManager())
 const mine = computed(() => me.value.kind === '技术型店长' && props.booking.coach === me.value.name)
-const { dialog, scanFor, noteFor, note, askStart, confirmDialog, openScan, confirmRedeem, fillRecord, submitNote } = useAppointmentFlow(nav)
+const { dialog, scanFor, askStart, confirmDialog, openScan, confirmRedeem, fillRecord, fillSummary } = useAppointmentFlow(nav, { src: 'm' })
 
 const root = ref(null)
 const host = ref(null)
@@ -77,6 +77,7 @@ function confirm() {
         <button class="btn btn-primary btn-sm" @click="askStart(booking)">{{ actionLabel(booking) }}</button>
       </template>
       <template v-else>
+        <button v-if="booking.status === '服务中' && booking.needSummary && !booking.summaryDone" class="btn btn-ghost btn-sm" @click="fillSummary(booking)">填写康复小结</button>
         <button v-if="booking.status === '服务中'" class="btn btn-ghost btn-sm" @click="fillRecord(booking)">{{ recordLabel(booking) }}</button>
         <button v-if="!booking.redeemed" class="btn btn-primary btn-sm" @click="openScan(booking)">核销订单</button>
       </template>
@@ -128,18 +129,6 @@ function confirm() {
         @confirm="confirmDialog"
       />
       <ScanRedeemSheet :appointment="scanFor" @close="scanFor = null" @confirm="confirmRedeem" />
-      <BottomSheet :open="!!noteFor" title="填写康复纪要" @close="noteFor = null">
-        <p v-if="noteFor" class="t-12 muted">{{ noteFor.name }} · {{ noteFor.svc }} · {{ noteFor.dur }}</p>
-        <label class="field">
-          <span class="t-13"><b>本次康复内容</b> <span class="t-orange">*</span></span>
-          <textarea v-model="note.content" rows="3" maxlength="300" placeholder="记录本次手法、训练动作与客户反馈"></textarea>
-        </label>
-        <label class="field">
-          <span class="t-13"><b>居家训练建议</b></span>
-          <textarea v-model="note.advice" rows="2" maxlength="200" placeholder="选填，客户可在康复档案中查看"></textarea>
-        </label>
-        <button class="btn btn-primary full" @click="submitNote">提交康复纪要</button>
-      </BottomSheet>
     </Teleport>
   </article>
 </template>

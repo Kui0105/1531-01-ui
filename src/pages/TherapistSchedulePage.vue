@@ -181,6 +181,7 @@ function saveRest() {
           @archive="openArchive"
           @start="askStart"
           @record="fillRecord"
+          @summary="fillSummary"
           @scan="openScan"
           @copy="copyLink"
           @upload="openUpload"

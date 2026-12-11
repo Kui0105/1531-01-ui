@@ -4,7 +4,7 @@ import { actionLabel, recordLabel, statusTag } from '../useAppointmentFlow.js'
 import { inject } from 'vue'
 
 const props = defineProps({ a: { type: Object, required: true }, date: { type: String, default: '' }, src: { type: String, default: 't' } })
-const emit = defineEmits(['archive', 'start', 'record', 'scan', 'copy', 'upload'])
+const emit = defineEmits(['archive', 'start', 'record', 'summary', 'scan', 'copy', 'upload'])
 const nav = inject('nav')
 const openDetail = () => nav.go('staffOrderDetail', { id: props.a.id, src: props.src })
 </script>
@@ -28,7 +28,10 @@ const openDetail = () => nav.go('staffOrderDetail', { id: props.a.id, src: props
         <button class="btn btn-line btn-sm" @click="emit('copy', a)">复制链接</button>
         <button class="btn btn-ghost btn-sm" @click="emit('upload', a)">上传评估报告</button>
       </template>
-      <button v-else-if="a.status === '服务中'" class="btn btn-ghost btn-sm" @click="emit('record', a)">{{ recordLabel(a) }}</button>
+      <template v-else-if="a.status === '服务中'">
+        <button v-if="a.needSummary && !a.summaryDone" class="btn btn-ghost btn-sm" @click="emit('summary', a)">填写康复小结</button>
+        <button class="btn btn-ghost btn-sm" @click="emit('record', a)">{{ recordLabel(a) }}</button>
+      </template>
       <button v-if="!a.redeemed" class="btn btn-primary btn-sm" @click="emit('scan', a)">核销订单</button>
     </div>
   </article>

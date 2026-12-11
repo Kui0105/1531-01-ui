@@ -56,8 +56,8 @@ const rank = [
   { n: 3, name: '陈教练', lv: '高级康复师', store: '徐汇运动康复中心', v: 94, img: '/assets/coach-chen.png' },
 ]
 
-const flow = useAppointmentFlow(nav)
-const { askStart, openScan, fillRecord, copyLink, openUpload } = flow
+const flow = useAppointmentFlow(nav, { src: () => (isII.value ? 'ii' : 't') })
+const { askStart, openScan, fillRecord, fillSummary, copyLink, openUpload } = flow
 const openArchive = (b) => nav.go('therapistCustomerOrders', { id: b.customerId })
 function logout() {
   logoutEmployee()
@@ -117,6 +117,7 @@ function logout() {
           @archive="openArchive"
           @start="askStart"
           @record="fillRecord"
+          @summary="fillSummary"
           @scan="openScan"
           @copy="copyLink"
           @upload="openUpload"

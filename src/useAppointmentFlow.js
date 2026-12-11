@@ -4,13 +4,9 @@ export const actionLabel = (a) => (a.isEval ? '开始评估' : '开始服务')
 export const recordLabel = (a) => (a.isEval ? '填写评估资料' : '填写康复纪要')
 export const statusTag = { 待服务: '', 服务中: 'tag-blue', 待核销: 'tag-gold', 已完成: 'tag-gray' }
 
-export function useAppointmentFlow(nav, { onNoteSubmitted } = {}) {
+export function useAppointmentFlow(nav, { src } = {}) {
   const dialog = ref(null)
   const scanFor = ref(null)
-  const noteFor = ref(null)
-  const note = ref({ content: '', advice: '' })
-  const summaryFor = ref(null)
-  const summary = ref({ progress: '', plan: '' })
   const uploadFor = ref(null)
 
   function askStart(a) {
@@ -42,30 +38,13 @@ export function useAppointmentFlow(nav, { onNoteSubmitted } = {}) {
     nav.toast(`订单 ${a.id} 已核销`)
   }
 
+  const srcOf = () => (typeof src === 'function' ? src() : src) || 't'
   function fillRecord(a) {
     if (a.isEval) return nav.go('assessmentForm', { order: a.id })
-    note.value = { content: '', advice: '' }
-    noteFor.value = a
+    nav.go('rehabForm', { kind: 'note', id: a.id, src: srcOf() })
   }
-  function submitNote() {
-    if (!note.value.content.trim()) return nav.toast('请填写本次康复内容')
-    const a = noteFor.value
-    if (a.needSummary && !a.summaryDone) return nav.toast('本疗程已到小结节点，请先填写康复小结')
-    a.status = a.redeemed ? '已完成' : '待核销'
-    noteFor.value = null
-    onNoteSubmitted?.(a)
-    nav.toast(a.redeemed ? '康复纪要已提交，服务已完成' : '康复纪要已提交，请扫码核销订单')
-  }
-
   function fillSummary(a) {
-    summary.value = { progress: '', plan: '' }
-    summaryFor.value = a
-  }
-  function submitSummary() {
-    if (!summary.value.progress.trim()) return nav.toast('请填写阶段康复效果')
-    summaryFor.value.summaryDone = true
-    summaryFor.value = null
-    nav.toast('康复小结已提交，已同步至客户康复档案')
+    nav.go('rehabForm', { kind: 'summary', id: a.id, src: srcOf() })
   }
 
   function copyLink(a) {
@@ -84,8 +63,8 @@ export function useAppointmentFlow(nav, { onNoteSubmitted } = {}) {
   }
 
   return {
-    dialog, scanFor, noteFor, note, summaryFor, summary, uploadFor,
-    askStart, confirmDialog, openScan, confirmRedeem, fillRecord, submitNote,
-    fillSummary, submitSummary, copyLink, openUpload, submitUpload,
+    dialog, scanFor, uploadFor,
+    askStart, confirmDialog, openScan, confirmRedeem, fillRecord,
+    fillSummary, copyLink, openUpload, submitUpload,
   }
 }
