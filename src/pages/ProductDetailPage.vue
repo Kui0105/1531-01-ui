@@ -32,7 +32,7 @@ function setQty(v) {
           <span class="t-14">规格</span>
           <button class="chip on-blue" aria-pressed="true">{{ spec }}</button>
         </div>
-        <div class="between line">
+        <div class="between line no-line">
           <span class="t-14">购买数量</span>
           <span class="stepper">
             <button aria-label="减少购买数量" :disabled="qty <= 1" @click="setQty(qty - 1)"><Icon name="minus" :size="14" :stroke="2.4" /></button>
