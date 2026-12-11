@@ -12,8 +12,8 @@ const concern = ref(['注意力不集中'])
 const freq = ref(3)
 
 const toggle = (list, v) => {
-  const i = list.value.indexOf(v)
-  i >= 0 ? list.value.splice(i, 1) : list.value.push(v)
+  const i = list.indexOf(v)
+  i >= 0 ? list.splice(i, 1) : list.push(v)
 }
 </script>
 
