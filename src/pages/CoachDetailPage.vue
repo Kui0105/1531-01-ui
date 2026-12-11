@@ -1,5 +1,5 @@
 <script setup>
-import { computed, inject, ref } from 'vue'
+import { computed, inject } from 'vue'
 import { useRoute } from 'vue-router'
 import AppScreen from '../components/AppScreen.vue'
 import Icon from '../components/Icon.vue'
@@ -9,7 +9,6 @@ import { coaches, services } from '../data.js'
 const nav = inject('nav')
 const route = useRoute()
 const c = computed(() => coaches.find((x) => x.id === Number(route.query.id)) || coaches[0])
-const followed = ref(false)
 
 const profiles = {
   1: {
@@ -51,25 +50,15 @@ const reviews = computed(() => [
 
     <div class="body pad stack">
       <section class="card card-pad prof">
-        <div class="between">
-          <div>
-            <h1>{{ c.name }} <span class="tag tag-pill">{{ c.title }}</span></h1>
-            <p class="t-13 muted">从业 {{ c.years }} 年 · {{ p.store }}</p>
-          </div>
-          <button class="btn btn-sm" :class="followed ? 'btn-line' : 'btn-ghost'" :aria-pressed="followed" @click="followed = !followed">{{ followed ? '已关注' : '+ 关注' }}</button>
+        <div>
+          <h1>{{ c.name }} <span class="tag tag-pill">{{ c.title }}</span></h1>
+          <p class="t-13 muted">从业 {{ c.years }} 年 · {{ p.store }}</p>
         </div>
         <div class="stats">
           <div><b class="num">{{ c.rating }}</b><span>综合评分</span></div>
-          <div><b class="num">{{ c.served }}</b><span>服务人次</span></div>
           <div><b class="num">{{ c.reviews }}</b><span>用户评价</span></div>
         </div>
         <p class="intro t-13">{{ p.intro }}</p>
-        <div class="row wrap">
-          <span v-for="k in c.skills" :key="k" class="tag tag-blue tag-pill">{{ k }}</span>
-        </div>
-        <ul class="certs">
-          <li v-for="t in p.certs" :key="t"><Icon name="award" :size="16" />{{ t }}</li>
-        </ul>
       </section>
 
       <section class="sec">
@@ -120,15 +109,11 @@ const reviews = computed(() => [
 .prof { display: flex; flex-direction: column; gap: 14px; }
 .prof h1 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 22px; font-weight: 800; }
 .prof p { margin: 0; }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); padding: 12px 0 2px; box-shadow: inset 0 1px 0 var(--c-line); }
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); padding: 12px 0 2px; box-shadow: inset 0 1px 0 var(--c-line); }
 .stats div { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; color: #8a93a3; }
 .stats div + div { box-shadow: inset 1px 0 0 var(--c-line); }
 .stats b { font-size: 20px; font-weight: 700; color: var(--c-blue-deep); }
 .intro { line-height: 1.6; color: #3a4456; }
-.wrap { flex-wrap: wrap; }
-.certs { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.certs li { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #4a5262; }
-.certs svg { color: var(--c-primary-deep); }
 .case { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .case h3 { margin: 0; font-size: 15px; font-weight: 700; }
 .case p { margin: 0; line-height: 1.6; color: #4a5262; }
