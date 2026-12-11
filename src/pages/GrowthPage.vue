@@ -4,23 +4,12 @@ import AppScreen from '../components/AppScreen.vue'
 import Icon from '../components/Icon.vue'
 
 const nav = inject('nav')
-const levels = [
-  { n: 'V1 乐享新人', need: 0, off: '无折扣' },
-  { n: 'V2 乐享银卡', need: 1000, off: '9.8 折' },
-  { n: 'V3 乐享金卡', need: 3000, off: '9.5 折' },
-  { n: 'V4 乐享铂金', need: 6000, off: '9 折' },
-]
-const value = 2680
+const value = 680
+const next = 1000
 const perks = [
-  { t: '服务折扣', d: '康复服务 9.8 折', icon: 'ticket' },
-  { t: '生日福利', d: '生日月专属礼包', icon: 'gift', go: 'birthday' },
-  { t: '积分加速', d: '消费积分 1.2 倍', icon: 'sparkle', go: 'points' },
-  { t: '专属客服', d: '优先响应', icon: 'headset', go: 'support' },
-]
-const tasks = [
-  { t: '完成一次到店服务', v: '+100 成长值', go: 'booking' },
-  { t: '评价已完成服务', v: '+20 成长值', go: 'reviews' },
-  { t: '邀请好友注册', v: '+50 成长值', go: 'rewards' },
+  { t: '会员折扣', d: '购买服务或商品时可享会员优惠，具体优惠金额以订单结算页为准。' },
+  { t: '生日福利', d: '可前往“我的—生日福利”查看和领取。', go: 'birthday' },
+  { t: '积分权益', d: '推广订单可获得奖励积分，符合条件时可在订单中抵扣。', go: 'points' },
 ]
 </script>
 
@@ -29,37 +18,31 @@ const tasks = [
     <div class="pad stack">
       <section class="lv">
         <div class="between">
-          <span class="t-12 o">当前等级</span>
+          <span class="lv-tag">银卡会员</span>
           <button class="detail t-12" @click="nav.go('growthDetail')">成长值明细<Icon name="right" :size="12" /></button>
         </div>
-        <b class="lv-name">V2 乐享银卡</b>
-        <span class="t-12 o">成长值 <b class="num">{{ value }}</b> / 3000，再获得 <b class="num">{{ 3000 - value }}</b> 升级金卡</span>
-        <span class="bar"><i :style="{ width: `${(value / 3000) * 100}%` }"></i></span>
+        <b class="lv-name">成长值 <span class="num">{{ value }}</span></b>
+        <span class="t-12 o">距金卡还需 <b class="num">{{ next - value }}</b> 成长值</span>
+        <span class="bar" role="progressbar" :aria-valuenow="value" aria-valuemin="0" :aria-valuemax="next" aria-label="金卡升级进度">
+          <i :style="{ width: `${(value / next) * 100}%` }"></i>
+        </span>
       </section>
 
       <section class="card card-pad sec">
-        <h2 class="sec-title">我的权益</h2>
-        <div class="grid">
-          <button v-for="p in perks" :key="p.t" class="perk" @click="p.go ? nav.go(p.go) : nav.toast(p.d)">
-            <span class="pi"><Icon :name="p.icon" :size="20" /></span>
-            <b class="t-13">{{ p.t }}</b><span class="t-12 muted">{{ p.d }}</span>
-          </button>
-        </div>
+        <h2 class="sec-title">会员权益说明</h2>
+        <ul class="perks">
+          <li v-for="p in perks" :key="p.t">
+            <b class="t-14">{{ p.t }}</b>
+            <p class="t-13 muted">{{ p.d }}</p>
+            <button v-if="p.go" class="link t-12" @click="nav.go(p.go)">去查看<Icon name="right" :size="12" /></button>
+          </li>
+        </ul>
+        <p class="t-12 muted note">具体权益及使用条件以平台公布和实际页面展示为准。</p>
       </section>
 
       <section class="card card-pad sec">
-        <h2 class="sec-title">等级说明</h2>
-        <div v-for="l in levels" :key="l.n" class="between t-13 lvrow" :class="{ cur: l.n.startsWith('V2') }">
-          <b>{{ l.n }}</b><span class="muted num">≥ {{ l.need }}</span><span class="t-orange">{{ l.off }}</span>
-        </div>
-      </section>
-
-      <section class="card card-pad sec">
-        <h2 class="sec-title">成长任务</h2>
-        <div v-for="t in tasks" :key="t.t" class="between">
-          <span><b class="t-14">{{ t.t }}</b><span class="t-12 t-orange block">{{ t.v }}</span></span>
-          <button class="btn btn-ghost btn-sm" @click="nav.go(t.go)">去完成</button>
-        </div>
+        <h2 class="sec-title">成长值规则</h2>
+        <p class="t-13 muted rule">消费可按 1:1 获得成长值；预约到店核销可获得管理端配置的成长值。</p>
       </section>
     </div>
   </AppScreen>
@@ -68,16 +51,14 @@ const tasks = [
 <style scoped>
 .detail { display: inline-flex; align-items: center; gap: 2px; padding: 2px 8px; color: #fff; border: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.2); }
 .lv { display: flex; flex-direction: column; gap: 8px; padding: 20px; color: #fff; border-radius: 22px; background: linear-gradient(130deg, var(--c-blue-deep), var(--c-blue) 60%, #3d86d6); box-shadow: 0 16px 30px -16px rgba(15, 63, 122, 0.7); }
+.lv-tag { padding: 2px 10px; font-size: 12px; font-weight: 700; color: #7a4a12; background: #ffd9a8; border-radius: 999px; }
 .lv-name { font-size: 24px; font-weight: 800; }
 .o { opacity: 0.85; }
 .bar { height: 6px; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, 0.25); }
 .bar i { display: block; height: 100%; border-radius: 3px; background: #ffc48a; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.perk { display: flex; flex-direction: column; gap: 4px; padding: 12px; text-align: left; background: #f7f9fc; border-radius: 14px; }
-.pi { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 4px; color: var(--c-primary-deep); background: var(--c-primary-soft); border-radius: 10px; }
-.lvrow { padding: 6px 0; }
-.lvrow b { flex: 1; }
-.lvrow .muted { flex: 1; }
-.lvrow.cur b { color: var(--c-blue); }
-.block { display: block; margin-top: 2px; }
+.perks { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.perks li { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.perks p, .rule { margin: 0; line-height: 1.6; }
+.link { display: inline-flex; align-items: center; gap: 2px; padding: 0; color: var(--c-primary-deep); }
+.note { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #eef1f6; }
 </style>

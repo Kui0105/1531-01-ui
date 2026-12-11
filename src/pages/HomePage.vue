@@ -126,6 +126,34 @@ function onService() {
 function onCategory(v) {
   emit('navigate', 'serviceList', { cat: v })
 }
+
+// Touch already scrolls natively; pointer drag lets mouse users swipe the coach row too.
+const dragging = ref(false)
+let drag = null
+let dragMoved = false
+function onDragStart(e) {
+  if (e.pointerType !== 'mouse') return
+  drag = { x: e.clientX, left: e.currentTarget.scrollLeft, el: e.currentTarget }
+  dragMoved = false
+}
+function onDragMove(e) {
+  if (!drag) return
+  const dx = e.clientX - drag.x
+  if (!dragMoved && Math.abs(dx) < 5) return
+  dragMoved = true
+  dragging.value = true
+  drag.el.scrollLeft = drag.left - dx
+}
+function onDragEnd() {
+  drag = null
+  dragging.value = false
+}
+function onDragClick(e) {
+  if (!dragMoved) return
+  e.preventDefault()
+  e.stopPropagation()
+  dragMoved = false
+}
 </script>
 
 <template>
@@ -235,9 +263,16 @@ function onCategory(v) {
         <section class="sec reveal" aria-labelledby="sec-coach">
           <div class="sec-head">
             <h2 id="sec-coach" class="sec-title">推荐康复师</h2>
-            <button class="sec-more" @click="emit('navigate', 'coach')">更多<img src="/assets/icons/icon-chevright-gray.png" alt="" class="ico-12" /></button>
           </div>
-          <div class="coach-list">
+          <div
+            class="coach-list"
+            :class="{ dragging }"
+            @pointerdown="onDragStart"
+            @pointermove="onDragMove"
+            @pointerup="onDragEnd"
+            @pointerleave="onDragEnd"
+            @click.capture="onDragClick"
+          >
             <button
               v-for="(c, i) in coaches"
               :key="c.name"
@@ -892,6 +927,9 @@ function onCategory(v) {
   scrollbar-width: none;
 }
 .coach-list::-webkit-scrollbar { display: none; }
+.coach-list { cursor: grab; }
+.coach-list.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.coach-list img { -webkit-user-drag: none; }
 .coach {
   display: flex;
   flex-direction: column;

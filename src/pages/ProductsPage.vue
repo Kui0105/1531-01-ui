@@ -46,7 +46,6 @@ watch(cat, () => (sub.value = '全部'))
 
 const inCat = computed(() => products.filter((p) => p.cat === cat.value))
 const list = computed(() => (sub.value === '全部' ? inCat.value : inCat.value.filter((p) => p.subCat === sub.value)))
-const subCount = (s) => (s === '全部' ? inCat.value.length : inCat.value.filter((p) => p.subCat === s).length)
 </script>
 
 <template>
@@ -121,10 +120,14 @@ const subCount = (s) => (s === '全部' ? inCat.value.length : inCat.value.filte
             :aria-selected="sub === s"
             @click="sub = s"
           >
-            {{ s }}<span class="sub-num">{{ subCount(s) }}</span>
+            {{ s }}
           </button>
         </div>
       </section>
+      <div class="list-head">
+        <b class="t-14">{{ sub === '全部' ? cat : sub }}</b>
+        <span class="t-12 muted">共 {{ list.length }} 件</span>
+      </div>
 
       <div v-if="list.length" class="grid">
         <button v-for="(p, i) in list" :key="p.id" class="prod card fade-up" :style="{ '--d': `${i * 60}ms` }" @click="nav.go('productDetail', { id: p.id })">
@@ -163,16 +166,16 @@ const subCount = (s) => (s === '全部' ? inCat.value.length : inCat.value.filte
 .dots button { width: 6px; height: 6px; padding: 0; background: rgba(255, 255, 255, 0.55); border-radius: 3px; transition: width 0.3s, background 0.3s; }
 .dots button.on { width: 16px; background: #fff; }
 
-.catalog { display: flex; flex-direction: column; gap: 10px; }
-.cat-tabs { display: flex; justify-content: space-between; }
-.cat-tab { position: relative; flex: 1; padding: 8px 2px 10px; font-size: 15px; color: #5b6475; white-space: nowrap; transition: color 0.2s; }
+.catalog { display: flex; flex-direction: column; overflow: hidden; background: #fff; border-radius: 18px; box-shadow: 0 8px 22px -14px rgba(24, 94, 175, 0.28); }
+.cat-tabs { display: flex; border-bottom: 1px solid #eef1f6; }
+.cat-tab { position: relative; flex: 1; padding: 13px 2px 12px; font-size: 15px; color: #6b7384; white-space: nowrap; transition: color 0.2s; }
 .cat-tab.on { font-weight: 800; color: var(--c-ink); }
-.cat-tab.on::after { position: absolute; bottom: -1px; left: 50%; width: 22px; height: 3px; content: ''; background: var(--c-primary); border-radius: 3px; transform: translateX(-50%); }
-.subs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.sub { display: flex; align-items: center; gap: 4px; padding: 6px 14px; font-size: 13px; color: #5b6475; background: #fff; border: 1px solid #e6ebf3; border-radius: 999px; transition: background 0.2s, color 0.2s, border-color 0.2s; }
-.sub-num { font-size: 11px; color: #a3aab6; }
-.sub.on { font-weight: 700; color: var(--c-primary); background: #fff4ea; border-color: var(--c-primary); }
-.sub.on .sub-num { color: var(--c-primary); }
+.cat-tab.on::after { position: absolute; bottom: 0; left: 50%; width: 24px; height: 3px; content: ''; background: var(--c-primary); border-radius: 3px 3px 0 0; transform: translateX(-50%); }
+.subs { display: flex; gap: 8px; padding: 12px 14px; overflow-x: auto; scrollbar-width: none; }
+.subs::-webkit-scrollbar { display: none; }
+.sub { flex: none; padding: 5px 14px; font-size: 13px; color: #5b6475; white-space: nowrap; background: #f4f6fa; border-radius: 999px; transition: background 0.2s, color 0.2s; }
+.sub.on { font-weight: 700; color: var(--c-primary-deep); background: var(--c-primary-soft); }
+.list-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 2px; }
 
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .prod { display: flex; flex-direction: column; overflow: hidden; text-align: left; }
