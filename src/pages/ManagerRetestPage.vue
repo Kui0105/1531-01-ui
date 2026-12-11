@@ -1,11 +1,14 @@
 <script setup>
-import { inject, ref } from 'vue'
+import { computed, inject, ref } from 'vue'
 import AppScreen from '../components/AppScreen.vue'
 import BottomSheet from '../components/BottomSheet.vue'
 import { managerRetests } from '../managerRetests.js'
 
 const nav = inject('nav')
 const target = ref(null)
+const tab = ref('待处理')
+const shown = computed(() => managerRetests.filter((r) => r.done === (tab.value === '已处理')))
+const count = (t) => managerRetests.filter((r) => r.done === (t === '已处理')).length
 
 function confirm() {
   target.value.done = true
@@ -17,7 +20,11 @@ function confirm() {
 <template>
   <AppScreen title="客户复测待处理" role="manager">
     <div class="pad stack">
-      <article v-for="r in managerRetests" :key="r.id" class="card card-pad item">
+      <div class="seg" role="tablist" aria-label="处理状态">
+        <button v-for="t in ['待处理', '已处理']" :key="t" role="tab" :aria-selected="tab === t" :class="{ on: tab === t }" @click="tab = t">{{ t }}（{{ count(t) }}）</button>
+      </div>
+      <p v-if="!shown.length" class="t-13 muted empty">暂无{{ tab }}的复测客户</p>
+      <article v-for="r in shown" :key="r.id" class="card card-pad item">
         <div class="row head">
           <span class="avatar-round ava"><img src="/assets/ip-xiaofan.png" alt="" /></span>
           <span class="grow">
@@ -43,6 +50,7 @@ function confirm() {
 </template>
 
 <style scoped>
+.empty { text-align: center; padding: 48px 0; }
 .item { display: flex; flex-direction: column; gap: 12px; }
 .head { align-items: flex-start; gap: 12px; }
 .ava { flex: none; width: 44px; height: 44px; }

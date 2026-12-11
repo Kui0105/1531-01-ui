@@ -11,7 +11,7 @@ const list = ref([
   { t: '订单核销提醒', d: '服务订单 SO2026102501 待核销，请完成扫码核销。', time: '2026-12-09 08:00', go: 'managerSchedule', read: false },
   { t: '投诉反馈提醒', d: '张女士对订单 SO2026102501 进行了投诉，点击查看投诉内容，请及时处理。', time: '2026-12-08 16:30', go: 'managerComplaints', read: false },
   { t: '客户回访提醒', d: '张女士已完成膝关节运动康复服务，请及时回访。', time: '2026-12-09 09:10', go: 'managerCustomers', read: false },
-  { t: '康复复测提醒', d: '客户王女士已到复测节点，请提醒预约复测。', time: '2026-12-07 11:00', popup: true, read: true },
+  { t: '康复复测提醒', d: '客户王女士已到复测节点，请提醒预约复测。', time: '2026-12-07 11:00', go: 'managerRetest', read: true },
 ])
 const notice = ref(null)
 
