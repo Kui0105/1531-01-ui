@@ -2,14 +2,21 @@
 import { inject, ref } from 'vue'
 import AppScreen from '../components/AppScreen.vue'
 import Icon from '../components/Icon.vue'
+import ConfirmDialog from '../components/ConfirmDialog.vue'
 import { session } from '../session.js'
 
 const nav = inject('nav')
 const agreed = ref(false)
+const agreeOpen = ref(false)
+
+function acceptAgreement() {
+  agreed.value = true
+  agreeOpen.value = false
+}
 
 function login() {
   if (!agreed.value) {
-    nav.toast('请先阅读并同意用户协议')
+    agreeOpen.value = true
     return
   }
   session.loggedIn = true
@@ -42,7 +49,6 @@ function login() {
           <Icon name="wechat" :size="20" />
           微信一键登录
         </button>
-        <button class="btn btn-line btn-block" @click="login">手机号验证码登录</button>
         <button class="later t-13 muted" @click="nav.replace('home')">暂不登录，先逛逛</button>
       </div>
 
@@ -53,6 +59,18 @@ function login() {
         <span class="muted">我已阅读并同意<a>《用户服务协议》</a>和<a>《隐私政策》</a>，并授权健康信息用于康复评估</span>
       </label>
     </div>
+
+    <template #overlay>
+      <ConfirmDialog
+        :open="agreeOpen"
+        title="用户协议与隐私政策"
+        message="登录前请阅读并同意《用户服务协议》和《隐私政策》，并授权健康信息用于康复评估。"
+        cancel-text="取消"
+        confirm-text="同意"
+        @cancel="agreeOpen = false"
+        @confirm="acceptAgreement"
+      />
+    </template>
   </AppScreen>
 </template>
 
