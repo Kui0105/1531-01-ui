@@ -45,7 +45,7 @@ provide('nav', { go: onNavigate, back: goBack, toast: showToast, replace: (key, 
   <div class="stage">
     <aside class="nav" aria-label="页面导航">
       <div class="nav-brand">
-        <img src="/assets/icons/icon-rehab-white.png" alt="" class="nav-logo" />
+        <img src="/assets/logo.jpg" alt="了凡乐享 运动康复" class="nav-logo" />
         <div>
           <p class="nav-eyebrow">HIGH-FIDELITY UI</p>
           <h1 class="nav-title">了凡乐享</h1>
@@ -142,9 +142,9 @@ provide('nav', { go: onNavigate, back: goBack, toast: showToast, replace: (key, 
 .nav-logo {
   width: 40px;
   height: 40px;
-  padding: 8px;
+  flex: none;
+  object-fit: cover;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--c-primary), var(--c-primary-deep));
   box-shadow: var(--shadow-orange);
 }
 

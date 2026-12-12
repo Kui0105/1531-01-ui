@@ -30,7 +30,7 @@ function login() {
   <AppScreen title="授权登录" bg="soft">
     <div class="login pad">
       <div class="hero fade-up">
-        <span class="logo"><img src="/assets/icons/icon-rehab-white.png" alt="" /></span>
+        <span class="logo"><img src="/assets/logo.jpg" alt="了凡乐享 运动康复" /></span>
         <h1>了凡乐享</h1>
         <p class="muted t-14">专业运动康复 · 科学守护成长</p>
       </div>
@@ -84,11 +84,11 @@ function login() {
   place-items: center;
   width: 72px;
   height: 72px;
+  overflow: hidden;
   border-radius: 24px;
-  background: linear-gradient(150deg, #ffa043, var(--c-primary) 55%, var(--c-primary-deep));
   box-shadow: 0 0 0 6px rgba(255, 160, 67, 0.16), 0 14px 28px -8px rgba(253, 120, 20, 0.6);
 }
-.logo img { width: 38px; height: 38px; }
+.logo img { width: 100%; height: 100%; object-fit: cover; }
 .perm-title { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
 .perm ul { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .perm li { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #4a5262; }

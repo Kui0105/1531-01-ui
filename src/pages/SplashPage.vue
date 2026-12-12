@@ -32,7 +32,7 @@ const pillars = ['运动脑科学', '运动康复', '运动营养']
 
       <div class="brand fade-up">
         <span class="logo">
-          <img src="/assets/icons/icon-rehab-white.png" alt="" />
+          <img src="/assets/logo.jpg" alt="了凡乐享 运动康复" />
         </span>
         <h1 class="brand-name">了凡乐享</h1>
         <p class="brand-en num">LEFAN · SPORTS REHAB</p>
@@ -104,11 +104,11 @@ const pillars = ['运动脑科学', '运动康复', '运动营养']
   width: 56px;
   height: 56px;
   margin-bottom: 10px;
+  overflow: hidden;
   border-radius: 18px;
-  background: linear-gradient(150deg, #ffa043, var(--c-primary) 55%, var(--c-primary-deep));
   box-shadow: 0 0 0 5px rgba(255, 160, 67, 0.16), 0 12px 24px -8px rgba(253, 120, 20, 0.6);
 }
-.logo img { width: 30px; height: 30px; }
+.logo img { width: 100%; height: 100%; object-fit: cover; }
 .brand-name { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: 0.08em; color: var(--c-blue-deep); }
 .brand-en { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.22em; color: var(--c-blue); }
 .slogan { position: relative; padding: 34px 28px 0; }
