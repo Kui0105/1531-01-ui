@@ -41,7 +41,7 @@ function confirm() {
   <AppScreen title="员工授权登录">
     <div class="pad wrap">
       <section class="head">
-        <span class="badge"><Icon name="shield" :size="30" /></span>
+        <span class="badge"><img src="/assets/logo.jpg" alt="了凡乐享 运动康复" /></span>
         <h1 class="h">员工授权登录</h1>
         <p class="t-13 muted">使用微信授权手机号验证员工身份</p>
       </section>
@@ -105,7 +105,8 @@ function confirm() {
 <style scoped>
 .wrap { display: flex; flex-direction: column; gap: 16px; min-height: 100%; }
 .head { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 28px 0 8px; text-align: center; }
-.badge { display: grid; place-items: center; width: 68px; height: 68px; color: #fff; border-radius: 22px; background: linear-gradient(135deg, #3a86d6, var(--c-blue)); box-shadow: 0 12px 24px rgba(24, 94, 175, 0.28); }
+.badge { display: grid; place-items: center; width: 72px; height: 72px; overflow: hidden; border-radius: 24px; box-shadow: 0 0 0 6px rgba(255, 160, 67, 0.16), 0 14px 28px -8px rgba(253, 120, 20, 0.6); }
+.badge img { width: 100%; height: 100%; object-fit: cover; }
 .h { margin: 6px 0 0; font-size: 22px; font-weight: 800; color: var(--c-ink); }
 .note { display: flex; gap: 12px; align-items: flex-start; }
 .ni { display: grid; place-items: center; flex: none; width: 34px; height: 34px; color: var(--c-blue); border-radius: 12px; background: var(--c-blue-soft); }
