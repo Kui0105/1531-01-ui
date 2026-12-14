@@ -48,7 +48,7 @@ function done() {
 </script>
 
 <template>
-  <AppScreen title="评估资料表">
+  <AppScreen title="评估资料">
     <div class="pad stack">
       <section v-if="store || coach" class="card card-pad appt">
         <span class="appt-ic"><Icon name="calendar" :size="18" /></span>
@@ -57,8 +57,6 @@ function done() {
           <span class="t-12 muted">{{ store?.name }}<template v-if="coach"> · {{ coach.name }}</template></span>
         </div>
       </section>
-
-      <h2 class="title">评估资料</h2>
 
       <section class="card card-pad form">
         <label class="field">
@@ -119,7 +117,6 @@ function done() {
 .appt { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
 .appt-ic { display: grid; flex: none; place-items: center; width: 36px; height: 36px; color: var(--c-blue); background: var(--c-blue-soft); border-radius: 10px; }
 .appt-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.title { margin: 6px 0 -2px; font-size: 18px; font-weight: 800; color: var(--c-ink); }
 .form { display: flex; flex-direction: column; gap: 16px; }
 .field { position: relative; }
 .field-label { font-size: 13px; font-weight: 600; }
