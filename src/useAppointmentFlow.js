@@ -17,6 +17,10 @@ export function useAppointmentFlow(nav, { src } = {}) {
       confirmText: actionLabel(a),
       run: () => {
         a.status = '服务中'
+        if (a.isEval && !a.isNutrition) {
+          nav.toast('评估已开始，请填写评估资料')
+          return nav.go('assessmentForm', { order: a.id })
+        }
         nav.toast(`${kind}已开始，完成后请${a.isNutrition ? '上传评估报告' : recordLabel(a)}`)
       },
     }
