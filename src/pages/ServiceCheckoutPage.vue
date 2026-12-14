@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import AppScreen from '../components/AppScreen.vue'
 import Icon from '../components/Icon.vue'
 import { services } from '../data.js'
+import { orders, paidStatus } from '../orders.js'
 
 const nav = inject('nav')
 const route = useRoute()
@@ -26,8 +27,24 @@ const total = computed(() => Math.max(subtotal.value - member - coupon.value.v -
 
 function pay() {
   if (!agree.value) return nav.toast('请先阅读并同意《康复须知》')
-  nav.toast('支付成功，请在订单详情中预约康复师')
-  setTimeout(() => nav.replace('orderDetail', { id: s.value.id, qty: qty.value, paid: total.value.toFixed(2), fresh: 1 }), 700)
+  const type = s.value.tag === '评估' ? '评估订单' : '服务订单'
+  const status = paidStatus[type]
+  const now = new Date()
+  const pad = (n) => String(n).padStart(2, '0')
+  orders.unshift({
+    no: `${type === '评估订单' ? 'EV' : 'SO'}${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`,
+    type,
+    status,
+    name: s.value.name,
+    desc: `${s.value.time.replace('分钟', ' 分钟')} · ${s.value.sub}`,
+    price: Number(total.value.toFixed(2)),
+    quantity: qty.value,
+    date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+    sid: s.value.id,
+    img: s.value.img,
+  })
+  nav.toast(type === '评估订单' ? '支付成功，可在评估订单中预约评估' : '支付成功，可在服务订单中预约服务')
+  setTimeout(() => nav.replace('orders', { type, status }), 700)
 }
 </script>
 
