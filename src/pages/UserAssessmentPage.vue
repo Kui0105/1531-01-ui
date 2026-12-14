@@ -18,15 +18,17 @@ const fieldSets = [
   { match: /损伤/, items: ['损伤部位', '损伤时间', '检查', '损伤原因'] },
   { match: /术后/, items: ['术后部位', '术后时间', '检查', '处理情况'] },
   { match: /痛/, items: ['疼痛部位', '疼痛时间', '检查', '疼痛原因'] },
+  { match: /青少年.*脑科学/, items: ['专注力', '反应速度', '学习状态', '运动习惯'] },
+  { match: /脑科学/, items: ['专注力', '反应速度', '压力状态', '运动习惯'] },
+  { match: /青少年.*营养/, items: ['身高体重', '饮食习惯', '挑食偏食', '生长发育'] },
+  { match: /营养/, items: ['身高体重', '饮食习惯', '体重管理', '健康诉求'] },
 ]
 const options = computed(() => (fieldSets.find((f) => f.match.test(s.value.name)) || fieldSets[0]).items)
 
-const steps = ['填写资料', '提交确认', '等待康复师方案']
 const name = ref('')
 const picked = ref([])
 const note = ref('')
 const confirming = ref(false)
-const stepAt = computed(() => (confirming.value ? 1 : 0))
 
 function toggle(o) {
   picked.value = picked.value.includes(o) ? picked.value.filter((x) => x !== o) : [...picked.value, o]
@@ -48,13 +50,6 @@ function done() {
 <template>
   <AppScreen title="评估资料表">
     <div class="pad stack">
-      <ol class="steps" aria-label="评估流程">
-        <li v-for="(t, i) in steps" :key="t" :class="{ on: i === stepAt, done: i < stepAt }" :aria-current="i === stepAt ? 'step' : undefined">
-          <span class="dot num">{{ i + 1 }}</span>
-          <span class="lbl">{{ t }}</span>
-        </li>
-      </ol>
-
       <section v-if="store || coach" class="card card-pad appt">
         <span class="appt-ic"><Icon name="calendar" :size="18" /></span>
         <div class="appt-tx">
@@ -121,15 +116,6 @@ function done() {
 </template>
 
 <style scoped>
-.steps { display: flex; margin: 4px 0 0; padding: 14px 12px; list-style: none; background: var(--c-card); border-radius: 16px; box-shadow: 0 6px 18px rgba(15, 63, 122, 0.06); }
-.steps li { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; gap: 6px; }
-.steps li + li::before { position: absolute; top: 12px; right: calc(50% + 16px); left: calc(-50% + 16px); height: 2px; background: #e1e7ef; border-radius: 1px; content: ''; }
-.steps li.on::before, .steps li.done::before { background: var(--c-primary); }
-.dot { display: grid; place-items: center; width: 24px; height: 24px; font-size: 12px; font-weight: 700; color: #8a93a3; background: #eef1f5; border-radius: 50%; transition: all 0.2s; }
-.lbl { font-size: 12px; color: #8a93a3; white-space: nowrap; }
-.on .dot { color: #fff; background: var(--c-primary); box-shadow: 0 0 0 4px var(--c-primary-soft); }
-.on .lbl { font-weight: 700; color: var(--c-ink); }
-.done .dot { color: var(--c-primary-deep); background: var(--c-primary-soft); }
 .appt { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
 .appt-ic { display: grid; flex: none; place-items: center; width: 36px; height: 36px; color: var(--c-blue); background: var(--c-blue-soft); border-radius: 10px; }
 .appt-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
