@@ -48,7 +48,7 @@ function confirm() {
     const q = { id: s.value.id, no: orderNo, store: store.value, coach: coach.value, date: '今天', time: nowTime, mode: 'now' }
     if (assess.value) {
       nav.toast('已通知康复师，请填写评估资料')
-      return nav.go('assessmentForm', q)
+      return nav.go('userAssessment', q)
     }
     nav.toast('已通知康复师，请出示核销码开始服务')
     return nav.go('bookingDetail', q)
@@ -57,7 +57,7 @@ function confirm() {
   const q = { id: s.value.id, no: orderNo, store: store.value, coach: coach.value, date: `12月${days[day.value].d}日`, time: slot.value }
   if (assess.value) {
     nav.toast('预约成功，请填写评估资料')
-    nav.go('assessmentForm', q)
+    nav.go('userAssessment', q)
   } else {
     nav.toast('预约成功')
     nav.go('bookingDetail', q)
