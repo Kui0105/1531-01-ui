@@ -80,7 +80,7 @@ const subCount = (s) => services.filter((x) => x.cat === cat.value && x.sub === 
                 </span>
                 <span class="card-foot">
                   <span class="price"><small>¥</small>{{ s.price }}<span class="price-del">¥{{ s.old }}</span></span>
-                  <span class="card-cta" aria-hidden="true">预约</span>
+                  <span class="card-cta" aria-hidden="true">详情</span>
                 </span>
               </span>
             </button>

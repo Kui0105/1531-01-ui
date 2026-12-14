@@ -45,7 +45,7 @@ const fav = ref(false)
     <template #footer>
       <button class="ico-btn" @click="nav.go('messages')"><Icon name="headset" :size="20" /><span>客服</span></button>
       <button class="ico-btn" :class="{ on: fav }" @click="fav = !fav"><Icon name="heart" :size="20" /><span>{{ fav ? '已收藏' : '收藏' }}</span></button>
-      <button class="btn btn-primary grow" @click="nav.go('serviceCheckout', { id: s.id })">立即预约</button>
+      <button class="btn btn-primary grow" @click="nav.go('serviceCheckout', { id: s.id })">立即下单</button>
     </template>
   </AppScreen>
 </template>
