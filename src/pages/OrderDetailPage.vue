@@ -26,7 +26,8 @@ const steps = assess ? ['购买评估', '选择门店与康复师', '到店评�
 const stepOn = fresh ? 1 : 2
 const kind = assess ? 'assess' : 'service'
 const book = () => nav.go('booking', { id: s.value.id, no, kind })
-const startNow = () => nav.go('booking', { id: s.value.id, no, kind, mode: 'now' })
+const startNow = () =>
+  assess ? nav.go('userAssessment', { id: s.value.id, no, mode: 'now' }) : nav.go('booking', { id: s.value.id, no, kind, mode: 'now' })
 const record = computed(() => orders.find((x) => x.no === route.query.no))
 </script>
 

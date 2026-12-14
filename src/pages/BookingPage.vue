@@ -2,6 +2,7 @@
 import { computed, inject, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AppScreen from '../components/AppScreen.vue'
+import ConfirmDialog from '../components/ConfirmDialog.vue'
 import Icon from '../components/Icon.vue'
 import { coaches, services, stores } from '../data.js'
 
@@ -38,6 +39,16 @@ const ready = computed(() => coach.value && (now.value || slot.value))
 const curStore = computed(() => stores.find((x) => x.id === store.value))
 const curCoach = computed(() => coaches.find((c) => c.id === coach.value))
 
+const confirming = ref(false)
+const confirmMsg = computed(
+  () => `${curStore.value?.name} · ${curCoach.value?.name || ''}\n12月${days[day.value].d}日 ${slot.value} · ${s.value.name}`,
+)
+function bookingSuccess() {
+  confirming.value = false
+  nav.toast('预约成功')
+  nav.go('userAssessment', { id: s.value.id, no: orderNo, store: store.value, coach: coach.value, date: `12月${days[day.value].d}日`, time: slot.value })
+}
+
 function pickStore(st) {
   if (!st.open) return nav.toast('该门店暂停营业')
   store.value = st.id
@@ -56,8 +67,7 @@ function confirm() {
   if (!slot.value) return nav.toast('请选择预约时间')
   const q = { id: s.value.id, no: orderNo, store: store.value, coach: coach.value, date: `12月${days[day.value].d}日`, time: slot.value }
   if (assess.value) {
-    nav.toast('预约成功，请填写评估资料')
-    nav.go('userAssessment', q)
+    confirming.value = true
   } else {
     nav.toast('预约成功')
     nav.go('bookingDetail', q)
@@ -171,6 +181,18 @@ function confirm() {
         <span class="t-12 muted num">{{ now ? `今天 ${nowTime} · 到店即服务` : slot ? `12月${days[day].d}日 ${slot}` : '未选择时间' }}</span>
       </span>
       <button class="btn btn-primary" :class="{ dim: !ready }" @click="confirm">{{ now ? (assess ? '开始评估' : '开始服务') : assess ? '确认预约评估' : '确认预约' }}</button>
+    </template>
+
+    <template #overlay>
+      <ConfirmDialog
+        :open="confirming"
+        title="确认预约"
+        :message="confirmMsg"
+        cancel-text="再看看"
+        confirm-text="确认预约"
+        @cancel="confirming = false"
+        @confirm="bookingSuccess"
+      />
     </template>
   </AppScreen>
 </template>

@@ -52,7 +52,7 @@ export function useOrderActions(nav) {
       nav.toast('支付成功')
     },
     bookAssess: (o) => nav.go('booking', { id: o.sid, no: o.no, kind: 'assess' }),
-    assessNow: (o) => nav.go('booking', { id: o.sid, no: o.no, kind: 'assess', mode: 'now' }),
+    assessNow: (o) => nav.go('userAssessment', { id: o.sid, no: o.no, mode: 'now' }),
     bookService: (o) => nav.go('booking', { id: o.sid, no: o.no, kind: 'service' }),
     serviceNow: (o) => nav.go('booking', { id: o.type === '评估订单' ? 4 : o.sid, no: o.no, kind: 'service', mode: 'now' }),
     afterSale: (o) => nav.go('afterSale', { no: o.no }),
