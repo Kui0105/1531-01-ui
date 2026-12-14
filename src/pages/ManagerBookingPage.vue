@@ -127,15 +127,10 @@ function confirmBooking() {
     return nav.toast('该时段已不可预约，请重新选择')
   }
   const o = order.value
-  const id = `SO${Date.now()}`
   managerBookings.push({
-    d: day.value, id, name: customer.value.name, svc: o.name, dur: durationOf(o.name),
+    d: day.value, id: `SO${Date.now()}`, name: customer.value.name, svc: o.name, dur: durationOf(o.name),
     used: o.used, total: o.total, time: time.value, coach: coach.value, status: '待服务', img: o.img,
   })
-  if (o.name.includes('评估') && !o.name.includes('营养')) {
-    nav.replace('assessmentForm', { order: id })
-    return nav.toast('代客预约已提交，请填写评估资料')
-  }
   const d = day.value
   nav.replace('managerSchedule', { tab: '预约服务', d })
   nav.toast('代客预约已提交')
